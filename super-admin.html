@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0" />
 <meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#071526" />
 <title>Super Admin — WIN BINGO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,11 +39,18 @@ body{
   color:var(--text);
   font:13px/1.5 var(--font);
   min-height:100vh;
+  min-height:100dvh;
   padding-bottom:40px;
   -webkit-font-smoothing:antialiased;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
 }
 a{color:var(--accent);text-decoration:none}
-button{font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button{
+  font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:all .15s;touch-action:manipulation;
+}
 input,select,textarea{font-family:var(--font);font-size:13px}
 .hidden{display:none!important}
 .mono{font-family:"Courier New",monospace;font-variant-numeric:tabular-nums}
@@ -64,11 +72,19 @@ input,select,textarea{font-family:var(--font);font-size:13px}
 }
 .ico-badge .ico{width:19px;height:19px}
 
+/* ============ STICKY TOP ============ */
+.sticky-top{
+  position:sticky;
+  top:0;
+  z-index:50;
+  box-shadow:0 8px 24px rgba(0,0,0,0.35);
+}
+
 /* ============ LAYOUT ============ */
 .header{
-  position:sticky;top:0;z-index:50;
   background:rgba(11,31,58,0.92);
   backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
   border-bottom:1px solid var(--border);
   padding:11px 14px;
   display:flex;justify-content:space-between;align-items:center;gap:10px;
@@ -76,27 +92,30 @@ input,select,textarea{font-family:var(--font);font-size:13px}
 .brand{
   display:flex;align-items:center;gap:9px;
   font-size:1rem;font-weight:800;color:var(--text);letter-spacing:.4px;line-height:1.1;
+  min-width:0;
 }
 .brand-logo{
   width:32px;height:32px;border-radius:10px;
   background:linear-gradient(135deg,var(--primary),#1d4ed8);
   color:#fff;display:flex;align-items:center;justify-content:center;
   box-shadow:0 4px 12px rgba(59,130,246,0.35);
+  flex-shrink:0;
 }
 .brand-logo .ico{width:18px;height:18px}
 .brand-sub{display:block;font-size:9px;color:var(--accent);letter-spacing:2px;font-weight:700}
-.header-right{display:flex;align-items:center;gap:8px}
+.header-right{display:flex;align-items:center;gap:8px;min-width:0}
 .auth-badge{
   display:inline-flex;align-items:center;gap:5px;
   font-size:11px;background:var(--bg-card);border:1px solid var(--border-strong);
   color:var(--text);padding:4px 10px;border-radius:20px;font-weight:600;
   max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-.auth-badge .ico{width:12px;height:12px;color:var(--accent)}
+.auth-badge .ico{width:12px;height:12px;color:var(--accent);flex-shrink:0}
+.auth-badge span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btn-logout{
   background:rgba(239,68,68,0.15);color:#fca5a5;border:1px solid rgba(239,68,68,0.35);
   padding:6px 11px;font-weight:700;border-radius:8px;font-size:11px;
-  transition:all .15s;
+  white-space:nowrap;
 }
 .btn-logout:hover{background:rgba(239,68,68,0.25)}
 
@@ -104,14 +123,15 @@ input,select,textarea{font-family:var(--font);font-size:13px}
   display:flex;gap:6px;padding:9px 12px;
   background:rgba(11,31,58,0.85);
   border-bottom:1px solid var(--border);
-  overflow-x:auto;position:sticky;top:55px;z-index:49;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
 }
 .tabs::-webkit-scrollbar{display:none}
 .tab{
   flex:0 0 auto;padding:8px 14px;background:var(--bg-card);
   border:1px solid var(--border);color:var(--text-secondary);
   font-weight:600;border-radius:10px;white-space:nowrap;font-size:12px;
-  transition:all .15s;
 }
 .tab:hover{background:var(--bg-elevated);color:var(--text)}
 .tab.active{
@@ -119,7 +139,11 @@ input,select,textarea{font-family:var(--font);font-size:13px}
   box-shadow:0 3px 12px rgba(59,130,246,0.35);
 }
 
-.container{max-width:1100px;margin:0 auto;padding:16px 12px}
+.container{
+  max-width:1100px;margin:0 auto;padding:16px 12px;
+  padding-left:max(12px, env(safe-area-inset-left));
+  padding-right:max(12px, env(safe-area-inset-right));
+}
 
 .panel{
   background:var(--bg-card);
@@ -133,6 +157,7 @@ input,select,textarea{font-family:var(--font);font-size:13px}
   display:flex;align-items:center;gap:8px;
   font-size:13px;font-weight:700;color:var(--text);
   margin-bottom:12px;letter-spacing:.3px;text-transform:uppercase;
+  white-space:nowrap;
 }
 .panel-title .ico{color:var(--accent);width:17px;height:17px}
 
@@ -158,7 +183,6 @@ input,select,textarea{font-family:var(--font);font-size:13px}
 .btn{
   background:var(--bg-elevated);border:1px solid var(--border-strong);color:var(--text);
   padding:8px 13px;font-weight:600;border-radius:10px;font-size:12px;
-  transition:all .15s;
 }
 .btn:hover{background:var(--bg-hover)}
 .btn:active{transform:scale(0.97)}
@@ -179,6 +203,7 @@ input,select,textarea{font-family:var(--font);font-size:13px}
   border:1px solid var(--border);
   border-radius:12px;padding:12px;
   display:flex;align-items:center;gap:11px;
+  min-width:0;
 }
 .stat-icon{
   width:38px;height:38px;border-radius:10px;flex-shrink:0;
@@ -203,12 +228,11 @@ input,select,textarea{font-family:var(--font);font-size:13px}
   background:var(--bg-base);
   border:1px solid var(--border);
   border-radius:14px;padding:14px;margin-bottom:12px;
-  transition:border-color .15s;
 }
 .admin-card:hover{border-color:var(--border-strong)}
 .admin-card.inactive{opacity:.65;border-color:rgba(239,68,68,0.35)}
 .admin-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.admin-name{font-size:15px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px}
+.admin-name{font-size:15px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .admin-meta{font-size:11px;color:var(--text-secondary);line-height:1.6;margin-top:3px;display:flex;flex-wrap:wrap;gap:6px 12px}
 .admin-meta span{display:inline-flex;align-items:center;gap:4px}
 .admin-meta .ico{width:12px;height:12px;color:var(--accent)}
@@ -230,8 +254,54 @@ input,select,textarea{font-family:var(--font);font-size:13px}
 .admin-stat b{margin-left:auto;color:var(--text);font-size:12px;font-weight:700;font-family:"Courier New",monospace}
 .admin-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 
+/* ============ PLAYER SELECTION BAR ============ */
+.selection-bar{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  background:var(--bg-base);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:9px 11px;
+  margin-bottom:12px;
+}
+.check-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-size:12px;
+  font-weight:600;
+  color:var(--text);
+  cursor:pointer;
+  user-select:none;
+  padding:2px 4px;
+}
+.check-pill input[type="checkbox"],
+.player-check,
+#plHeadCheck{
+  width:18px;
+  height:18px;
+  accent-color:var(--primary);
+  cursor:pointer;
+  flex-shrink:0;
+  margin:0;
+}
+.sel-count{
+  font-size:11.5px;
+  font-weight:700;
+  color:var(--accent);
+  background:var(--primary-soft);
+  border:1px solid rgba(96,165,250,0.28);
+  padding:4px 10px;
+  border-radius:20px;
+  white-space:nowrap;
+}
+.selection-spacer{flex:1 1 auto}
+.selection-bar .btn{white-space:nowrap}
+
 /* ============ TABLE ============ */
-.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--bg-base)}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:12px;background:var(--bg-base)}
 table{width:100%;border-collapse:collapse;font-size:12px;min-width:620px}
 th{
   background:var(--bg-elevated);color:var(--text-secondary);font-weight:700;
@@ -241,10 +311,12 @@ th{
 td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--text)}
 tr:last-child td{border-bottom:none}
 tr:hover td{background:rgba(26,58,92,0.55)}
+tr.selected-row td{background:rgba(59,130,246,0.10)}
 .amount{color:#93c5fd;font-weight:700;font-family:"Courier New",monospace}
 .status-pending{color:#fbbf24;font-weight:600}
 .status-approved{color:#4ade80;font-weight:600}
 .status-rejected{color:#f87171;font-weight:600}
+th.cell-select, td.cell-select{width:40px;text-align:center;padding-left:10px;padding-right:6px}
 
 /* ============ MISC ============ */
 .empty{text-align:center;color:var(--text-secondary);padding:28px 14px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -254,8 +326,10 @@ tr:hover td{background:rgba(26,58,92,0.55)}
   position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
   padding:11px 20px;border-radius:10px;font-weight:600;font-size:12px;
   z-index:9999;max-width:90%;text-align:center;display:none;box-shadow:var(--shadow);
+  backdrop-filter:blur(10px);
 }
-.toast.show{display:block}
+.toast.show{display:block;animation:toastIn .25s ease}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 .toast.success{background:#065f46;color:#6ee7b7;border:1px solid #10b981}
 .toast.error{background:#7f1d1d;color:#fecaca;border:1px solid #ef4444}
 .toast.info{background:#1e3a8a;color:#bfdbfe;border:1px solid #3b82f6}
@@ -265,6 +339,7 @@ tr:hover td{background:rgba(26,58,92,0.55)}
   position:fixed;top:0;left:0;right:0;bottom:0;
   background:rgba(7,21,38,0.86);backdrop-filter:blur(8px);
   display:none;z-index:2000;overflow-y:auto;padding:20px 10px;
+  -webkit-overflow-scrolling:touch;
 }
 .modal.active{display:block}
 .modal-card{
@@ -280,6 +355,32 @@ tr:hover td{background:rgba(26,58,92,0.55)}
 .modal-title .ico{color:var(--accent)}
 .modal-actions{display:flex;gap:10px;margin-top:16px}
 .modal-actions .btn{flex:1;padding:10px}
+
+.recipient-preview{
+  background:var(--bg-base);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px 12px;
+  margin-bottom:12px;
+  font-size:12px;
+}
+.recipient-chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:8px;
+  max-height:90px;
+  overflow-y:auto;
+}
+.recipient-chip{
+  font-family:"Courier New",monospace;
+  font-size:11px;
+  padding:3px 8px;
+  border-radius:6px;
+  background:var(--primary-soft);
+  border:1px solid rgba(96,165,250,0.28);
+  color:#93c5fd;
+}
 
 /* ============ AUTH GATE ============ */
 .gate{
@@ -308,7 +409,189 @@ tr:hover td{background:rgba(26,58,92,0.55)}
 .gate-error{background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.4);border-radius:8px;padding:9px;font-size:12px;margin-top:12px}
 
 /* ============ PAGINATION ============ */
-.pagination{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:12px;font-size:12px;color:var(--text-secondary)}
+.pagination{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:12px;font-size:12px;color:var(--text-secondary);flex-wrap:wrap}
+
+/* =====================================================
+   MOBILE RESPONSIVE
+   ===================================================== */
+@media (max-width: 720px) {
+  body{
+    background:radial-gradient(circle at 50% -10%, #123c74 0%, var(--bg-deep) 62%);
+    padding-bottom:28px;
+  }
+
+  .header{ padding:9px 12px; gap:8px; }
+  .brand{ font-size:.96rem; gap:8px; }
+  .brand-logo{ width:34px; height:34px; border-radius:10px; }
+  .brand-logo .ico{ width:18px; height:18px; }
+  .brand-sub{ font-size:8px; letter-spacing:1.7px; }
+  .auth-badge{ max-width:110px; font-size:10.5px; padding:4px 8px; }
+  .btn-logout{ padding:6px 9px; font-size:10.5px; }
+
+  .tabs{ padding:8px 10px; gap:5px; }
+  .tab{ padding:8px 12px; font-size:11.5px; min-height:40px; border-radius:9px; }
+  .tab .ico{ width:13px; height:13px; }
+
+  .container{
+    padding:12px 10px;
+    padding-left:max(10px, env(safe-area-inset-left));
+    padding-right:max(10px, env(safe-area-inset-right));
+  }
+  .panel{ padding:13px; border-radius:14px; margin-bottom:12px; }
+  .panel-title{ font-size:11.5px; margin-bottom:10px; }
+  .panel-title .ico{ width:15px; height:15px; }
+
+  /* Filters stack full width */
+  .row > .field{ flex:1 1 100%; min-width:0; }
+  .row > .field[style*="flex:0 0 auto"]{ flex:1 1 100% !important; }
+  .row > .field[style*="flex:0 0 auto"] .btn{ width:100%; min-height:42px; }
+
+  .btn{ min-height:38px; padding:8px 13px; }
+  .btn-sm{ min-height:36px; padding:7px 11px; font-size:11.5px; }
+  .field input,.field select,.field textarea{ padding:10px 12px; min-height:42px; }
+
+  /* Selection bar mobile */
+  .selection-bar{ padding:10px; gap:8px; }
+  .selection-bar .btn{ flex:1 1 auto; min-height:38px; }
+  #plMsgSelectedBtn{ flex:1 1 100%; order:10; min-height:42px; }
+  .selection-spacer{ display:none; }
+  .sel-count{ margin-left:auto; }
+
+  /* Stats: 2 columns */
+  .stat-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; }
+  .stat{ padding:10px; gap:9px; border-radius:10px; }
+  .stat-icon{ width:32px; height:32px; border-radius:8px; }
+  .stat-icon .ico{ width:16px; height:16px; }
+  .stat .lbl{ font-size:9px; }
+  .stat .val{ font-size:1rem; }
+
+  /* Admin cards mobile */
+  .admin-card{ padding:12px; }
+  .admin-head{ flex-direction:column; align-items:stretch; }
+  .admin-name{ font-size:14px; }
+  .admin-stats{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:7px; padding:8px; }
+  .admin-stat{ font-size:10.5px; }
+  .admin-stat b{ font-size:11.5px; }
+  .admin-actions .btn{
+    flex:1 1 calc(50% - 4px);
+    min-height:38px;
+    padding:8px 8px;
+    font-size:11px;
+  }
+
+  /* Table -> Card */
+  .table-wrap{
+    border:none;
+    background:transparent;
+    border-radius:0;
+    overflow:visible;
+  }
+  table{ min-width:0; width:100%; border-collapse:separate; border-spacing:0; }
+  thead{ display:none; }
+  tbody{ display:block; }
+  tbody tr{
+    display:block;
+    background:var(--bg-base);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:10px 12px;
+    margin-bottom:10px;
+  }
+  tbody tr:last-child{ margin-bottom:0; }
+  tbody tr.selected-row{
+    border-color:rgba(96,165,250,0.45);
+    box-shadow:0 0 0 1px rgba(96,165,250,0.15);
+  }
+  tbody td{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    padding:4px 0;
+    border:none;
+    font-size:12.5px;
+    width:100%;
+  }
+  tbody td::before{
+    content:attr(data-label);
+    flex:0 0 auto;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:.5px;
+    text-transform:uppercase;
+    color:var(--text-secondary);
+    padding-top:2px;
+  }
+  tbody td .cv{
+    text-align:right;
+    word-break:break-word;
+    min-width:0;
+  }
+  tbody td.cell-select{
+    width:100%;
+    padding:0 0 7px 0;
+    margin-bottom:6px;
+    border-bottom:1px dashed var(--border);
+    align-items:center;
+  }
+  tbody td.cell-select::before{
+    color:var(--accent);
+    padding-top:0;
+  }
+  tbody td.cell-select .cv{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+  }
+  .player-check{ width:22px; height:22px; }
+  tbody td.cell-actions{
+    display:block;
+    padding-top:10px;
+    margin-top:8px;
+    border-top:1px dashed var(--border);
+  }
+  tbody td.cell-actions::before{ display:none; }
+  tbody td.cell-actions .cv{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    justify-content:flex-start;
+    text-align:left;
+  }
+  tbody td.cell-actions .cv .btn{
+    flex:1 1 auto;
+    min-height:38px;
+  }
+  tbody td.empty-action{ display:none; }
+
+  /* Pagination */
+  .pagination{ gap:8px; }
+  .pagination .btn{ min-height:38px; }
+
+  /* Modal */
+  .modal{ padding:12px 8px; }
+  .modal-card{ margin:8px auto; padding:14px; border-radius:14px; }
+  .modal-actions .btn{ min-height:44px; padding:11px; }
+
+  /* Toast */
+  .toast{ bottom:14px; font-size:12px; padding:10px 16px; max-width:94%; }
+
+  /* Gate */
+  .gate-card{ padding:22px 16px; }
+}
+
+/* Very small phones */
+@media (max-width: 380px) {
+  .brand-sub{ display:none; }
+  .brand{ font-size:.9rem; }
+  .auth-badge{ max-width:84px; font-size:10px; padding:4px 7px; }
+  .btn-logout span{ display:none; }
+  .btn-logout{ padding:7px 8px; }
+  .stat-grid{ gap:7px; }
+  .stat .val{ font-size:.92rem; }
+  tbody td{ font-size:12px; }
+  .admin-actions .btn{ flex:1 1 100%; }
+}
 </style>
 </head>
 <body>
@@ -333,53 +616,55 @@ tr:hover td{background:rgba(26,58,92,0.55)}
 <!-- ============ MAIN APP ============ -->
 <div id="app" class="hidden">
 
-  <div class="header">
-    <div class="brand">
-      <div class="brand-logo">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+  <div class="sticky-top">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          WIN BINGO
+          <span class="brand-sub">SUPER ADMIN</span>
+        </div>
       </div>
-      <div>
-        WIN BINGO
-        <span class="brand-sub">SUPER ADMIN</span>
+      <div class="header-right">
+        <div class="auth-badge" id="authBadge">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>—</span>
+        </div>
+        <button class="btn-logout" id="logoutBtn">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Logout</span>
+        </button>
       </div>
     </div>
-    <div class="header-right">
-      <div class="auth-badge" id="authBadge">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span>—</span>
-      </div>
-      <button class="btn-logout" id="logoutBtn">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        <span>Logout</span>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="overview">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span>Overview</span>
+      </button>
+      <button class="tab" data-tab="admins">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Admins</span>
+      </button>
+      <button class="tab" data-tab="withdrawals">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
+        <span>Withdrawals</span>
+      </button>
+      <button class="tab" data-tab="players">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
+        <span>Players</span>
+      </button>
+      <button class="tab" data-tab="analysis">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="8" rx="1"/><rect x="12" y="6" width="3" height="12" rx="1"/><rect x="17" y="13" width="3" height="5" rx="1"/></svg>
+        <span>Analysis</span>
+      </button>
+      <button class="tab" data-tab="message">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        <span>Message</span>
       </button>
     </div>
-  </div>
-
-  <div class="tabs">
-    <button class="tab active" data-tab="overview">
-      <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-      <span>Overview</span>
-    </button>
-    <button class="tab" data-tab="admins">
-      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      <span>Admins</span>
-    </button>
-    <button class="tab" data-tab="withdrawals">
-      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
-      <span>Withdrawals</span>
-    </button>
-    <button class="tab" data-tab="players">
-      <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
-      <span>Players</span>
-    </button>
-    <button class="tab" data-tab="analysis">
-      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="8" rx="1"/><rect x="12" y="6" width="3" height="12" rx="1"/><rect x="17" y="13" width="3" height="5" rx="1"/></svg>
-      <span>Analysis</span>
-    </button>
-    <button class="tab" data-tab="message">
-      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-      <span>Message</span>
-    </button>
   </div>
 
   <div class="container">
@@ -479,7 +764,7 @@ tr:hover td{background:rgba(26,58,92,0.55)}
             <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
             Players
           </div>
-          <div style="display:flex;gap:6px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button class="btn btn-sm" id="plBulkBtn">
               <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>
               <span>Bulk Transfer</span>
@@ -490,13 +775,14 @@ tr:hover td{background:rgba(26,58,92,0.55)}
             </button>
           </div>
         </div>
+
         <div class="row" style="margin-bottom:12px">
           <div class="field">
             <label>
               <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               Search (username / handle / ID)
             </label>
-            <input type="text" id="plSearch" placeholder="e.g. Player_1234" />
+            <input type="text" id="plSearch" placeholder="e.g. Player_1234" autocomplete="off" />
           </div>
           <div class="field">
             <label>
@@ -506,9 +792,37 @@ tr:hover td{background:rgba(26,58,92,0.55)}
             <select id="plAdmin"><option value="all">All admins</option></select>
           </div>
         </div>
+
+        <!-- SELECTION / BULK MESSAGE BAR -->
+        <div class="selection-bar">
+          <label class="check-pill">
+            <input type="checkbox" id="plSelectAllCheck" />
+            <span>Select all on page</span>
+          </label>
+
+          <button type="button" class="btn btn-sm hidden" id="plSelectAllTotalBtn">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Select all matching (<span id="plTotalMatchCount">0</span>)</span>
+          </button>
+
+          <button type="button" class="btn btn-sm hidden" id="plClearSelBtn">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            <span>Clear</span>
+          </button>
+
+          <span class="sel-count" id="plSelCount">0 selected</span>
+          <span class="selection-spacer"></span>
+
+          <button type="button" class="btn btn-sm btn-primary" id="plMsgSelectedBtn" disabled>
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Send Message (0)</span>
+          </button>
+        </div>
+
         <div id="plList" class="table-wrap">
           <div class="loading">Loading…</div>
         </div>
+
         <div id="plPagination" class="pagination hidden">
           <button class="btn btn-sm" id="plPrev">
             <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
@@ -622,12 +936,16 @@ let CURRENT_ADMIN = null;
 let ADMINS_CACHE = [];
 let PLAYERS_PAGE = 1;
 let PLAYERS_TOTAL_PAGES = 1;
+let CURRENT_PLAYERS = [];
+let CURRENT_TOTAL = 0;
+let SELECTED_PLAYERS = new Set(); // stores telegram_id as string
 
 /* SVG icon snippets used in dynamic renders & modal buttons */
 const SVG = {
   check:  `<svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`,
   x:      `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
   send:   `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>`,
+  mail:   `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
   lock:   `<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
   shield: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
   power:  `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>`,
@@ -651,7 +969,6 @@ const SVG = {
   box:    `<svg class="ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`
 };
 
-/* Helper to set modal buttons with SVG + text */
 function setModalBtn(btn, iconKey, label) {
   btn.innerHTML = `${SVG[iconKey] || ''}<span>${esc(label)}</span>`;
 }
@@ -764,20 +1081,17 @@ function showApp() {
 }
 
 async function bootAuth() {
-  // 1) Try session (super admin logged in via /admin-auth)
   if (await probeSession()) {
     USE_SESSION = true;
     await loadCurrentAdmin();
     showApp();
     return true;
   }
-  // 2) Try saved secret
   if (SECRET) {
     USE_SESSION = false;
     showApp();
     return true;
   }
-  // 3) Gate
   showGate();
   return false;
 }
@@ -792,7 +1106,6 @@ function switchTab(name) {
   document.querySelectorAll('.tab-panel').forEach(p =>
     p.classList.toggle('hidden', p.id !== 'tab-' + name)
   );
-  // Lazy-load
   if (name === 'overview') loadOverview();
   else if (name === 'admins') loadAdmins();
   else if (name === 'withdrawals') loadWithdrawals();
@@ -950,7 +1263,7 @@ function openCommissionModal(a) {
   $('modalBody').innerHTML = `
     <div class="field">
       <label>${SVG.percent}Commission Rate (%)</label>
-      <input type="number" id="commInput" min="0" max="100" step="0.1" value="${currentPct}" />
+      <input type="number" id="commInput" min="0" max="100" step="0.1" value="${currentPct}" inputmode="decimal" />
       <div style="font-size:11px;color:var(--text-secondary);margin-top:4px">
         Between 0 and 100. Current: ${currentPct}%. This is the fraction of house profit paid to this admin.
       </div>
@@ -978,7 +1291,7 @@ function openAdjustModal(a) {
     </div>
     <div class="field" style="margin-bottom:10px">
       <label>${SVG.coin}Amount (positive = add, negative = deduct)</label>
-      <input type="number" id="adjAmount" step="0.01" placeholder="e.g. 100 or -50" />
+      <input type="number" id="adjAmount" step="0.01" placeholder="e.g. 100 or -50" inputmode="decimal" />
     </div>
     <div class="field">
       <label>${SVG.box}Description (optional)</label>
@@ -1010,17 +1323,17 @@ async function openDetailsModal(a) {
     const { admin, stats } = await apiGet(`admin/${a.id}`);
     const depositsHtml = (stats.deposits || []).slice(0, 10).map(d => `
       <tr>
-        <td>${esc(d.username)}</td>
-        <td class="amount">${fmt(d.amount)}</td>
-        <td class="status-${d.status}">${esc(d.status)}</td>
-        <td>${new Date(d.created_at).toLocaleString()}</td>
+        <td data-label="Player"><span class="cv">${esc(d.username)}</span></td>
+        <td data-label="Amount"><span class="cv amount">${fmt(d.amount)}</span></td>
+        <td data-label="Status"><span class="cv status-${d.status}">${esc(d.status)}</span></td>
+        <td data-label="Date"><span class="cv">${new Date(d.created_at).toLocaleString()}</span></td>
       </tr>`).join('') || '<tr><td colspan="4" class="empty">No deposits</td></tr>';
     const withdrawalsHtml = (stats.withdrawals || []).slice(0, 10).map(w => `
       <tr>
-        <td>${esc(w.username)}</td>
-        <td class="amount">${fmt(w.amount)}</td>
-        <td class="status-${w.status}">${esc(w.status)}</td>
-        <td>${new Date(w.created_at).toLocaleString()}</td>
+        <td data-label="Player"><span class="cv">${esc(w.username)}</span></td>
+        <td data-label="Amount"><span class="cv amount">${fmt(w.amount)}</span></td>
+        <td data-label="Status"><span class="cv status-${w.status}">${esc(w.status)}</span></td>
+        <td data-label="Date"><span class="cv">${new Date(w.created_at).toLocaleString()}</span></td>
       </tr>`).join('') || '<tr><td colspan="4" class="empty">No withdrawals</td></tr>';
 
     $('modalBody').innerHTML = `
@@ -1075,19 +1388,19 @@ async function loadWithdrawals() {
         <tbody>
           ${requests.map(r => `
             <tr>
-              <td>${esc(r.admins?.name || '—')}</td>
-              <td class="amount">${fmt(r.amount)}</td>
-              <td class="mono">${esc(r.phone || '—')}</td>
-              <td>${esc(r.withdrawal_type || '—')}</td>
-              <td>${esc(r.receiver_name || '—')}</td>
-              <td class="status-${r.status}">${esc(r.status)}</td>
-              <td>${new Date(r.created_at).toLocaleString()}</td>
-              <td style="white-space:nowrap">
+              <td data-label="Admin"><span class="cv">${esc(r.admins?.name || '—')}</span></td>
+              <td data-label="Amount"><span class="cv amount">${fmt(r.amount)}</span></td>
+              <td data-label="Phone"><span class="cv mono">${esc(r.phone || '—')}</span></td>
+              <td data-label="Type"><span class="cv">${esc(r.withdrawal_type || '—')}</span></td>
+              <td data-label="Receiver"><span class="cv">${esc(r.receiver_name || '—')}</span></td>
+              <td data-label="Status"><span class="cv status-${r.status}">${esc(r.status)}</span></td>
+              <td data-label="Date"><span class="cv">${new Date(r.created_at).toLocaleString()}</span></td>
+              <td class="cell-actions ${r.status === 'pending' ? '' : 'empty-action'}"><span class="cv">
                 ${r.status === 'pending' ? `
                   <button class="btn btn-sm btn-success" data-wr-action="approve" data-id="${r.id}">${SVG.check}<span>Approve</span></button>
                   <button class="btn btn-sm btn-danger" data-wr-action="reject" data-id="${r.id}">${SVG.x}<span>Reject</span></button>
                 ` : ''}
-              </td>
+              </span></td>
             </tr>
           `).join('')}
         </tbody>
@@ -1115,7 +1428,7 @@ async function handleWrAction(action, requestId) {
 }
 
 /* ============================================================
-   PLAYERS
+   PLAYERS + SELECTION + BULK MESSAGE
    ============================================================ */
 async function loadPlayerAdmins() {
   try {
@@ -1129,6 +1442,98 @@ async function loadPlayerAdmins() {
   } catch {}
 }
 
+function syncPageCheckboxes() {
+  const pageIds = CURRENT_PLAYERS.map(p => String(p.telegram_id));
+  const selectedOnPage = pageIds.filter(id => SELECTED_PLAYERS.has(id)).length;
+  const allOnPage = pageIds.length > 0 && selectedOnPage === pageIds.length;
+  const someOnPage = selectedOnPage > 0 && !allOnPage;
+
+  const selectAllCb = $('plSelectAllCheck');
+  if (selectAllCb) {
+    selectAllCb.checked = allOnPage;
+    selectAllCb.indeterminate = someOnPage;
+  }
+
+  const headCb = $('plHeadCheck');
+  if (headCb) {
+    headCb.checked = allOnPage;
+    headCb.indeterminate = someOnPage;
+  }
+
+  document.querySelectorAll('.player-check').forEach(cb => {
+    const id = String(cb.dataset.selectTg || '');
+    cb.checked = SELECTED_PLAYERS.has(id);
+    const tr = cb.closest('tr');
+    if (tr) tr.classList.toggle('selected-row', cb.checked);
+  });
+
+  updateSelectionUI();
+}
+
+function updateSelectionUI() {
+  const count = SELECTED_PLAYERS.size;
+  const selCount = $('plSelCount');
+  if (selCount) selCount.textContent = `${count} selected`;
+
+  const msgBtn = $('plMsgSelectedBtn');
+  if (msgBtn) {
+    msgBtn.disabled = count === 0;
+    msgBtn.innerHTML = `${SVG.mail}<span>Send Message (${count})</span>`;
+  }
+
+  const clearBtn = $('plClearSelBtn');
+  if (clearBtn) clearBtn.classList.toggle('hidden', count === 0);
+
+  const totalBtn = $('plSelectAllTotalBtn');
+  const totalMatchCount = $('plTotalMatchCount');
+  if (totalBtn) {
+    const hasMore = CURRENT_TOTAL > CURRENT_PLAYERS.length;
+    totalBtn.classList.toggle('hidden', !hasMore);
+    if (totalMatchCount) totalMatchCount.textContent = CURRENT_TOTAL;
+  }
+}
+
+function toggleSelectPage(forceChecked) {
+  const pageIds = CURRENT_PLAYERS.map(p => String(p.telegram_id));
+  if (!pageIds.length) return;
+
+  const selectedOnPage = pageIds.filter(id => SELECTED_PLAYERS.has(id)).length;
+  const allOnPage = selectedOnPage === pageIds.length;
+
+  const shouldSelect = typeof forceChecked === 'boolean' ? forceChecked : !allOnPage;
+
+  if (shouldSelect) {
+    pageIds.forEach(id => SELECTED_PLAYERS.add(id));
+  } else {
+    pageIds.forEach(id => SELECTED_PLAYERS.delete(id));
+  }
+  syncPageCheckboxes();
+}
+
+async function selectAllMatching() {
+  try {
+    const adminId = $('plAdmin').value;
+    const search = $('plSearch').value.trim();
+    const limit = 50;
+
+    // Fetch page 1 to know totalPages
+    const first = await apiGet('players', { adminId, search, limit, page: 1 });
+    const totalPages = first.totalPages || 1;
+    const allIds = new Set((first.players || []).map(p => String(p.telegram_id)));
+
+    for (let page = 2; page <= totalPages; page++) {
+      const res = await apiGet('players', { adminId, search, limit, page });
+      (res.players || []).forEach(p => allIds.add(String(p.telegram_id)));
+    }
+
+    allIds.forEach(id => SELECTED_PLAYERS.add(id));
+    syncPageCheckboxes();
+    toast(`Selected ${allIds.size} matching player(s)`, 'success');
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
 async function loadPlayers() {
   const box = $('plList');
   box.innerHTML = '<div class="loading">Loading…</div>';
@@ -1140,48 +1545,94 @@ async function loadPlayers() {
       page: PLAYERS_PAGE
     };
     const { players, total, page, limit, totalPages } = await apiGet('players', params);
+
+    CURRENT_PLAYERS = players || [];
+    CURRENT_TOTAL = total || 0;
     PLAYERS_TOTAL_PAGES = totalPages || 1;
-    if (!players || !players.length) {
+    PLAYERS_PAGE = page || 1;
+
+    if (!CURRENT_PLAYERS.length) {
       box.innerHTML = `<div class="empty">${SVG.users}<span>No players found.</span></div>`;
       $('plPagination').classList.add('hidden');
+      syncPageCheckboxes();
       return;
     }
+
     box.innerHTML = `
       <table>
         <thead>
           <tr>
-            <th>Telegram ID</th><th>Username</th><th>Balance</th>
-            <th>Admin</th><th>Joined</th><th></th>
+            <th class="cell-select">
+              <input type="checkbox" id="plHeadCheck" aria-label="Select all on page" />
+            </th>
+            <th>Telegram ID</th>
+            <th>Username</th>
+            <th>Balance</th>
+            <th>Admin</th>
+            <th>Joined</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
-          ${players.map(p => `
-            <tr>
-              <td class="mono">${esc(p.telegram_id)}</td>
-              <td>${esc(p.username)}${p.telegram_handle ? ` <span style="color:var(--text-secondary)">@${esc(p.telegram_handle)}</span>` : ''}</td>
-              <td class="amount">${fmt(p.balance)}</td>
-              <td>${esc(p.admin_name || '—')}</td>
-              <td>${new Date(p.created_at).toLocaleDateString()}</td>
-              <td style="white-space:nowrap">
-                <button class="btn btn-sm btn-primary" data-pl-action="transfer" data-tg="${esc(p.telegram_id)}">${SVG.swap}<span>Transfer</span></button>
-                <button class="btn btn-sm btn-danger" data-pl-action="delete" data-tg="${esc(p.telegram_id)}">${SVG.trash}<span>Delete</span></button>
-              </td>
-            </tr>
-          `).join('')}
+          ${CURRENT_PLAYERS.map(p => {
+            const tg = String(p.telegram_id);
+            const checked = SELECTED_PLAYERS.has(tg) ? 'checked' : '';
+            return `
+              <tr class="${checked ? 'selected-row' : ''}">
+                <td class="cell-select" data-label="Select">
+                  <span class="cv">
+                    <input type="checkbox" class="player-check" data-select-tg="${esc(tg)}" ${checked} aria-label="Select player ${esc(tg)}" />
+                  </span>
+                </td>
+                <td data-label="Telegram ID"><span class="cv mono">${esc(p.telegram_id)}</span></td>
+                <td data-label="Username"><span class="cv">${esc(p.username)}${p.telegram_handle ? ` <span style="color:var(--text-secondary)">@${esc(p.telegram_handle)}</span>` : ''}</span></td>
+                <td data-label="Balance"><span class="cv amount">${fmt(p.balance)}</span></td>
+                <td data-label="Admin"><span class="cv">${esc(p.admin_name || '—')}</span></td>
+                <td data-label="Joined"><span class="cv">${new Date(p.created_at).toLocaleDateString()}</span></td>
+                <td class="cell-actions"><span class="cv">
+                  <button class="btn btn-sm btn-primary" data-pl-action="transfer" data-tg="${esc(p.telegram_id)}">${SVG.swap}<span>Transfer</span></button>
+                  <button class="btn btn-sm btn-danger" data-pl-action="delete" data-tg="${esc(p.telegram_id)}">${SVG.trash}<span>Delete</span></button>
+                </span></td>
+              </tr>
+            `;
+          }).join('')}
         </tbody>
       </table>
     `;
-    box.querySelectorAll('[data-pl-action]').forEach(btn => {
-      btn.addEventListener('click', () => handlePlayerAction(btn.dataset.plAction, btn.dataset.tg));
-    });
+
     $('plPagination').classList.remove('hidden');
-    $('plPageInfo').textContent = `Page ${page} / ${PLAYERS_TOTAL_PAGES} (${total} total)`;
-    $('plPrev').disabled = page <= 1;
-    $('plNext').disabled = page >= PLAYERS_TOTAL_PAGES;
+    $('plPageInfo').textContent = `Page ${PLAYERS_PAGE} / ${PLAYERS_TOTAL_PAGES} (${CURRENT_TOTAL} total)`;
+    $('plPrev').disabled = PLAYERS_PAGE <= 1;
+    $('plNext').disabled = PLAYERS_PAGE >= PLAYERS_TOTAL_PAGES;
+
+    syncPageCheckboxes();
   } catch (e) {
     box.innerHTML = `<div class="empty">${SVG.alert}<span>${esc(e.message)}</span></div>`;
+    syncPageCheckboxes();
   }
 }
+
+/* Delegated events for player table */
+$('plList').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-pl-action]');
+  if (btn) {
+    handlePlayerAction(btn.dataset.plAction, btn.dataset.tg);
+  }
+});
+
+$('plList').addEventListener('change', (e) => {
+  if (e.target.id === 'plHeadCheck') {
+    toggleSelectPage(e.target.checked);
+    return;
+  }
+  if (e.target.classList.contains('player-check')) {
+    const tg = String(e.target.dataset.selectTg || '');
+    if (!tg) return;
+    if (e.target.checked) SELECTED_PLAYERS.add(tg);
+    else SELECTED_PLAYERS.delete(tg);
+    syncPageCheckboxes();
+  }
+});
 
 async function handlePlayerAction(action, telegramId) {
   if (action === 'transfer') {
@@ -1192,6 +1643,7 @@ async function handlePlayerAction(action, telegramId) {
     if (!ok) return;
     try {
       await apiDelete('delete-player', { telegramId });
+      SELECTED_PLAYERS.delete(String(telegramId));
       toast('Player deleted', 'success');
       loadPlayers();
     } catch (e) { toast(e.message, 'error'); }
@@ -1257,6 +1709,85 @@ function openBulkTransferModal() {
   openModal();
 }
 
+function openSendMessageModal() {
+  const ids = [...SELECTED_PLAYERS];
+  if (!ids.length) return toast('Select at least one player', 'error');
+
+  $('modalTitle').innerHTML = `${SVG.mail}<span>Message ${ids.length} Selected Player(s)</span>`;
+
+  const byId = new Map();
+  CURRENT_PLAYERS.forEach(p => byId.set(String(p.telegram_id), p));
+  const previewChips = ids.slice(0, 12).map(id => {
+    const p = byId.get(id);
+    const label = p ? `${id} (${p.username || 'player'})` : id;
+    return `<span class="recipient-chip">${esc(label)}</span>`;
+  }).join('');
+  const moreCount = ids.length > 12 ? `<span class="recipient-chip">+${ids.length - 12} more</span>` : '';
+
+  $('modalBody').innerHTML = `
+    <div class="recipient-preview">
+      <div style="color:var(--text-secondary)">
+        Sending to <b style="color:var(--text)">${ids.length}</b> selected player(s):
+      </div>
+      <div class="recipient-chips">${previewChips}${moreCount}</div>
+    </div>
+    <div class="field">
+      <label>${SVG.mail}Message (HTML supported)</label>
+      <textarea id="bulkMsgText" rows="5" placeholder="Hello! Special announcement for selected players…"></textarea>
+      <div style="font-size:11px;color:var(--text-secondary);margin-top:4px">
+        Players must have started @winbingo1212_bot at least once to receive messages.
+      </div>
+    </div>
+  `;
+
+  setModalBtn($('modalConfirm'), 'send', `Send to ${ids.length}`);
+
+  $('modalConfirm').onclick = async () => {
+    const message = $('bulkMsgText').value.trim();
+    if (!message) return toast('Enter a message', 'error');
+
+    const confirmBtn = $('modalConfirm');
+    const cancelBtn = $('modalCancel');
+    confirmBtn.disabled = true;
+    cancelBtn.disabled = true;
+
+    let success = 0;
+    const failedIds = [];
+    const batchSize = 3;
+
+    try {
+      for (let i = 0; i < ids.length; i += batchSize) {
+        const batch = ids.slice(i, i + batchSize);
+        setModalBtn(confirmBtn, 'send', `Sending ${Math.min(i + batchSize, ids.length)}/${ids.length}…`);
+        const results = await Promise.allSettled(
+          batch.map(tgId => apiPost('send-telegram-message', { userId: tgId, message }))
+        );
+        results.forEach((r, idx) => {
+          if (r.status === 'fulfilled') success++;
+          else failedIds.push(batch[idx]);
+        });
+      }
+
+      if (failedIds.length === 0) {
+        toast(`Message sent to ${success} player(s)`, 'success');
+        SELECTED_PLAYERS.clear();
+      } else {
+        toast(`Sent to ${success}, failed ${failedIds.length}. Failed remain selected.`, 'error');
+        SELECTED_PLAYERS = new Set(failedIds);
+      }
+      syncPageCheckboxes();
+      closeModal();
+    } catch (e) {
+      toast(e.message, 'error');
+    } finally {
+      confirmBtn.disabled = false;
+      cancelBtn.disabled = false;
+    }
+  };
+
+  openModal();
+}
+
 /* ============================================================
    ANALYSIS
    ============================================================ */
@@ -1296,11 +1827,11 @@ async function loadAnalysis() {
         <tbody>
           ${data.map(r => `
             <tr>
-              <td>${esc(r.game_name)}</td>
-              <td>${esc(r.admin_name)}</td>
-              <td>${fmt(r.player_count)}</td>
-              <td class="amount">${fmt(r.total_commission)}</td>
-              <td class="amount">${fmt(r.admin_share)}</td>
+              <td data-label="Game"><span class="cv">${esc(r.game_name)}</span></td>
+              <td data-label="Admin"><span class="cv">${esc(r.admin_name)}</span></td>
+              <td data-label="Players"><span class="cv">${fmt(r.player_count)}</span></td>
+              <td data-label="Total Commission"><span class="cv amount">${fmt(r.total_commission)}</span></td>
+              <td data-label="Admin Share"><span class="cv amount">${fmt(r.admin_share)}</span></td>
             </tr>
           `).join('')}
         </tbody>
@@ -1340,6 +1871,8 @@ async function sendMessage() {
    ============================================================ */
 function openModal() {
   $('modal').classList.add('active');
+  $('modalConfirm').disabled = false;
+  $('modalCancel').disabled = false;
   setModalBtn($('modalCancel'), 'x', 'Cancel');
   $('modalCancel').onclick = closeModal;
 }
@@ -1357,7 +1890,7 @@ function confirmDialog(title, msg) {
     $('modalConfirm').onclick = () => { closeModal(); resolve(true); };
     setModalBtn($('modalCancel'), 'x', 'Cancel');
     $('modalCancel').onclick = () => { closeModal(); resolve(false); };
-    $('modal').classList.add('active');
+    openModal();
   });
 }
 
@@ -1372,6 +1905,7 @@ $('ovRefresh').addEventListener('click', loadOverview);
 $('adminsRefresh').addEventListener('click', loadAdmins);
 $('wrRefresh').addEventListener('click', loadWithdrawals);
 $('wrStatus').addEventListener('change', loadWithdrawals);
+
 $('plRefresh').addEventListener('click', () => { PLAYERS_PAGE = 1; loadPlayers(); });
 $('plAdmin').addEventListener('change', () => { PLAYERS_PAGE = 1; loadPlayers(); });
 $('plSearch').addEventListener('keypress', e => {
@@ -1380,6 +1914,18 @@ $('plSearch').addEventListener('keypress', e => {
 $('plPrev').addEventListener('click', () => { if (PLAYERS_PAGE > 1) { PLAYERS_PAGE--; loadPlayers(); } });
 $('plNext').addEventListener('click', () => { if (PLAYERS_PAGE < PLAYERS_TOTAL_PAGES) { PLAYERS_PAGE++; loadPlayers(); } });
 $('plBulkBtn').addEventListener('click', openBulkTransferModal);
+
+/* Player selection controls */
+$('plSelectAllCheck').addEventListener('change', (e) => {
+  toggleSelectPage(e.target.checked);
+});
+$('plSelectAllTotalBtn').addEventListener('click', selectAllMatching);
+$('plClearSelBtn').addEventListener('click', () => {
+  SELECTED_PLAYERS.clear();
+  syncPageCheckboxes();
+});
+$('plMsgSelectedBtn').addEventListener('click', openSendMessageModal);
+
 $('anRefresh').addEventListener('click', loadAnalysis);
 $('msgSend').addEventListener('click', sendMessage);
 
@@ -1400,7 +1946,6 @@ $('secretSubmit').addEventListener('click', async () => {
     switchTab('overview');
     return;
   }
-  // Try with secret
   try {
     const r = await fetch(`/super-admin/platform-stats?secret=${encodeURIComponent(val)}`);
     if (r.ok) {
