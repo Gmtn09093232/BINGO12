@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0" />
+<meta name="color-scheme" content="dark" />
+<title>Super Admin — DOT BINGO</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#040B16;color:#e6e9ef;font:13px/1.5 Arial,Helvetica,sans-serif;min-height:100vh;padding-bottom:40px}
+a{color:#3b82f6;text-decoration:none}
+button{font-family:inherit;font-size:12px;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:13px}
+.hidden{display:none!important}
+.mono{font-family:"Courier New",monospace}
+
+/* ============ LAYOUT ============ */
+.header{position:sticky;top:0;z-index:50;background:#0A1424;border-bottom:1px solid #1B2A41;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-size:1rem;font-weight:900;color:#fbbf24;letter-spacing:1px;line-height:1.1}
+.brand-sub{display:block;font-size:9px;color:#8b95a3;letter-spacing:2px;font-weight:bold}
+.header-right{display:flex;align-items:center;gap:8px}
+.auth-badge{font-size:10px;background:#112240;border:1px solid #1B2A41;color:#fbbf24;padding:3px 8px;border-radius:10px;font-weight:bold;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn-logout{background:#3b0d0d;color:#fca5a5;border:1px solid #7f1d1d;padding:5px 10px;font-weight:bold;border-radius:5px;font-size:11px}
+
+.tabs{display:flex;gap:4px;padding:8px 10px;background:#0A1424;border-bottom:1px solid #1B2A41;overflow-x:auto;position:sticky;top:56px;z-index:49}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:7px 14px;background:#040B16;border:1px solid #1B2A41;color:#8b95a3;font-weight:bold;border-radius:6px;white-space:nowrap;font-size:12px}
+.tab.active{background:#3b82f6;color:#fff;border-color:#3b82f6}
+
+.container{max-width:1100px;margin:0 auto;padding:14px 10px}
+
+.panel{background:#0A1424;border:1px solid #1B2A41;border-radius:10px;padding:14px;margin-bottom:14px}
+.panel-title{font-size:13px;font-weight:bold;color:#fbbf24;margin-bottom:10px;letter-spacing:.5px;text-transform:uppercase}
+
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:120px}
+.field label{font-size:11px;color:#8b95a3;font-weight:bold}
+.field input,.field select,.field textarea{background:#040B16;border:1px solid #1B2A41;color:#e6e9ef;padding:7px 9px;border-radius:5px;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#3b82f6}
+
+.btn{background:#112240;border:1px solid #1B2A41;color:#e6e9ef;padding:6px 12px;font-weight:bold;border-radius:5px;font-size:12px}
+.btn:active{background:#1B2A41}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:#3b82f6;border-color:#3b82f6;color:#fff}
+.btn-primary:active{background:#2563eb}
+.btn-gold{background:#fbbf24;border-color:#fbbf24;color:#111}
+.btn-danger{background:#3b0d0d;border-color:#7f1d1d;color:#fca5a5}
+.btn-success{background:#065f46;border-color:#065f46;color:#6ee7b7}
+.btn-sm{padding:4px 8px;font-size:11px}
+
+/* ============ STAT GRID ============ */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.stat{background:#040B16;border:1px solid #1B2A41;border-radius:8px;padding:10px}
+.stat .lbl{font-size:10px;color:#8b95a3;font-weight:bold;letter-spacing:.5px;text-transform:uppercase}
+.stat .val{font-size:1.2rem;font-weight:900;color:#fbbf24;margin-top:3px;font-family:"Courier New",monospace}
+.stat.green .val{color:#10b981}
+.stat.red .val{color:#ef4444}
+.stat.blue .val{color:#3b82f6}
+
+/* ============ ADMIN CARD ============ */
+.admin-card{background:#040B16;border:1px solid #1B2A41;border-radius:8px;padding:12px;margin-bottom:10px}
+.admin-card.inactive{opacity:.6;border-color:#3b0d0d}
+.admin-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.admin-name{font-size:14px;font-weight:bold;color:#e6e9ef}
+.admin-meta{font-size:11px;color:#8b95a3;line-height:1.4}
+.badges{display:flex;gap:4px;flex-wrap:wrap}
+.badge{font-size:10px;font-weight:bold;padding:2px 7px;border-radius:8px}
+.badge-active{background:#065f46;color:#6ee7b7}
+.badge-inactive{background:#3b0d0d;color:#fca5a5}
+.badge-super{background:#7c2d12;color:#fed7aa}
+.badge-deposit{background:#1e3a8a;color:#93c5fd}
+.badge-nodeposit{background:#374151;color:#9ca3af}
+
+.admin-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;margin:8px 0;padding:8px;background:#0A1424;border-radius:6px}
+.admin-stat{font-size:11px;color:#8b95a3}
+.admin-stat b{display:block;color:#fbbf24;font-size:13px;font-weight:900;font-family:"Courier New",monospace}
+.admin-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+
+/* ============ TABLE ============ */
+.table-wrap{overflow-x:auto;border:1px solid #1B2A41;border-radius:8px;background:#040B16}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:600px}
+th{background:#112240;color:#8b95a3;font-weight:bold;padding:8px 10px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #1B2A41;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid #1B2A41;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#0A1424}
+.amount{color:#fbbf24;font-weight:bold;font-family:"Courier New",monospace}
+.status-pending{color:#fbbf24}
+.status-approved{color:#10b981}
+.status-rejected{color:#ef4444}
+
+/* ============ MISC ============ */
+.empty{text-align:center;color:#8b95a3;padding:24px;font-size:12px}
+.loading{text-align:center;color:#8b95a3;padding:20px;font-size:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:8px;font-weight:bold;font-size:12px;z-index:9999;max-width:90%;text-align:center;display:none}
+.toast.show{display:block}
+.toast.success{background:#065f46;color:#6ee7b7;border:1px solid #065f46}
+.toast.error{background:#3b0d0d;color:#fca5a5;border:1px solid #7f1d1d}
+.toast.info{background:#1e3a8a;color:#93c5fd;border:1px solid #1e3a8a}
+
+/* ============ MODAL ============ */
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);display:none;z-index:2000;overflow-y:auto;padding:20px 10px}
+.modal.active{display:block}
+.modal-card{background:#0A1424;border:1px solid #1B2A41;border-radius:10px;max-width:480px;margin:20px auto;padding:16px}
+.modal-title{font-size:14px;font-weight:bold;color:#fbbf24;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #1B2A41}
+.modal-actions{display:flex;gap:8px;margin-top:14px}
+.modal-actions .btn{flex:1;padding:9px}
+
+/* ============ AUTH GATE ============ */
+.gate{position:fixed;top:0;left:0;right:0;bottom:0;background:#040B16;display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}
+.gate-card{background:#0A1424;border:1px solid #1B2A41;border-radius:12px;padding:24px 20px;max-width:400px;width:100%;text-align:center}
+.gate-card h2{font-size:1.2rem;color:#fbbf24;margin-bottom:8px}
+.gate-card p{font-size:12px;color:#8b95a3;margin-bottom:16px;line-height:1.5}
+.gate-card input{width:100%;padding:10px;background:#040B16;border:1px solid #1B2A41;color:#e6e9ef;border-radius:6px;font-family:"Courier New",monospace;font-size:12px;margin-bottom:10px}
+.gate-card input:focus{outline:none;border-color:#3b82f6}
+.gate-card .btn-primary{width:100%;padding:11px;font-size:13px}
+.gate-error{background:#3b0d0d;color:#fca5a5;border:1px solid #7f1d1d;border-radius:6px;padding:8px;font-size:12px;margin-top:10px}
+
+/* ============ PAGINATION ============ */
+.pagination{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:#8b95a3}
+</style>
+</head>
+<body>
+
+<!-- ============ AUTH GATE ============ -->
+<div id="authGate" class="gate hidden">
+  <div class="gate-card">
+    <h2>🔒 Super Admin Access</h2>
+    <p>Enter the super admin secret, or sign in as a super admin at <a href="/admin-auth">/admin-auth</a> and refresh.</p>
+    <input type="password" id="secretInput" placeholder="Paste ADMIN_SECRET here" autocomplete="off" />
+    <button class="btn-primary" id="secretSubmit">Unlock</button>
+    <div id="gateError" class="gate-error hidden"></div>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app" class="hidden">
+
+  <div class="header">
+    <div class="brand">DOT BINGO<span class="brand-sub">SUPER ADMIN</span></div>
+    <div class="header-right">
+      <div class="auth-badge" id="authBadge">—</div>
+      <button class="btn-logout" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="overview">Overview</button>
+    <button class="tab" data-tab="admins">Admins</button>
+    <button class="tab" data-tab="withdrawals">Withdrawals</button>
+    <button class="tab" data-tab="players">Players</button>
+    <button class="tab" data-tab="analysis">Analysis</button>
+    <button class="tab" data-tab="message">Message</button>
+  </div>
+
+  <div class="container">
+
+    <!-- ============ OVERVIEW ============ -->
+    <div id="tab-overview" class="tab-panel">
+      <div class="panel">
+        <div class="panel-title">Platform Statistics</div>
+        <div class="row" style="margin-bottom:12px">
+          <div class="field">
+            <label>From</label>
+            <input type="date" id="ovFrom" />
+          </div>
+          <div class="field">
+            <label>To</label>
+            <input type="date" id="ovTo" />
+          </div>
+          <div class="field" style="flex:0 0 auto; justify-content:flex-end; padding-bottom:1px">
+            <button class="btn btn-primary" id="ovRefresh">Refresh</button>
+          </div>
+        </div>
+        <div id="ovStats" class="stat-grid">
+          <div class="loading">Loading…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ ADMINS ============ -->
+    <div id="tab-admins" class="tab-panel hidden">
+      <div class="panel">
+        <div class="row-between" style="margin-bottom:10px">
+          <div class="panel-title" style="margin:0">All Admins</div>
+          <button class="btn btn-primary btn-sm" id="adminsRefresh">Refresh</button>
+        </div>
+        <div id="adminsList">
+          <div class="loading">Loading…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ WITHDRAWALS ============ -->
+    <div id="tab-withdrawals" class="tab-panel hidden">
+      <div class="panel">
+        <div class="row-between" style="margin-bottom:10px">
+          <div class="panel-title" style="margin:0">Admin Withdrawals</div>
+          <button class="btn btn-primary btn-sm" id="wrRefresh">Refresh</button>
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <div class="field">
+            <label>Status</label>
+            <select id="wrStatus">
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="all">All</option>
+            </select>
+          </div>
+        </div>
+        <div id="wrList" class="table-wrap">
+          <div class="loading">Loading…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PLAYERS ============ -->
+    <div id="tab-players" class="tab-panel hidden">
+      <div class="panel">
+        <div class="row-between" style="margin-bottom:10px">
+          <div class="panel-title" style="margin:0">Players</div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm" id="plBulkBtn">Bulk Transfer</button>
+            <button class="btn btn-primary btn-sm" id="plRefresh">Refresh</button>
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <div class="field">
+            <label>Search (username / handle / ID)</label>
+            <input type="text" id="plSearch" placeholder="e.g. Player_1234" />
+          </div>
+          <div class="field">
+            <label>Admin</label>
+            <select id="plAdmin"><option value="all">All admins</option></select>
+          </div>
+        </div>
+        <div id="plList" class="table-wrap">
+          <div class="loading">Loading…</div>
+        </div>
+        <div id="plPagination" class="pagination hidden">
+          <button class="btn btn-sm" id="plPrev">← Prev</button>
+          <span id="plPageInfo">Page 1</span>
+          <button class="btn btn-sm" id="plNext">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ ANALYSIS ============ -->
+    <div id="tab-analysis" class="tab-panel hidden">
+      <div class="panel">
+        <div class="panel-title">Commission Analysis</div>
+        <div class="row" style="margin-bottom:12px">
+          <div class="field">
+            <label>From</label>
+            <input type="date" id="anFrom" />
+          </div>
+          <div class="field">
+            <label>To</label>
+            <input type="date" id="anTo" />
+          </div>
+          <div class="field">
+            <label>Admin</label>
+            <select id="anAdmin"><option value="all">All admins</option></select>
+          </div>
+          <div class="field" style="flex:0 0 auto; justify-content:flex-end; padding-bottom:1px">
+            <button class="btn btn-primary" id="anRefresh">Refresh</button>
+          </div>
+        </div>
+        <div id="anList" class="table-wrap">
+          <div class="loading">Loading…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ MESSAGE ============ -->
+    <div id="tab-message" class="tab-panel hidden">
+      <div class="panel">
+        <div class="panel-title">Send Telegram Message</div>
+        <div class="field" style="margin-bottom:10px">
+          <label>Telegram User ID</label>
+          <input type="text" id="msgUserId" placeholder="e.g. 5423314276" inputmode="numeric" />
+        </div>
+        <div class="field" style="margin-bottom:10px">
+          <label>Message (HTML supported)</label>
+          <textarea id="msgText" rows="5" placeholder="Hello! Your deposit has been processed…"></textarea>
+        </div>
+        <button class="btn btn-primary" id="msgSend" style="width:100%;padding:10px">Send Message</button>
+        <div style="font-size:11px;color:#8b95a3;margin-top:8px">
+          The user must have started @winbingo1212_bot at least once for messages to deliver.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============ MODALS ============ -->
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="modal-title" id="modalTitle">Title</div>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="modalConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   STATE
+   ============================================================ */
+const $ = id => document.getElementById(id);
+let SECRET = sessionStorage.getItem('super_secret') || '';
+let USE_SESSION = false;
+let CURRENT_ADMIN = null;
+let ADMINS_CACHE = [];
+let PLAYERS_PAGE = 1;
+let PLAYERS_TOTAL_PAGES = 1;
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const esc = s => {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+};
+const fmt = n => (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const money = n => fmt(n) + ' ETB';
+const today = () => new Date().toISOString().split('T')[0];
+const daysAgo = d => { const x = new Date(); x.setDate(x.getDate() - d); return x.toISOString().split('T')[0]; };
+
+let toastTimer = null;
+function toast(msg, type = 'info') {
+  let el = document.querySelector('.toast');
+  if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); }
+  el.textContent = msg;
+  el.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+/* ============================================================
+   API
+   ============================================================ */
+async function apiGet(path, params = {}) {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== '') q.set(k, v);
+  }
+  if (!USE_SESSION && SECRET) q.set('secret', SECRET);
+  const url = `/super-admin/${path}${q.toString() ? '?' + q.toString() : ''}`;
+  const r = await fetch(url, { credentials: 'same-origin' });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+  return d;
+}
+
+async function apiPost(path, body = {}) {
+  const payload = USE_SESSION ? { ...body } : { ...body, secret: SECRET };
+  const r = await fetch(`/super-admin/${path}`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+  return d;
+}
+
+async function apiDelete(path, body = {}) {
+  const payload = USE_SESSION ? { ...body } : { ...body, secret: SECRET };
+  const r = await fetch(`/super-admin/${path}`, {
+    method: 'DELETE',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+  return d;
+}
+
+/* ============================================================
+   AUTH
+   ============================================================ */
+async function probeSession() {
+  try {
+    const r = await fetch('/super-admin/platform-stats', { credentials: 'same-origin' });
+    return r.ok;
+  } catch { return false; }
+}
+
+async function loadCurrentAdmin() {
+  try {
+    const r = await fetch('/admin/session', { credentials: 'same-origin' });
+    if (r.ok) {
+      const d = await r.json();
+      if (d.success) CURRENT_ADMIN = d.admin;
+    }
+  } catch {}
+}
+
+function showGate(msg = '') {
+  $('app').classList.add('hidden');
+  $('authGate').classList.remove('hidden');
+  if (msg) {
+    const err = $('gateError');
+    err.textContent = msg;
+    err.classList.remove('hidden');
+  }
+}
+
+function showApp() {
+  $('authGate').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  const badge = $('authBadge');
+  if (USE_SESSION) {
+    badge.textContent = CURRENT_ADMIN?.name ? `👤 ${CURRENT_ADMIN.name}` : 'Session';
+  } else {
+    badge.textContent = '🔑 Secret';
+  }
+}
+
+async function bootAuth() {
+  // 1) Try session (super admin logged in via /admin-auth)
+  if (await probeSession()) {
+    USE_SESSION = true;
+    await loadCurrentAdmin();
+    showApp();
+    return true;
+  }
+  // 2) Try saved secret
+  if (SECRET) {
+    USE_SESSION = false;
+    showApp();
+    return true;
+  }
+  // 3) Gate
+  showGate();
+  return false;
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(b =>
+    b.classList.toggle('active', b.dataset.tab === name)
+  );
+  document.querySelectorAll('.tab-panel').forEach(p =>
+    p.classList.toggle('hidden', p.id !== 'tab-' + name)
+  );
+  // Lazy-load
+  if (name === 'overview') loadOverview();
+  else if (name === 'admins') loadAdmins();
+  else if (name === 'withdrawals') loadWithdrawals();
+  else if (name === 'players') { loadPlayerAdmins(); loadPlayers(); }
+  else if (name === 'analysis') { loadAnalysisAdmins(); loadAnalysis(); }
+}
+
+/* ============================================================
+   OVERVIEW
+   ============================================================ */
+async function loadOverview() {
+  const box = $('ovStats');
+  box.innerHTML = '<div class="loading">Loading…</div>';
+  try {
+    const from = $('ovFrom').value;
+    const to = $('ovTo').value;
+    const { stats } = await apiGet('platform-stats', { from, to });
+    box.innerHTML = `
+      <div class="stat blue"><div class="lbl">Total Users</div><div class="val">${fmt(stats.totalUsers)}</div></div>
+      <div class="stat blue"><div class="lbl">Active Admins</div><div class="val">${fmt(stats.totalAdmins)}</div></div>
+      <div class="stat green"><div class="lbl">Total Deposits</div><div class="val">${fmt(stats.totalDeposits)}</div></div>
+      <div class="stat red"><div class="lbl">Total Withdrawals</div><div class="val">${fmt(stats.totalWithdrawals)}</div></div>
+      <div class="stat"><div class="lbl">House Profit</div><div class="val">${fmt(stats.totalHouseProfit)}</div></div>
+      <div class="stat green"><div class="lbl">Admin Earnings (Paid)</div><div class="val">${fmt(stats.totalAdminEarnings)}</div></div>
+      <div class="stat"><div class="lbl">Pending Earnings</div><div class="val">${fmt(stats.totalPendingEarnings)}</div></div>
+      <div class="stat red"><div class="lbl">Pending Withdrawals</div><div class="val">${fmt(stats.pendingWithdrawals)}</div></div>
+    `;
+  } catch (e) {
+    box.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`;
+  }
+}
+
+/* ============================================================
+   ADMINS
+   ============================================================ */
+async function loadAdmins() {
+  const box = $('adminsList');
+  box.innerHTML = '<div class="loading">Loading…</div>';
+  try {
+    const { admins } = await apiGet('admins');
+    ADMINS_CACHE = admins || [];
+    if (!admins || !admins.length) {
+      box.innerHTML = '<div class="empty">No admins yet.</div>';
+      return;
+    }
+    box.innerHTML = admins.map(renderAdminCard).join('');
+    box.querySelectorAll('[data-action]').forEach(btn => {
+      btn.addEventListener('click', () => handleAdminAction(btn.dataset.action, parseInt(btn.dataset.id, 10)));
+    });
+  } catch (e) {
+    box.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`;
+  }
+}
+
+function renderAdminCard(a) {
+  const s = a.stats || {};
+  const isSelf = CURRENT_ADMIN && CURRENT_ADMIN.id === a.id;
+  const badges = [];
+  badges.push(`<span class="badge ${a.is_active ? 'badge-active' : 'badge-inactive'}">${a.is_active ? 'Active' : 'Inactive'}</span>`);
+  badges.push(`<span class="badge ${a.accept_deposits ? 'badge-deposit' : 'badge-nodeposit'}">${a.accept_deposits ? 'Accepts Deposits' : 'Deposits Off'}</span>`);
+  if (a.is_super_admin) badges.push('<span class="badge badge-super">SUPER</span>');
+
+  return `
+    <div class="admin-card ${a.is_active ? '' : 'inactive'}">
+      <div class="admin-head">
+        <div>
+          <div class="admin-name">${esc(a.name)}${isSelf ? ' <span style="color:#8b95a3;font-weight:normal">(you)</span>' : ''}</div>
+          <div class="admin-meta">
+            📞 ${esc(a.phone)} &nbsp;•&nbsp; 🎫 ${esc(a.invite_code)}<br>
+            💰 ${(Number(a.commission_rate) * 100).toFixed(0)}% commission
+          </div>
+        </div>
+        <div class="badges">${badges.join('')}</div>
+      </div>
+      <div class="admin-stats">
+        <div class="admin-stat">Players<b>${fmt(s.playerCount)}</b></div>
+        <div class="admin-stat">Holding<b>${fmt(s.holdingBalance)}</b></div>
+        <div class="admin-stat">Pending<b>${fmt(s.totalPendingEarnings)}</b></div>
+        <div class="admin-stat">Earned<b>${fmt(s.totalEarned)}</b></div>
+        <div class="admin-stat">Pending Deposits<b>${fmt(s.pendingDeposits)}</b></div>
+        <div class="admin-stat">Pending Withdrawals<b>${fmt(s.pendingWithdrawals)}</b></div>
+      </div>
+      <div class="admin-actions">
+        <button class="btn btn-sm ${a.is_active ? 'btn-danger' : 'btn-success'}" data-action="toggle-active" data-id="${a.id}">
+          ${a.is_active ? 'Deactivate' : 'Activate'}
+        </button>
+        <button class="btn btn-sm" data-action="toggle-deposits" data-id="${a.id}">
+          ${a.accept_deposits ? 'Turn Off Deposits' : 'Turn On Deposits'}
+        </button>
+        <button class="btn btn-sm" data-action="commission" data-id="${a.id}">Commission</button>
+        <button class="btn btn-sm" data-action="adjust" data-id="${a.id}">Adjust Balance</button>
+        <button class="btn btn-sm btn-primary" data-action="details" data-id="${a.id}">Details</button>
+      </div>
+    </div>
+  `;
+}
+
+async function handleAdminAction(action, adminId) {
+  const a = ADMINS_CACHE.find(x => x.id === adminId);
+  if (!a) return;
+  if (action === 'toggle-active') {
+    const ok = await confirmDialog(a.is_active ? 'Deactivate admin?' : 'Activate admin?',
+      `This will ${a.is_active ? 'disable' : 'enable'} ${a.name}.`);
+    if (!ok) return;
+    try {
+      await apiPost('toggle-admin', { adminId, isActive: !a.is_active });
+      toast(`${a.name} ${!a.is_active ? 'activated' : 'deactivated'}`, 'success');
+      loadAdmins();
+    } catch (e) { toast(e.message, 'error'); }
+  }
+  else if (action === 'toggle-deposits') {
+    const ok = await confirmDialog(a.accept_deposits ? 'Stop deposits?' : 'Allow deposits?',
+      `Players will ${a.accept_deposits ? 'no longer be able to send deposits to' : 'be able to send deposits to'} ${a.name}.`);
+    if (!ok) return;
+    try {
+      await apiPost('toggle-deposit-acceptance', { adminId, acceptDeposits: !a.accept_deposits });
+      toast(`Deposits ${!a.accept_deposits ? 'enabled' : 'disabled'} for ${a.name}`, 'success');
+      loadAdmins();
+    } catch (e) { toast(e.message, 'error'); }
+  }
+  else if (action === 'commission') {
+    openCommissionModal(a);
+  }
+  else if (action === 'adjust') {
+    openAdjustModal(a);
+  }
+  else if (action === 'details') {
+    openDetailsModal(a);
+  }
+}
+
+function openCommissionModal(a) {
+  const currentPct = (Number(a.commission_rate) * 100).toFixed(1);
+  $('modalTitle').textContent = `Commission Rate — ${a.name}`;
+  $('modalBody').innerHTML = `
+    <div class="field">
+      <label>Commission Rate (%)</label>
+      <input type="number" id="commInput" min="0" max="100" step="0.1" value="${currentPct}" />
+      <div style="font-size:11px;color:#8b95a3;margin-top:4px">
+        Between 0 and 100. Current: ${currentPct}%. This is the fraction of house profit paid to this admin.
+      </div>
+    </div>
+  `;
+  $('modalConfirm').textContent = 'Save';
+  $('modalConfirm').onclick = async () => {
+    const pct = parseFloat($('commInput').value);
+    if (isNaN(pct) || pct < 0 || pct > 100) return toast('Enter a valid 0–100 number', 'error');
+    try {
+      await apiPost('update-commission', { adminId: a.id, commissionRate: pct / 100 });
+      toast('Commission updated', 'success');
+      closeModal();
+      loadAdmins();
+    } catch (e) { toast(e.message, 'error'); }
+  };
+  openModal();
+}
+
+function openAdjustModal(a) {
+  $('modalTitle').textContent = `Adjust Deposit Balance — ${a.name}`;
+  $('modalBody').innerHTML = `
+    <div style="font-size:12px;color:#8b95a3;margin-bottom:10px">
+      Current holding: <b class="amount">${money(a.stats?.holdingBalance || 0)}</b>
+    </div>
+    <div class="field" style="margin-bottom:10px">
+      <label>Amount (positive = add, negative = deduct)</label>
+      <input type="number" id="adjAmount" step="0.01" placeholder="e.g. 100 or -50" />
+    </div>
+    <div class="field">
+      <label>Description (optional)</label>
+      <input type="text" id="adjDesc" placeholder="Reason for adjustment" />
+    </div>
+  `;
+  $('modalConfirm').textContent = 'Apply';
+  $('modalConfirm').onclick = async () => {
+    const amt = parseFloat($('adjAmount').value);
+    if (isNaN(amt) || amt === 0) return toast('Enter a non-zero amount', 'error');
+    const description = $('adjDesc').value.trim();
+    try {
+      const r = await apiPost('adjust-deposit-balance', { adminId: a.id, amount: amt, description });
+      toast(`Balance adjusted. New: ${money(r.newBalance)}`, 'success');
+      closeModal();
+      loadAdmins();
+    } catch (e) { toast(e.message, 'error'); }
+  };
+  openModal();
+}
+
+async function openDetailsModal(a) {
+  $('modalTitle').textContent = `Details — ${a.name}`;
+  $('modalBody').innerHTML = '<div class="loading">Loading…</div>';
+  $('modalConfirm').textContent = 'Close';
+  $('modalConfirm').onclick = () => closeModal();
+  openModal();
+  try {
+    const { admin, stats } = await apiGet(`admin/${a.id}`);
+    const depositsHtml = (stats.deposits || []).slice(0, 10).map(d => `
+      <tr>
+        <td>${esc(d.username)}</td>
+        <td class="amount">${fmt(d.amount)}</td>
+        <td class="status-${d.status}">${esc(d.status)}</td>
+        <td>${new Date(d.created_at).toLocaleString()}</td>
+      </tr>`).join('') || '<tr><td colspan="4" class="empty">No deposits</td></tr>';
+    const withdrawalsHtml = (stats.withdrawals || []).slice(0, 10).map(w => `
+      <tr>
+        <td>${esc(w.username)}</td>
+        <td class="amount">${fmt(w.amount)}</td>
+        <td class="status-${w.status}">${esc(w.status)}</td>
+        <td>${new Date(w.created_at).toLocaleString()}</td>
+      </tr>`).join('') || '<tr><td colspan="4" class="empty">No withdrawals</td></tr>';
+
+    $('modalBody').innerHTML = `
+      <div style="font-size:12px;color:#8b95a3;margin-bottom:10px">
+        📞 ${esc(admin.phone)} • 🎫 ${esc(admin.invite_code)}<br>
+        💰 ${(Number(admin.commission_rate) * 100).toFixed(0)}% commission<br>
+        Joined ${new Date(admin.created_at).toLocaleDateString()}
+      </div>
+      <div class="stat-grid" style="margin-bottom:10px">
+        <div class="stat"><div class="lbl">Players</div><div class="val">${fmt(stats.players)}</div></div>
+        <div class="stat"><div class="lbl">Holding</div><div class="val">${fmt(stats.holdingBalance)}</div></div>
+        <div class="stat"><div class="lbl">Pending</div><div class="val">${fmt(stats.totalPendingEarnings)}</div></div>
+        <div class="stat green"><div class="lbl">Earned</div><div class="val">${fmt(stats.totalEarned)}</div></div>
+      </div>
+      <div style="font-size:11px;font-weight:bold;color:#fbbf24;margin:10px 0 5px">Recent Deposits</div>
+      <div class="table-wrap"><table style="min-width:auto">
+        <thead><tr><th>Player</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>${depositsHtml}</tbody>
+      </table></div>
+      <div style="font-size:11px;font-weight:bold;color:#fbbf24;margin:14px 0 5px">Recent Withdrawals</div>
+      <div class="table-wrap"><table style="min-width:auto">
+        <thead><tr><th>Player</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>${withdrawalsHtml}</tbody>
+      </table></div>
+    `;
+  } catch (e) {
+    $('modalBody').innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`;
+  }
+}
+
+/* ============================================================
+   WITHDRAWALS
+   ============================================================ */
+async function loadWithdrawals() {
+  const box = $('wrList');
+  box.innerHTML = '<div class="loading">Loading…</div>';
+  try {
+    const status = $('wrStatus').value;
+    const { requests } = await apiGet('admin-withdrawals', { status, limit: 100 });
+    if (!requests || !requests.length) {
+      box.innerHTML = '<div class="empty">No withdrawal requests.</div>';
+      return;
+    }
+    box.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Admin</th><th>Amount</th><th>Phone</th><th>Type</th>
+            <th>Receiver</th><th>Status</th><th>Date</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          ${requests.map(r => `
+            <tr>
+              <td>${esc(r.admins?.name || '—')}</td>
+              <td class="amount">${fmt(r.amount)}</td>
+              <td class="mono">${esc(r.phone || '—')}</td>
+              <td>${esc(r.withdrawal_type || '—')}</td>
+              <td>${esc(r.receiver_name || '—')}</td>
+              <td class="status-${r.status}">${esc(r.status)}</td>
+              <td>${new Date(r.created_at).toLocaleString()}</td>
+              <td style="white-space:nowrap">
+                ${r.status === 'pending' ? `
+                  <button class="btn btn-sm btn-success" data-wr-action="approve" data-id="${r.id}">✓</button>
+                  <button class="btn btn-sm btn-danger" data-wr-action="reject" data-id="${r.id}">✕</button>
+                ` : ''}
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    box.querySelectorAll('[data-wr-action]').forEach(btn => {
+      btn.addEventListener('click', () => handleWrAction(btn.dataset.wrAction, parseInt(btn.dataset.id, 10)));
+    });
+  } catch (e) {
+    box.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`;
+  }
+}
+
+async function handleWrAction(action, requestId) {
+  const ok = await confirmDialog(
+    action === 'approve' ? 'Approve withdrawal?' : 'Reject withdrawal?',
+    action === 'approve' ? 'This will mark the admin\'s pending earnings as paid.' : 'This will reject the request.'
+  );
+  if (!ok) return;
+  try {
+    await apiPost('process-admin-withdrawal', { requestId, action });
+    toast(`Withdrawal ${action}d`, 'success');
+    loadWithdrawals();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+/* ============================================================
+   PLAYERS
+   ============================================================ */
+async function loadPlayerAdmins() {
+  try {
+    const { admins } = await apiGet('admins');
+    ADMINS_CACHE = admins || [];
+    const sel = $('plAdmin');
+    const current = sel.value;
+    sel.innerHTML = '<option value="all">All admins</option>' +
+      admins.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+    if ([...sel.options].some(o => o.value === current)) sel.value = current;
+  } catch {}
+}
+
+async function loadPlayers() {
+  const box = $('plList');
+  box.innerHTML = '<div class="loading">Loading…</div>';
+  try {
+    const params = {
+      adminId: $('plAdmin').value,
+      search: $('plSearch').value.trim(),
+      limit: 50,
+      page: PLAYERS_PAGE
+    };
+    const { players, total, page, limit, totalPages } = await apiGet('players', params);
+    PLAYERS_TOTAL_PAGES = totalPages || 1;
+    if (!players || !players.length) {
+      box.innerHTML = '<div class="empty">No players found.</div>';
+      $('plPagination').classList.add('hidden');
+      return;
+    }
+    box.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Telegram ID</th><th>Username</th><th>Balance</th>
+            <th>Admin</th><th>Joined</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          ${players.map(p => `
+            <tr>
+              <td class="mono">${esc(p.telegram_id)}</td>
+              <td>${esc(p.username)}${p.telegram_handle ? ` <span style="color:#8b95a3">@${esc(p.telegram_handle)}</span>` : ''}</td>
+              <td class="amount">${fmt(p.balance)}</td>
+              <td>${esc(p.admin_name || '—')}</td>
+              <td>${new Date(p.created_at).toLocaleDateString()}</td>
+              <td style="white-space:nowrap">
+                <button class="btn btn-sm btn-primary" data-pl-action="transfer" data-tg="${esc(p.telegram_id)}">Transfer</button>
+                <button class="btn btn-sm btn-danger" data-pl-action="delete" data-tg="${esc(p.telegram_id)}">Delete</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    box.querySelectorAll('[data-pl-action]').forEach(btn => {
+      btn.addEventListener('click', () => handlePlayerAction(btn.dataset.plAction, btn.dataset.tg));
+    });
+    $('plPagination').classList.remove('hidden');
+    $('plPageInfo').textContent = `Page ${page} / ${PLAYERS_TOTAL_PAGES} (${total} total)`;
+    $('plPrev').disabled = page <= 1;
+    $('plNext').disabled = page >= PLAYERS_TOTAL_PAGES;
+  } catch (e) {
+    box.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`;
+  }
+}
+
+async function handlePlayerAction(action, telegramId) {
+  if (action === 'transfer') {
+    openTransferModal(telegramId);
+  } else if (action === 'delete') {
+    const ok = await confirmDialog('Delete player?',
+      `This permanently deletes player ${telegramId} and all their deposits, withdrawals, and invite tracking records.`);
+    if (!ok) return;
+    try {
+      await apiDelete('delete-player', { telegramId });
+      toast('Player deleted', 'success');
+      loadPlayers();
+    } catch (e) { toast(e.message, 'error'); }
+  }
+}
+
+function openTransferModal(telegramId) {
+  $('modalTitle').textContent = `Transfer Player ${telegramId}`;
+  $('modalBody').innerHTML = `
+    <div class="field">
+      <label>Target Admin</label>
+      <select id="transferTarget">
+        ${ADMINS_CACHE.filter(a => a.is_active).map(a =>
+          `<option value="${a.id}">${esc(a.name)} — ${esc(a.phone)}</option>`
+        ).join('')}
+      </select>
+    </div>
+  `;
+  $('modalConfirm').textContent = 'Transfer';
+  $('modalConfirm').onclick = async () => {
+    const targetAdminId = parseInt($('transferTarget').value, 10);
+    if (!targetAdminId) return toast('Select an admin', 'error');
+    try {
+      await apiPost('transfer-player', { telegramId, targetAdminId });
+      toast('Player transferred', 'success');
+      closeModal();
+      loadPlayers();
+    } catch (e) { toast(e.message, 'error'); }
+  };
+  openModal();
+}
+
+function openBulkTransferModal() {
+  $('modalTitle').textContent = 'Bulk Transfer Players';
+  $('modalBody').innerHTML = `
+    <div class="field" style="margin-bottom:10px">
+      <label>Telegram IDs (one per line, or comma-separated)</label>
+      <textarea id="bulkTgIds" rows="5" placeholder="5423314276&#10;1234567890"></textarea>
+    </div>
+    <div class="field">
+      <label>Target Admin</label>
+      <select id="bulkTarget">
+        ${ADMINS_CACHE.filter(a => a.is_active).map(a =>
+          `<option value="${a.id}">${esc(a.name)} — ${esc(a.phone)}</option>`
+        ).join('')}
+      </select>
+    </div>
+  `;
+  $('modalConfirm').textContent = 'Transfer All';
+  $('modalConfirm').onclick = async () => {
+    const raw = $('bulkTgIds').value;
+    const telegramIds = raw.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean);
+    if (!telegramIds.length) return toast('Enter at least one Telegram ID', 'error');
+    const targetAdminId = parseInt($('bulkTarget').value, 10);
+    if (!targetAdminId) return toast('Select an admin', 'error');
+    try {
+      const r = await apiPost('transfer-players', { telegramIds, targetAdminId });
+      toast(r.message || 'Transferred', 'success');
+      closeModal();
+      loadPlayers();
+    } catch (e) { toast(e.message, 'error'); }
+  };
+  openModal();
+}
+
+/* ============================================================
+   ANALYSIS
+   ============================================================ */
+async function loadAnalysisAdmins() {
+  try {
+    const { admins } = await apiGet('admins');
+    ADMINS_CACHE = admins || [];
+    const sel = $('anAdmin');
+    const current = sel.value;
+    sel.innerHTML = '<option value="all">All admins</option>' +
+      admins.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+    if ([...sel.options].some(o => o.value === current)) sel.value = current;
+  } catch {}
+}
+
+async function loadAnalysis() {
+  const box = $('anList');
+  box.innerHTML = '<div class="loading">Loading…</div>';
+  try {
+    const { data } = await apiGet('analysis', {
+      from: $('anFrom').value,
+      to: $('anTo').value,
+      adminId: $('anAdmin').value
+    });
+    if (!data || !data.length) {
+      box.innerHTML = '<div class="empty">No commission data for this period.</div>';
+      return;
+    }
+    box.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Game</th><th>Admin</th><th>Players</th>
+            <th>Total Commission</th><th>Admin Share</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${data.map(r => `
+            <tr>
+              <td>${esc(r.game_name)}</td>
+              <td>${esc(r.admin_name)}</td>
+              <td>${fmt(r.player_count)}</td>
+              <td class="amount">${fmt(r.total_commission)}</td>
+              <td class="amount">${fmt(r.admin_share)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  } catch (e) {
+    box.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`;
+  }
+}
+
+/* ============================================================
+   MESSAGE
+   ============================================================ */
+async function sendMessage() {
+  const userId = $('msgUserId').value.trim();
+  const message = $('msgText').value.trim();
+  if (!userId) return toast('Enter a Telegram user ID', 'error');
+  if (!message) return toast('Enter a message', 'error');
+  const btn = $('msgSend');
+  const orig = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Sending…';
+  try {
+    await apiPost('send-telegram-message', { userId, message });
+    toast('Message sent!', 'success');
+    $('msgText').value = '';
+  } catch (e) {
+    toast(e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = orig;
+  }
+}
+
+/* ============================================================
+   MODAL + CONFIRM
+   ============================================================ */
+function openModal() {
+  $('modal').classList.add('active');
+  $('modalCancel').onclick = closeModal;
+}
+function closeModal() {
+  $('modal').classList.remove('active');
+}
+
+let confirmResolver = null;
+function confirmDialog(title, msg) {
+  return new Promise(resolve => {
+    confirmResolver = resolve;
+    $('modalTitle').textContent = title;
+    $('modalBody').innerHTML = `<div style="font-size:13px;line-height:1.5">${esc(msg)}</div>`;
+    $('modalConfirm').textContent = 'Confirm';
+    $('modalConfirm').onclick = () => { closeModal(); resolve(true); };
+    $('modalCancel').textContent = 'Cancel';
+    $('modalCancel').onclick = () => { closeModal(); resolve(false); };
+    $('modal').classList.add('active');
+  });
+}
+
+/* ============================================================
+   EVENT BINDINGS
+   ============================================================ */
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+$('ovRefresh').addEventListener('click', loadOverview);
+$('adminsRefresh').addEventListener('click', loadAdmins);
+$('wrRefresh').addEventListener('click', loadWithdrawals);
+$('wrStatus').addEventListener('change', loadWithdrawals);
+$('plRefresh').addEventListener('click', () => { PLAYERS_PAGE = 1; loadPlayers(); });
+$('plAdmin').addEventListener('change', () => { PLAYERS_PAGE = 1; loadPlayers(); });
+$('plSearch').addEventListener('keypress', e => {
+  if (e.key === 'Enter') { PLAYERS_PAGE = 1; loadPlayers(); }
+});
+$('plPrev').addEventListener('click', () => { if (PLAYERS_PAGE > 1) { PLAYERS_PAGE--; loadPlayers(); } });
+$('plNext').addEventListener('click', () => { if (PLAYERS_PAGE < PLAYERS_TOTAL_PAGES) { PLAYERS_PAGE++; loadPlayers(); } });
+$('plBulkBtn').addEventListener('click', openBulkTransferModal);
+$('anRefresh').addEventListener('click', loadAnalysis);
+$('msgSend').addEventListener('click', sendMessage);
+
+$('secretSubmit').addEventListener('click', async () => {
+  const val = $('secretInput').value.trim();
+  if (!val) {
+    const err = $('gateError');
+    err.textContent = 'Please enter the secret';
+    err.classList.remove('hidden');
+    return;
+  }
+  SECRET = val;
+  const ok = await probeSession();
+  if (ok) {
+    USE_SESSION = true;
+    sessionStorage.removeItem('super_secret');
+    showApp();
+    switchTab('overview');
+    return;
+  }
+  // Try with secret
+  try {
+    const r = await fetch(`/super-admin/platform-stats?secret=${encodeURIComponent(val)}`);
+    if (r.ok) {
+      sessionStorage.setItem('super_secret', val);
+      USE_SESSION = false;
+      showApp();
+      switchTab('overview');
+    } else {
+      const err = $('gateError');
+      err.textContent = 'Invalid secret. Please try again.';
+      err.classList.remove('hidden');
+      SECRET = '';
+    }
+  } catch {
+    const err = $('gateError');
+    err.textContent = 'Network error. Please try again.';
+    err.classList.remove('hidden');
+    SECRET = '';
+  }
+});
+
+$('secretInput').addEventListener('keypress', e => {
+  if (e.key === 'Enter') $('secretSubmit').click();
+});
+
+$('logoutBtn').addEventListener('click', async () => {
+  if (USE_SESSION) {
+    try { await fetch('/admin/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
+  }
+  sessionStorage.removeItem('super_secret');
+  SECRET = '';
+  USE_SESSION = false;
+  CURRENT_ADMIN = null;
+  location.reload();
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+(async function init() {
+  $('ovFrom').value = daysAgo(7);
+  $('ovTo').value = today();
+  $('anFrom').value = daysAgo(7);
+  $('anTo').value = today();
+
+  const ok = await bootAuth();
+  if (ok) {
+    switchTab('overview');
+  }
+})();
+</script>
+</body>
+</html>
