@@ -6,106 +6,429 @@
 <meta name="color-scheme" content="dark" />
 <title>Admin Dashboard — WIN BINGO</title>
 <style>
+:root {
+  --bg-deep: #030914;
+  --bg-mid: #07162e;
+  --bg-glow: #113a73;
+  --panel-bg: rgba(13, 30, 59, 0.72);
+  --panel-solid: #0b1c36;
+  --panel-border: rgba(96, 165, 250, 0.18);
+  --panel-border-bright: rgba(96, 165, 250, 0.35);
+  --input-bg: rgba(6, 16, 33, 0.85);
+  --text-main: #eaf1ff;
+  --text-muted: #8aa3c7;
+  --blue: #3b82f6;
+  --blue-light: #60a5fa;
+  --blue-grad: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  --gold: #fbbf24;
+  --green: #10b981;
+  --red: #ef4444;
+}
+
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:#040B16;color:#e6e9ef;font:13px/1.5 Arial,Helvetica,sans-serif;min-height:100vh;padding-bottom:40px}
-a{color:#3b82f6;text-decoration:none}
-button{font-family:inherit;font-size:12px;cursor:pointer}
+body{
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(29, 78, 216, 0.38) 0%, rgba(13, 42, 92, 0.22) 45%, transparent 75%),
+    radial-gradient(circle at 85% 15%, rgba(37, 99, 235, 0.16) 0%, transparent 40%),
+    linear-gradient(180deg, #07152b 0%, #040d1c 50%, #020710 100%);
+  background-attachment: fixed;
+  color:var(--text-main);
+  font:13px/1.5 Arial,Helvetica,sans-serif;
+  min-height:100vh;
+  padding-bottom:40px;
+}
+a{color:var(--blue-light);text-decoration:none}
+button{font-family:inherit;font-size:12px;cursor:pointer;transition:all .18s ease}
 input,select,textarea{font-family:inherit;font-size:13px}
 .hidden{display:none!important}
 .mono{font-family:"Courier New",monospace}
 
-.header{position:sticky;top:0;z-index:50;background:#0A1424;border-bottom:1px solid #1B2A41;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.brand{font-size:1rem;font-weight:900;color:#fbbf24;letter-spacing:1px;line-height:1.1}
-.brand-sub{display:block;font-size:9px;color:#8b95a3;letter-spacing:2px;font-weight:bold}
+/* ---------- HEADER ---------- */
+.header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(8, 20, 42, 0.82);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--panel-border);
+  padding:10px 16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.brand-wrap{display:flex;align-items:center;gap:11px}
+.brand-icon{
+  width:40px;height:40px;border-radius:12px;
+  background:linear-gradient(145deg, #3b82f6 0%, #1d4ed8 100%);
+  box-shadow:0 0 20px rgba(59, 130, 246, 0.45), inset 0 1px 1px rgba(255,255,255,0.3);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.brand-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2}
+.brand{font-size:1.05rem;font-weight:900;color:#fff;letter-spacing:1.2px;line-height:1.15;display:flex;align-items:center;gap:6px}
+.brand svg.bingo-grid{width:16px;height:16px;stroke:#60a5fa;fill:none;stroke-width:2}
+.brand-sub{display:block;font-size:9px;color:var(--blue-light);letter-spacing:2.4px;font-weight:bold;margin-top:1px}
 .header-right{display:flex;align-items:center;gap:8px}
-.auth-badge{font-size:11px;background:#112240;border:1px solid #1B2A41;color:#fbbf24;padding:4px 10px;border-radius:10px;font-weight:bold;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.btn-logout{background:#3b0d0d;color:#fca5a5;border:1px solid #7f1d1d;padding:5px 10px;font-weight:bold;border-radius:5px;font-size:11px}
+.auth-badge{
+  display:flex;align-items:center;gap:6px;
+  font-size:11px;
+  background:rgba(17, 36, 70, 0.85);
+  border:1px solid var(--panel-border-bright);
+  color:var(--blue-light);
+  padding:5px 11px;
+  border-radius:10px;
+  font-weight:bold;
+  max-width:170px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.auth-badge svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.btn-logout{
+  display:flex;align-items:center;gap:5px;
+  background:rgba(127, 29, 29, 0.35);
+  color:#fca5a5;
+  border:1px solid rgba(239, 68, 68, 0.35);
+  padding:5px 10px;
+  font-weight:bold;
+  border-radius:8px;
+  font-size:11px;
+}
+.btn-logout:hover{background:rgba(185, 28, 28, 0.5)}
+.btn-logout svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
 
-.tabs{display:flex;gap:4px;padding:8px 10px;background:#0A1424;border-bottom:1px solid #1B2A41;overflow-x:auto;position:sticky;top:56px;z-index:49}
+/* ---------- TABS ---------- */
+.tabs{
+  display:flex;gap:6px;padding:10px 14px;
+  background:rgba(8, 20, 42, 0.6);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--panel-border);
+  overflow-x:auto;
+  position:sticky;top:61px;z-index:49;
+}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;padding:7px 14px;background:#040B16;border:1px solid #1B2A41;color:#8b95a3;font-weight:bold;border-radius:6px;white-space:nowrap;font-size:12px}
-.tab.active{background:#3b82f6;color:#fff;border-color:#3b82f6}
+.tab{
+  flex:0 0 auto;
+  display:flex;align-items:center;gap:6px;
+  padding:8px 14px;
+  background:rgba(6, 16, 33, 0.65);
+  border:1px solid var(--panel-border);
+  color:var(--text-muted);
+  font-weight:bold;
+  border-radius:10px;
+  white-space:nowrap;
+  font-size:12px;
+}
+.tab svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.tab:hover{border-color:var(--panel-border-bright);color:#dbeafe}
+.tab.active{
+  background:var(--blue-grad);
+  color:#fff;
+  border-color:transparent;
+  box-shadow:0 4px 16px rgba(59, 130, 246, 0.4);
+}
 
-.container{max-width:1100px;margin:0 auto;padding:14px 10px}
-.panel{background:#0A1424;border:1px solid #1B2A41;border-radius:10px;padding:14px;margin-bottom:14px}
-.panel-title{font-size:13px;font-weight:bold;color:#fbbf24;margin-bottom:10px;letter-spacing:.5px;text-transform:uppercase}
+/* ---------- CONTAINER & PANELS ---------- */
+.container{max-width:1100px;margin:0 auto;padding:16px 12px}
+.panel{
+  background:var(--panel-bg);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--panel-border);
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:14px;
+  box-shadow:0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.panel-title{
+  display:flex;align-items:center;gap:7px;
+  font-size:12.5px;
+  font-weight:bold;
+  color:var(--blue-light);
+  margin-bottom:12px;
+  letter-spacing:.6px;
+  text-transform:uppercase;
+}
+.panel-title svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
 
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row-between{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:120px}
-.field label{font-size:11px;color:#8b95a3;font-weight:bold}
-.field input,.field select,.field textarea{background:#040B16;border:1px solid #1B2A41;color:#e6e9ef;padding:7px 9px;border-radius:5px;width:100%}
-.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#3b82f6}
+.field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:120px}
+.field label{font-size:11px;color:var(--text-muted);font-weight:bold}
+.field input,.field select,.field textarea{
+  background:var(--input-bg);
+  border:1px solid var(--panel-border);
+  color:var(--text-main);
+  padding:8px 10px;
+  border-radius:8px;
+  width:100%;
+  transition:border-color .2s, box-shadow .2s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(59, 130, 246, 0.18);
+}
 
-.btn{background:#112240;border:1px solid #1B2A41;color:#e6e9ef;padding:6px 12px;font-weight:bold;border-radius:5px;font-size:12px}
-.btn:active{background:#1B2A41}
+/* ---------- BUTTONS ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:rgba(17, 36, 70, 0.85);
+  border:1px solid var(--panel-border);
+  color:var(--text-main);
+  padding:7px 13px;
+  font-weight:bold;
+  border-radius:8px;
+  font-size:12px;
+}
+.btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.btn:hover{border-color:var(--panel-border-bright);background:rgba(24, 49, 92, 0.9)}
+.btn:active{transform:scale(0.98)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.btn-primary{background:#3b82f6;border-color:#3b82f6;color:#fff}
-.btn-primary:active{background:#2563eb}
-.btn-gold{background:#fbbf24;border-color:#fbbf24;color:#111}
-.btn-danger{background:#3b0d0d;border-color:#7f1d1d;color:#fca5a5}
-.btn-success{background:#065f46;border-color:#065f46;color:#6ee7b7}
-.btn-sm{padding:4px 8px;font-size:11px}
+.btn-primary{
+  background:var(--blue-grad);
+  border-color:transparent;
+  color:#fff;
+  box-shadow:0 4px 14px rgba(37, 99, 235, 0.35);
+}
+.btn-primary:hover{filter:brightness(1.1);background:var(--blue-grad)}
+.btn-gold{
+  background:linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  border-color:transparent;
+  color:#0b1324;
+  box-shadow:0 4px 14px rgba(245, 158, 11, 0.3);
+}
+.btn-gold:hover{filter:brightness(1.06)}
+.btn-danger{
+  background:rgba(127, 29, 29, 0.4);
+  border-color:rgba(239, 68, 68, 0.4);
+  color:#fca5a5;
+}
+.btn-danger:hover{background:rgba(185, 28, 28, 0.55)}
+.btn-success{
+  background:rgba(6, 95, 70, 0.65);
+  border-color:rgba(16, 185, 129, 0.45);
+  color:#6ee7b7;
+}
+.btn-success:hover{background:rgba(6, 120, 88, 0.75)}
+.btn-sm{padding:5px 9px;font-size:11px;border-radius:7px}
 
-.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
-.stat{background:#040B16;border:1px solid #1B2A41;border-radius:8px;padding:10px}
-.stat .lbl{font-size:10px;color:#8b95a3;font-weight:bold;letter-spacing:.5px;text-transform:uppercase}
-.stat .val{font-size:1.15rem;font-weight:900;color:#fbbf24;margin-top:3px;font-family:"Courier New",monospace}
-.stat.green .val{color:#10b981}
-.stat.red .val{color:#ef4444}
-.stat.blue .val{color:#3b82f6}
+/* ---------- STATS ---------- */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.stat{
+  background:rgba(6, 16, 33, 0.7);
+  border:1px solid var(--panel-border);
+  border-radius:12px;
+  padding:12px;
+  position:relative;
+  overflow:hidden;
+  transition:border-color .2s, transform .2s;
+}
+.stat:hover{border-color:var(--panel-border-bright);transform:translateY(-1px)}
+.stat-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.stat .lbl{font-size:10px;color:var(--text-muted);font-weight:bold;letter-spacing:.5px;text-transform:uppercase}
+.stat-icon{
+  width:26px;height:26px;border-radius:7px;
+  background:rgba(59, 130, 246, 0.14);
+  border:1px solid rgba(59, 130, 246, 0.25);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--blue-light);
+  flex-shrink:0;
+}
+.stat-icon svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.stat .val{font-size:1.15rem;font-weight:900;color:var(--blue-light);margin-top:6px;font-family:"Courier New",monospace}
+.stat.green .val{color:#34d399}
+.stat.green .stat-icon{background:rgba(16, 185, 129, 0.14);border-color:rgba(16, 185, 129, 0.28);color:#34d399}
+.stat.red .val{color:#f87171}
+.stat.red .stat-icon{background:rgba(239, 68, 68, 0.14);border-color:rgba(239, 68, 68, 0.28);color:#f87171}
+.stat.gold .val{color:var(--gold)}
+.stat.gold .stat-icon{background:rgba(251, 191, 36, 0.14);border-color:rgba(251, 191, 36, 0.28);color:var(--gold)}
 
-.table-wrap{overflow-x:auto;border:1px solid #1B2A41;border-radius:8px;background:#040B16}
+/* ---------- TABLES ---------- */
+.table-wrap{
+  overflow-x:auto;
+  border:1px solid var(--panel-border);
+  border-radius:12px;
+  background:rgba(5, 13, 27, 0.75);
+}
 table{width:100%;border-collapse:collapse;font-size:12px;min-width:600px}
-th{background:#112240;color:#8b95a3;font-weight:bold;padding:8px 10px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #1B2A41;white-space:nowrap}
-td{padding:8px 10px;border-bottom:1px solid #1B2A41;vertical-align:middle}
+th{
+  background:rgba(17, 36, 70, 0.85);
+  color:var(--blue-light);
+  font-weight:bold;
+  padding:9px 11px;
+  text-align:left;
+  font-size:10.5px;
+  text-transform:uppercase;
+  letter-spacing:.6px;
+  border-bottom:1px solid var(--panel-border);
+  white-space:nowrap;
+}
+td{padding:9px 11px;border-bottom:1px solid rgba(96, 165, 250, 0.1);vertical-align:middle}
 tr:last-child td{border-bottom:none}
-tr:hover td{background:#0A1424}
-.amount{color:#fbbf24;font-weight:bold;font-family:"Courier New",monospace}
-.status-pending{color:#fbbf24}
-.status-approved{color:#10b981}
-.status-rejected{color:#ef4444}
+tr:hover td{background:rgba(59, 130, 246, 0.06)}
+.amount{color:var(--gold);font-weight:bold;font-family:"Courier New",monospace}
+.status-pending{color:var(--gold);font-weight:bold}
+.status-approved{color:#34d399;font-weight:bold}
+.status-rejected{color:#f87171;font-weight:bold}
 
-.proof-link{color:#3b82f6;text-decoration:underline;font-size:11px;font-weight:bold}
-.invite-box{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#040B16;border:1px solid #1B2A41;padding:10px 12px;border-radius:8px;margin-bottom:10px}
-.invite-code{font-family:"Courier New",monospace;color:#fbbf24;font-weight:900;font-size:14px}
-.invite-link{font-family:"Courier New",monospace;color:#93c5fd;font-size:11px;word-break:break-all;flex:1}
+.proof-link{
+  display:inline-flex;align-items:center;gap:4px;
+  color:var(--blue-light);
+  text-decoration:none;
+  font-size:11px;
+  font-weight:bold;
+  background:rgba(59, 130, 246, 0.14);
+  border:1px solid rgba(59, 130, 246, 0.3);
+  padding:3px 8px;
+  border-radius:6px;
+}
+.proof-link:hover{background:rgba(59, 130, 246, 0.25)}
+.proof-link svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2}
 
-.empty{text-align:center;color:#8b95a3;padding:24px;font-size:12px}
-.loading{text-align:center;color:#8b95a3;padding:20px;font-size:12px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:8px;font-weight:bold;font-size:12px;z-index:9999;max-width:90%;text-align:center;display:none}
-.toast.show{display:block}
-.toast.success{background:#065f46;color:#6ee7b7;border:1px solid #065f46}
-.toast.error{background:#3b0d0d;color:#fca5a5;border:1px solid #7f1d1d}
-.toast.info{background:#1e3a8a;color:#93c5fd;border:1px solid #1e3a8a}
+/* ---------- INVITE BOX ---------- */
+.invite-box{
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  background:rgba(5, 13, 27, 0.78);
+  border:1px solid var(--panel-border);
+  padding:12px 14px;
+  border-radius:12px;
+  margin-bottom:10px;
+}
+.invite-code{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:"Courier New",monospace;
+  color:var(--gold);
+  font-weight:900;
+  font-size:14px;
+  background:rgba(251, 191, 36, 0.1);
+  border:1px solid rgba(251, 191, 36, 0.25);
+  padding:4px 10px;
+  border-radius:8px;
+}
+.invite-code svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.invite-link{
+  font-family:"Courier New",monospace;
+  color:#93c5fd;
+  font-size:11px;
+  word-break:break-all;
+  flex:1;
+  min-width:160px;
+}
 
-.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);display:none;z-index:2000;overflow-y:auto;padding:20px 10px}
+/* ---------- UTILITIES ---------- */
+.empty{text-align:center;color:var(--text-muted);padding:28px;font-size:12px}
+.loading{text-align:center;color:var(--text-muted);padding:22px;font-size:12px}
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  padding:11px 20px;border-radius:10px;font-weight:bold;font-size:12px;
+  z-index:9999;max-width:90%;text-align:center;display:none;
+  box-shadow:0 10px 30px rgba(0,0,0,0.5);
+  backdrop-filter:blur(10px);
+}
+.toast.show{display:block;animation:toastIn .25s ease}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.toast.success{background:rgba(6, 95, 70, 0.92);color:#6ee7b7;border:1px solid rgba(16, 185, 129, 0.5)}
+.toast.error{background:rgba(127, 29, 29, 0.92);color:#fca5a5;border:1px solid rgba(239, 68, 68, 0.5)}
+.toast.info{background:rgba(30, 58, 138, 0.92);color:#93c5fd;border:1px solid rgba(59, 130, 246, 0.5)}
+
+/* ---------- MODAL ---------- */
+.modal{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(2, 7, 16, 0.82);
+  backdrop-filter:blur(6px);
+  display:none;z-index:2000;overflow-y:auto;padding:20px 10px;
+}
 .modal.active{display:block}
-.modal-card{background:#0A1424;border:1px solid #1B2A41;border-radius:10px;max-width:460px;margin:20px auto;padding:16px}
-.modal-title{font-size:14px;font-weight:bold;color:#fbbf24;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #1B2A41}
-.modal-actions{display:flex;gap:8px;margin-top:14px}
-.modal-actions .btn{flex:1;padding:9px}
+.modal-card{
+  background:rgba(11, 28, 54, 0.95);
+  border:1px solid var(--panel-border-bright);
+  border-radius:16px;
+  max-width:460px;
+  margin:20px auto;
+  padding:18px;
+  box-shadow:0 20px 50px rgba(0,0,0,0.6), 0 0 0 1px rgba(96, 165, 250, 0.1);
+}
+.modal-title{
+  display:flex;align-items:center;gap:8px;
+  font-size:14px;font-weight:bold;color:var(--blue-light);
+  margin-bottom:14px;padding-bottom:11px;
+  border-bottom:1px solid var(--panel-border);
+}
+.modal-title svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.modal-actions{display:flex;gap:8px;margin-top:16px}
+.modal-actions .btn{flex:1;padding:10px}
 </style>
 </head>
 <body>
 
-<div id="loadingScreen" class="loading" style="padding-top:80px">Checking session…</div>
+<div id="loadingScreen" class="loading" style="padding-top:90px">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" style="vertical-align:middle;margin-right:8px">
+    <circle cx="12" cy="12" r="10" stroke-opacity="0.25"/>
+    <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round">
+      <animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="1s" repeatCount="indefinite"/>
+    </path>
+  </svg>
+  Checking session…
+</div>
 
 <div id="app" class="hidden">
+  <!-- HEADER -->
   <div class="header">
-    <div class="brand">WIN BINGO<span class="brand-sub">ADMIN DASHBOARD</span></div>
+    <div class="brand-wrap">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand">
+          <svg class="bingo-grid" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          WIN BINGO
+        </div>
+        <span class="brand-sub">ADMIN DASHBOARD</span>
+      </div>
+    </div>
     <div class="header-right">
-      <div class="auth-badge" id="authBadge">—</div>
-      <button class="btn-logout" id="logoutBtn">Logout</button>
+      <div class="auth-badge" id="authBadge">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>—</span>
+      </div>
+      <button class="btn-logout" id="logoutBtn">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </button>
     </div>
   </div>
 
+  <!-- TABS -->
   <div class="tabs">
-    <button class="tab active" data-tab="overview">Overview</button>
-    <button class="tab" data-tab="deposits">Deposits</button>
-    <button class="tab" data-tab="withdrawals">Withdrawals</button>
-    <button class="tab" data-tab="players">Players</button>
-    <button class="tab" data-tab="commissions">Commissions</button>
+    <button class="tab active" data-tab="overview">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+      Overview
+    </button>
+    <button class="tab" data-tab="deposits">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>
+      Deposits
+    </button>
+    <button class="tab" data-tab="withdrawals">
+      <svg viewBox="0 0 24 24"><path d="M12 15V3"/><polyline points="7 8 12 3 17 8"/><path d="M5 21h14"/></svg>
+      Withdrawals
+    </button>
+    <button class="tab" data-tab="players">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Players
+    </button>
+    <button class="tab" data-tab="commissions">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
+      Commissions
+    </button>
   </div>
 
   <div class="container">
@@ -113,19 +436,34 @@ tr:hover td{background:#0A1424}
     <!-- OVERVIEW -->
     <div id="tab-overview" class="tab-panel">
       <div class="panel">
-        <div class="panel-title">Your Invite Link</div>
-        <div class="invite-box">
-          <span class="invite-code" id="inviteCode">—</span>
-          <span class="invite-link" id="inviteLink">—</span>
-          <button class="btn btn-sm btn-gold" id="copyInviteBtn">Copy Link</button>
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          Your Invite Link
         </div>
-        <div style="font-size:11px;color:#8b95a3">Share this link so new players join under your account.</div>
+        <div class="invite-box">
+          <span class="invite-code" id="inviteCode">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M9 9h6v6H9z"/></svg>
+            —
+          </span>
+          <span class="invite-link" id="inviteLink">—</span>
+          <button class="btn btn-sm btn-gold" id="copyInviteBtn">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy Link
+          </button>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted)">Share this link so new players join under your account.</div>
       </div>
 
       <div class="panel">
-        <div class="row-between" style="margin-bottom:10px">
-          <div class="panel-title" style="margin:0">Statistics</div>
-          <button class="btn btn-primary btn-sm" id="statsRefresh">Refresh</button>
+        <div class="row-between" style="margin-bottom:12px">
+          <div class="panel-title" style="margin:0">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            Statistics
+          </div>
+          <button class="btn btn-primary btn-sm" id="statsRefresh">
+            <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Refresh
+          </button>
         </div>
         <div id="statsBox" class="stat-grid"><div class="loading">Loading…</div></div>
       </div>
@@ -134,16 +472,22 @@ tr:hover td{background:#0A1424}
     <!-- DEPOSITS -->
     <div id="tab-deposits" class="tab-panel hidden">
       <div class="panel">
-        <div class="row-between" style="margin-bottom:10px">
-          <div class="panel-title" style="margin:0">Deposit Requests</div>
+        <div class="row-between" style="margin-bottom:12px">
+          <div class="panel-title" style="margin:0">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>
+            Deposit Requests
+          </div>
           <div style="display:flex;gap:6px">
-            <select id="depStatus" class="btn btn-sm" style="padding:5px 8px">
+            <select id="depStatus" class="btn btn-sm" style="padding:5px 9px">
               <option value="pending">Pending</option>
               <option value="approved">Approved</option>
               <option value="rejected">Rejected</option>
               <option value="all">All</option>
             </select>
-            <button class="btn btn-primary btn-sm" id="depRefresh">Refresh</button>
+            <button class="btn btn-primary btn-sm" id="depRefresh">
+              <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Refresh
+            </button>
           </div>
         </div>
         <div id="depList" class="table-wrap"><div class="loading">Loading…</div></div>
@@ -153,16 +497,22 @@ tr:hover td{background:#0A1424}
     <!-- WITHDRAWALS -->
     <div id="tab-withdrawals" class="tab-panel hidden">
       <div class="panel">
-        <div class="row-between" style="margin-bottom:10px">
-          <div class="panel-title" style="margin:0">Withdrawal Requests</div>
+        <div class="row-between" style="margin-bottom:12px">
+          <div class="panel-title" style="margin:0">
+            <svg viewBox="0 0 24 24"><path d="M12 15V3"/><polyline points="7 8 12 3 17 8"/><path d="M5 21h14"/></svg>
+            Withdrawal Requests
+          </div>
           <div style="display:flex;gap:6px">
-            <select id="wrStatus" class="btn btn-sm" style="padding:5px 8px">
+            <select id="wrStatus" class="btn btn-sm" style="padding:5px 9px">
               <option value="pending">Pending</option>
               <option value="approved">Approved</option>
               <option value="rejected">Rejected</option>
               <option value="all">All</option>
             </select>
-            <button class="btn btn-primary btn-sm" id="wrRefresh">Refresh</button>
+            <button class="btn btn-primary btn-sm" id="wrRefresh">
+              <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Refresh
+            </button>
           </div>
         </div>
         <div id="wrList" class="table-wrap"><div class="loading">Loading…</div></div>
@@ -172,11 +522,20 @@ tr:hover td{background:#0A1424}
     <!-- PLAYERS -->
     <div id="tab-players" class="tab-panel hidden">
       <div class="panel">
-        <div class="row-between" style="margin-bottom:10px">
-          <div class="panel-title" style="margin:0">Your Players (<span id="plCount">0</span>)</div>
+        <div class="row-between" style="margin-bottom:12px">
+          <div class="panel-title" style="margin:0">
+            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Your Players (<span id="plCount">0</span>)
+          </div>
           <div style="display:flex;gap:6px">
-            <button class="btn btn-sm" id="importBtn">Import Players</button>
-            <button class="btn btn-primary btn-sm" id="plRefresh">Refresh</button>
+            <button class="btn btn-sm" id="importBtn">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Import Players
+            </button>
+            <button class="btn btn-primary btn-sm" id="plRefresh">
+              <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Refresh
+            </button>
           </div>
         </div>
         <div id="plList" class="table-wrap"><div class="loading">Loading…</div></div>
@@ -186,13 +545,22 @@ tr:hover td{background:#0A1424}
     <!-- COMMISSIONS -->
     <div id="tab-commissions" class="tab-panel hidden">
       <div class="panel">
-        <div class="row-between" style="margin-bottom:10px">
-          <div class="panel-title" style="margin:0">Earnings & Commissions</div>
-          <button class="btn btn-primary btn-sm" id="commRefresh">Refresh</button>
+        <div class="row-between" style="margin-bottom:12px">
+          <div class="panel-title" style="margin:0">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
+            Earnings &amp; Commissions
+          </div>
+          <button class="btn btn-primary btn-sm" id="commRefresh">
+            <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Refresh
+          </button>
         </div>
-        <div id="commStats" class="stat-grid" style="margin-bottom:12px"></div>
-        <div class="row" style="margin-bottom:12px">
-          <button class="btn btn-gold" id="requestWrBtn">Request Payout</button>
+        <div id="commStats" class="stat-grid" style="margin-bottom:14px"></div>
+        <div class="row" style="margin-bottom:14px">
+          <button class="btn btn-gold" id="requestWrBtn">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            Request Payout
+          </button>
         </div>
         <div id="commList" class="table-wrap"><div class="loading">Loading…</div></div>
       </div>
@@ -204,7 +572,10 @@ tr:hover td{background:#0A1424}
 <!-- MODAL -->
 <div class="modal" id="modal">
   <div class="modal-card">
-    <div class="modal-title" id="modalTitle">Title</div>
+    <div class="modal-title" id="modalTitle">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>Title</span>
+    </div>
     <div id="modalBody"></div>
     <div class="modal-actions">
       <button class="btn" id="modalCancel">Cancel</button>
@@ -219,6 +590,19 @@ let CURRENT_ADMIN = null;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+
+/* SVG ICONS */
+const ICONS = {
+  users: '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  wallet: '<svg viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>',
+  trendUp: '<svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
+  shield: '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  down: '<svg viewBox="0 0 24 24"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>',
+  up: '<svg viewBox="0 0 24 24"><path d="M12 15V3"/><polyline points="7 8 12 3 17 8"/><path d="M5 21h14"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  image: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+  edit: '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>'
+};
 
 let toastTimer = null;
 function toast(msg, type = 'info') {
@@ -268,15 +652,42 @@ async function loadOverview() {
   try {
     const { stats } = await apiGet('/admin/stats');
     box.innerHTML = `
-      <div class="stat blue"><div class="lbl">Players</div><div class="val">${fmt(stats.playerCount)}</div></div>
-      <div class="stat"><div class="lbl">Available Earnings</div><div class="val">${fmt(stats.availableBalance)}</div></div>
-      <div class="stat green"><div class="lbl">Total Earned</div><div class="val">${fmt(stats.totalEarned)}</div></div>
-      <div class="stat"><div class="lbl">Holding Balance</div><div class="val">${fmt(stats.depositBalance)}</div></div>
-      <div class="stat green"><div class="lbl">Total Deposits</div><div class="val">${fmt(stats.totalDeposits)}</div></div>
-      <div class="stat"><div class="lbl">Today Deposits</div><div class="val">${fmt(stats.todayDeposits)}</div></div>
-      <div class="stat red"><div class="lbl">Total Withdrawals</div><div class="val">${fmt(stats.totalWithdrawals)}</div></div>
-      <div class="stat red"><div class="lbl">Pending Deposits</div><div class="val">${fmt(stats.pendingDeposits)}</div></div>
-      <div class="stat red"><div class="lbl">Pending Withdrawals</div><div class="val">${fmt(stats.pendingWithdrawals)}</div></div>
+      <div class="stat">
+        <div class="stat-head"><div class="lbl">Players</div><div class="stat-icon">${ICONS.users}</div></div>
+        <div class="val">${fmt(stats.playerCount)}</div>
+      </div>
+      <div class="stat gold">
+        <div class="stat-head"><div class="lbl">Available Earnings</div><div class="stat-icon">${ICONS.wallet}</div></div>
+        <div class="val">${fmt(stats.availableBalance)}</div>
+      </div>
+      <div class="stat green">
+        <div class="stat-head"><div class="lbl">Total Earned</div><div class="stat-icon">${ICONS.trendUp}</div></div>
+        <div class="val">${fmt(stats.totalEarned)}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-head"><div class="lbl">Holding Balance</div><div class="stat-icon">${ICONS.shield}</div></div>
+        <div class="val">${fmt(stats.depositBalance)}</div>
+      </div>
+      <div class="stat green">
+        <div class="stat-head"><div class="lbl">Total Deposits</div><div class="stat-icon">${ICONS.down}</div></div>
+        <div class="val">${fmt(stats.totalDeposits)}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-head"><div class="lbl">Today Deposits</div><div class="stat-icon">${ICONS.clock}</div></div>
+        <div class="val">${fmt(stats.todayDeposits)}</div>
+      </div>
+      <div class="stat red">
+        <div class="stat-head"><div class="lbl">Total Withdrawals</div><div class="stat-icon">${ICONS.up}</div></div>
+        <div class="val">${fmt(stats.totalWithdrawals)}</div>
+      </div>
+      <div class="stat red">
+        <div class="stat-head"><div class="lbl">Pending Deposits</div><div class="stat-icon">${ICONS.clock}</div></div>
+        <div class="val">${fmt(stats.pendingDeposits)}</div>
+      </div>
+      <div class="stat red">
+        <div class="stat-head"><div class="lbl">Pending Withdrawals</div><div class="stat-icon">${ICONS.clock}</div></div>
+        <div class="val">${fmt(stats.pendingWithdrawals)}</div>
+      </div>
     `;
   } catch (e) { box.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; }
 }
@@ -294,11 +705,11 @@ async function loadDeposits() {
       <thead><tr><th>Player</th><th>Amount</th><th>Method</th><th>Phone</th><th>Proof</th><th>Status</th><th>Date</th><th></th></tr></thead>
       <tbody>${reqs.map(r => `
         <tr>
-          <td>${esc(r.username)}<br><span class="mono" style="font-size:10px;color:#8b95a3">${esc(r.telegram_id)}</span></td>
+          <td>${esc(r.username)}<br><span class="mono" style="font-size:10px;color:#8aa3c7">${esc(r.telegram_id)}</span></td>
           <td class="amount">${fmt(r.amount)}</td>
           <td>${esc(r.payment_type || '—')}</td>
           <td class="mono">${esc(r.phone || '—')}</td>
-          <td>${r.proof_photo_url ? `<a class="proof-link" href="${esc(r.proof_photo_url)}" target="_blank">View Photo</a>` : '—'}</td>
+          <td>${r.proof_photo_url ? `<a class="proof-link" href="${esc(r.proof_photo_url)}" target="_blank">${ICONS.image} View</a>` : '—'}</td>
           <td class="status-${r.status}">${esc(r.status)}</td>
           <td>${new Date(r.created_at).toLocaleString()}</td>
           <td style="white-space:nowrap">
@@ -338,7 +749,7 @@ async function loadWithdrawals() {
       <thead><tr><th>Player</th><th>Amount</th><th>Method</th><th>Phone</th><th>Receiver</th><th>Status</th><th>Date</th><th></th></tr></thead>
       <tbody>${reqs.map(r => `
         <tr>
-          <td>${esc(r.username)}<br><span class="mono" style="font-size:10px;color:#8b95a3">${esc(r.telegram_id)}</span></td>
+          <td>${esc(r.username)}<br><span class="mono" style="font-size:10px;color:#8aa3c7">${esc(r.telegram_id)}</span></td>
           <td class="amount">${fmt(r.amount)}</td>
           <td>${esc(r.withdrawal_type || '—')}</td>
           <td class="mono">${esc(r.phone_number || '—')}</td>
@@ -383,13 +794,13 @@ async function loadPlayers() {
       <tbody>${players.map(p => `
         <tr>
           <td class="mono">${esc(p.telegram_id)}</td>
-          <td>${esc(p.username)}${p.telegram_handle ? ` <span style="color:#8b95a3">@${esc(p.telegram_handle)}</span>` : ''}</td>
+          <td>${esc(p.username)}${p.telegram_handle ? ` <span style="color:#8aa3c7">@${esc(p.telegram_handle)}</span>` : ''}</td>
           <td class="amount">${fmt(p.balance)}</td>
           <td class="mono">${esc(p.invite_code || '—')}</td>
           <td style="white-space:nowrap">
             <button class="btn btn-sm btn-success" data-pl="add" data-id="${esc(p.telegram_id)}">+ Add</button>
             <button class="btn btn-sm btn-danger" data-pl="sub" data-id="${esc(p.telegram_id)}">- Sub</button>
-            <button class="btn btn-sm" data-pl="set" data-id="${esc(p.telegram_id)}">Set</button>
+            <button class="btn btn-sm" data-pl="set" data-id="${esc(p.telegram_id)}">${ICONS.edit} Set</button>
           </td>
         </tr>`).join('')}
       </tbody>
@@ -401,9 +812,9 @@ async function loadPlayers() {
 }
 
 function openPlayerBalanceModal(mode, telegramId) {
-  $('modalTitle').textContent = mode === 'set' ? 'Set Player Balance' : mode === 'add' ? 'Add Balance' : 'Subtract Balance';
+  $('modalTitle').innerHTML = `<svg viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg><span>${mode === 'set' ? 'Set Player Balance' : mode === 'add' ? 'Add Balance' : 'Subtract Balance'}</span>`;
   $('modalBody').innerHTML = `
-    <div style="font-size:12px;color:#8b95a3;margin-bottom:10px">Player Telegram ID: <b class="mono">${esc(telegramId)}</b></div>
+    <div style="font-size:12px;color:#8aa3c7;margin-bottom:10px">Player Telegram ID: <b class="mono" style="color:#60a5fa">${esc(telegramId)}</b></div>
     <div class="field">
       <label>Amount (ETB)</label>
       <input type="number" id="balAmount" min="0" step="0.01" placeholder="e.g. 50" />
@@ -432,13 +843,13 @@ function openPlayerBalanceModal(mode, telegramId) {
 }
 
 function openImportModal() {
-  $('modalTitle').textContent = 'Import Players';
+  $('modalTitle').innerHTML = `<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Import Players</span>`;
   $('modalBody').innerHTML = `
     <div class="field" style="margin-bottom:10px">
       <label>Telegram IDs or usernames (one per line or comma-separated)</label>
       <textarea id="importIds" rows="5" placeholder="123456789&#10;@username"></textarea>
     </div>
-    <div style="font-size:11px;color:#8b95a3">Existing players assigned to other admins are skipped unless you tick overwrite.</div>
+    <div style="font-size:11px;color:#8aa3c7">Existing players assigned to other admins are skipped unless you tick overwrite.</div>
     <label style="display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12px">
       <input type="checkbox" id="importOverwrite" style="width:auto" /> Overwrite existing admin assignment
     </label>
@@ -469,9 +880,18 @@ async function loadCommissions() {
     const d = await apiGet('/admin/live-commission');
     const s = d.stats || {};
     statsBox.innerHTML = `
-      <div class="stat"><div class="lbl">Pending Earnings</div><div class="val">${fmt(s.pending)}</div></div>
-      <div class="stat green"><div class="lbl">Paid</div><div class="val">${fmt(s.paid)}</div></div>
-      <div class="stat blue"><div class="lbl">Total Earned</div><div class="val">${fmt(s.totalEarned)}</div></div>
+      <div class="stat gold">
+        <div class="stat-head"><div class="lbl">Pending Earnings</div><div class="stat-icon">${ICONS.clock}</div></div>
+        <div class="val">${fmt(s.pending)}</div>
+      </div>
+      <div class="stat green">
+        <div class="stat-head"><div class="lbl">Paid</div><div class="stat-icon">${ICONS.wallet}</div></div>
+        <div class="val">${fmt(s.paid)}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-head"><div class="lbl">Total Earned</div><div class="stat-icon">${ICONS.trendUp}</div></div>
+        <div class="val">${fmt(s.totalEarned)}</div>
+      </div>
     `;
     const rounds = d.rounds || [];
     if (!rounds.length) { listBox.innerHTML = '<div class="empty">No commission rounds yet.</div>'; return; }
@@ -493,7 +913,7 @@ async function loadCommissions() {
 }
 
 function openRequestWithdrawalModal() {
-  $('modalTitle').textContent = 'Request Payout';
+  $('modalTitle').innerHTML = `<svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Request Payout</span>`;
   $('modalBody').innerHTML = `
     <div class="field" style="margin-bottom:10px">
       <label>Amount (ETB)</label>
@@ -571,12 +991,18 @@ $('logoutBtn').addEventListener('click', async () => {
     const d = await r.json();
     if (!d.success) { location.href = '/admin-auth'; return; }
     CURRENT_ADMIN = d.admin;
-    $('authBadge').textContent = `👤 ${CURRENT_ADMIN.name}`;
+    $('authBadge').innerHTML = `
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>${esc(CURRENT_ADMIN.name)}</span>
+    `;
 
     // Invite info
     try {
       const inv = await apiGet('/admin/invite-info');
-      $('inviteCode').textContent = inv.admin.invite_code || '—';
+      $('inviteCode').innerHTML = `
+        <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M9 9h6v6H9z"/></svg>
+        ${esc(inv.admin.invite_code || '—')}
+      `;
       $('inviteLink').textContent = inv.admin.invite_link || '—';
     } catch {}
 
