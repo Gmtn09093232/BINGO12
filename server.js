@@ -857,7 +857,7 @@ const ETHIOPIAN_MALE_NAMES = [
 function getRandomMaleEthiopianName() { return ETHIOPIAN_MALE_NAMES[Math.floor(Math.random() * ETHIOPIAN_MALE_NAMES.length)]; }
 
 let gameCounter = 0;
-const FORCE_WIN_TARGETS = [18, 28, 40, 50]; // ✅ Add this
+const FORCE_WIN_TARGETS = [12, 13, 16, 18]; // ✅ Force win on 12th, 13th, 16th, 18th call
 let forceWinTargetIndex = 0;                // ✅ Add this
 const botLastWinGame = new Map();
 BOT_IDS.forEach(id => botLastWinGame.set(id, 0));
