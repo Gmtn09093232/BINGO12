@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0" />
 <meta name="color-scheme" content="dark" />
-<title>DOT BINGO</title>
+<title>WIN BINGO</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,212 +15,217 @@
 
 <style>
 /* ============================================================
-   BASE — flat, no icons, no modern CSS
+   BASE — blue theme + Times New Roman
    ============================================================ */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{
-  background:#040B16;color:#e6e9ef;
-  font:14px/1.5 Arial,Helvetica,sans-serif;
+  background:#0A2E65;color:#e6e9ef;
+  font:14px/1.5 "Times New Roman", Times, serif;
   min-height:100vh;padding:12px;
   display:block;
 }
-h2{font-size:1.1rem;font-weight:bold;color:#fbbf24}
-h3{font-size:1rem;font-weight:bold}
-button{font-family:inherit;font-size:13px;cursor:pointer;border:1px solid #1B2A41;background:#112240;color:#e6e9ef;padding:8px 12px;border-radius:6px}
-button:active{background:#1B2A41}
-input,select{font-family:inherit;width:100%;padding:10px;background:#040B16;border:1px solid #1B2A41;color:#e6e9ef;font-size:14px;border-radius:6px}
-input:focus,select:focus{outline:none;border-color:#3b82f6}
-a{color:#3b82f6;text-decoration:none}
+h2{font-size:1.1rem;font-weight:bold;color:#ffffff;font-family:"Times New Roman", Times, serif}
+h3{font-size:1rem;font-weight:bold;font-family:"Times New Roman", Times, serif}
+button{font-family:"Times New Roman", Times, serif;font-size:13px;cursor:pointer;border:1px solid #3E78D6;background:#1C55B8;color:#ffffff;padding:8px 12px;border-radius:6px}
+button:active{background:#2b66d4}
+input,select{font-family:"Times New Roman", Times, serif;width:100%;padding:10px;background:#0A2E65;border:1px solid #3E78D6;color:#ffffff;font-size:14px;border-radius:6px}
+input:focus,select:focus{outline:none;border-color:#ffffff}
+a{color:#93c5fd;text-decoration:none}
 .hidden{display:none!important}
-.mono{font-family:"Courier New",monospace}
+.mono{font-family:"Times New Roman", Times, serif}
 
 input[type="file"] {
   padding: 8px;
-  background: #040B16;
-  border: 1px solid #1B2A41;
-  color: #e6e9ef;
+  background: #0A2E65;
+  border: 1px solid #3E78D6;
+  color: #ffffff;
   font-size: 13px;
   width: 100%;
   margin-top: 4px;
   border-radius: 6px;
 }
 input[type="file"]::file-selector-button {
-  background: #112240;
-  color: #fbbf24;
-  border: 1px solid #1B2A41;
+  background: #1C55B8;
+  color: #ffffff;
+  border: 1px solid #3E78D6;
   padding: 6px 12px;
   font-weight: bold;
   cursor: pointer;
   margin-right: 10px;
-  font-family: inherit;
+  font-family: "Times New Roman", Times, serif;
   border-radius: 4px;
 }
 
 /* ============================================================
    PAGE SHELL
    ============================================================ */
-.page{max-width:600px;margin:0 auto;background:#0A1424;border:1px solid #1B2A41;padding:16px;border-radius:12px}
+.page{max-width:600px;margin:0 auto;background:#12408A;border:1px solid #3E78D6;padding:16px;border-radius:12px}
 .page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 
 /* ============================================================
    LANGUAGE TOGGLE
    ============================================================ */
-.lang-toggle{position:fixed;top:8px;left:8px;background:#112240;color:#fbbf24;border:1px solid #1B2A41;padding:6px 14px;font-size:12px;font-weight:bold;z-index:1000;border-radius:6px}
+.lang-toggle{position:fixed;top:8px;left:8px;background:#1C55B8;color:#ffffff;border:1px solid #3E78D6;padding:6px 14px;font-size:12px;font-weight:bold;z-index:1000;border-radius:6px}
 
 /* ============================================================
    MODALS
    ============================================================ */
-.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;display:none;overflow-y:auto;z-index:2000}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:#061B3E;display:none;overflow-y:auto;z-index:2000}
 .modal.active{display:block}
 
-.modal-content{background:#0A1424;border:1px solid #1B2A41;padding:16px;max-width:480px;margin:20px auto;color:#e6e9ef;border-radius:12px}
+.modal-content{background:#12408A;border:1px solid #3E78D6;padding:16px;max-width:480px;margin:20px auto;color:#ffffff;border-radius:12px}
 
-.modal-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;border-bottom:1px solid #1B2A41;padding-bottom:12px}
-.modal-header .title{font-weight:bold;font-size:1rem}
-.modal-header .sub{font-size:12px;color:#8b95a3}
+.modal-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;border-bottom:1px solid #3E78D6;padding-bottom:12px}
+.modal-header .title{font-weight:bold;font-size:1rem;color:#ffffff}
+.modal-header .sub{font-size:12px;color:#cbd5e1}
 
 .modal-buttons{display:flex;gap:8px;margin-top:16px}
 .modal-buttons button{flex:1;padding:12px;font-weight:bold;font-size:14px}
 .btn-primary{background:#3b82f6;color:#fff;border-color:#3b82f6}
-.btn-secondary{background:#112240;color:#e6e9ef;border-color:#1B2A41}
+.btn-secondary{background:#1C55B8;color:#ffffff;border-color:#3E78D6}
 
 .step-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.step-header .back{width:40px;padding:8px 0;text-align:center;background:#112240;border:1px solid #1B2A41;color:#e6e9ef;font-size:14px;border-radius:6px}
+.step-header .back{width:40px;padding:8px 0;text-align:center;background:#1C55B8;border:1px solid #3E78D6;color:#ffffff;font-size:14px;border-radius:6px}
 .step-header .title{flex:1;font-weight:bold;font-size:1rem}
-.step-header .badge{background:#112240;border:1px solid #1B2A41;padding:3px 10px;font-size:11px;color:#8b95a3;border-radius:4px}
+.step-header .badge{background:#1C55B8;border:1px solid #3E78D6;padding:3px 10px;font-size:11px;color:#cbd5e1;border-radius:4px}
 
 .field{margin:12px 0}
-.field label{display:block;font-weight:bold;font-size:12px;color:#8b95a3;margin-bottom:4px}
+.field label{display:block;font-weight:bold;font-size:12px;color:#cbd5e1;margin-bottom:4px}
 
-.notice{background:#040B16;border:1px solid #1B2A41;padding:12px;font-size:12px;color:#fcd34d;margin:12px 0;text-align:center;border-radius:8px}
+.notice{background:#0A2E65;border:1px solid #3E78D6;padding:12px;font-size:12px;color:#ffffff;margin:12px 0;text-align:center;border-radius:8px}
 
-.step{background:#040B16;border:1px solid #1B2A41;padding:14px;margin:12px 0;border-radius:8px}
-.step .num{font-weight:bold;color:#fbbf24;font-size:13px}
-.step .head{font-weight:bold;color:#e6e9ef;margin-top:4px}
+.step{background:#0A2E65;border:1px solid #3E78D6;padding:14px;margin:12px 0;border-radius:8px}
+.step .num{font-weight:bold;color:#ffffff;font-size:13px}
+.step .head{font-weight:bold;color:#ffffff;margin-top:4px}
 .step .body{margin-top:8px}
-.step .hint{font-size:12px;color:#8b95a3;margin-bottom:6px}
-.step .hint-lg{font-size:12px;color:#8b95a3;margin-bottom:8px}
-.step .micro{font-size:11px;color:#8b95a3;margin-top:8px}
+.step .hint{font-size:12px;color:#cbd5e1;margin-bottom:6px}
+.step .hint-lg{font-size:12px;color:#cbd5e1;margin-bottom:8px}
+.step .micro{font-size:11px;color:#cbd5e1;margin-top:8px}
 
-.recipient{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#040B16;border:1px solid #1B2A41;padding:10px 12px;border-radius:8px}
-.recipient .number{font-weight:bold;font-size:1rem;color:#e6e9ef}
-.copy-btn{background:#112240;border:1px solid #1B2A41;padding:5px 12px;font-weight:bold;font-size:12px;color:#fbbf24;border-radius:4px}
+.recipient{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0A2E65;border:1px solid #3E78D6;padding:10px 12px;border-radius:8px}
+.recipient .number{font-weight:bold;font-size:1rem;color:#ffffff}
+.copy-btn{background:#1C55B8;border:1px solid #3E78D6;padding:5px 12px;font-weight:bold;font-size:12px;color:#ffffff;border-radius:4px}
 
-.amount-big{text-align:center;font-size:1.8rem;font-weight:bold;color:#fbbf24;margin:10px 0 16px}
+.amount-big{text-align:center;font-size:1.8rem;font-weight:bold;color:#ffffff;margin:10px 0 16px}
 
-.how-to-link{color:#3b82f6;text-decoration:underline;cursor:pointer;font-size:12px}
+.how-to-link{color:#93c5fd;text-decoration:underline;cursor:pointer;font-size:12px}
 
 .method-list{max-height:380px;overflow-y:auto;padding:4px 0}
-.method-item{display:flex;align-items:center;gap:12px;background:#040B16;border:1px solid #1B2A41;padding:12px 14px;margin:10px 0;cursor:pointer;border-radius:8px}
-.method-item:active{background:#112240}
+.method-item{display:flex;align-items:center;gap:12px;background:#0A2E65;border:1px solid #3E78D6;padding:12px 14px;margin:10px 0;cursor:pointer;border-radius:8px}
+.method-item:active{background:#1C55B8}
 .method-item .info{flex:1;text-align:left}
-.method-item .name{font-weight:bold;font-size:1rem;color:#e6e9ef}
-.method-item .num{font-size:12px;color:#8b95a3;margin-top:2px}
+.method-item .name{font-weight:bold;font-size:1rem;color:#ffffff}
+.method-item .num{font-size:12px;color:#cbd5e1;margin-top:2px}
 .method-item .badge{background:#3b82f6;color:#fff;padding:3px 12px;font-size:11px;font-weight:bold;border-radius:4px}
 
-.cancel-btn{width:100%;margin-top:10px;padding:12px;background:#112240;font-weight:bold;color:#e6e9ef;border:1px solid #1B2A41;border-radius:6px}
+.cancel-btn{width:100%;margin-top:10px;padding:12px;background:#1C55B8;font-weight:bold;color:#ffffff;border:1px solid #3E78D6;border-radius:6px}
 
-.empty-state{text-align:center;padding:30px 16px;color:#8b95a3}
+.empty-state{text-align:center;padding:30px 16px;color:#cbd5e1}
 
 /* ============================================================
    CARD & GRID
    ============================================================ */
-.card-container{margin:16px 0 12px;display:block;background:#040B16;border:1px solid #1B2A41;padding:12px 8px;overflow-x:auto;min-height:180px;border-radius:10px}
+.card-container{margin:16px 0 12px;display:block;background:#0A2E65;border:1px solid #3E78D6;padding:12px 8px;overflow-x:auto;min-height:180px;border-radius:10px}
 .card-container table{border-collapse:separate;border-spacing:6px;margin:0 auto}
-.card-container thead th{font-family:"Courier New",monospace;font-size:1.4rem;font-weight:900;color:#fbbf24;padding:6px 0;width:60px;letter-spacing:1px}
-.card-container td{width:60px;height:60px;background:#112240;text-align:center;vertical-align:middle;font-weight:900;font-size:1.4rem;font-family:"Courier New",monospace;color:#e6e9ef;border:1px solid #1B2A41;cursor:pointer;border-radius:8px}
-.card-container td.free{background:#fbbf24;color:#111;font-size:1.6rem;border-color:#fbbf24}
-.card-container td.marked{background:#fbbf24;color:#111;border-color:#fbbf24}
+.card-container thead th{font-family:"Times New Roman", Times, serif;font-size:1.4rem;font-weight:900;color:#ffffff;padding:6px 0;width:60px;letter-spacing:1px}
+.card-container td{width:60px;height:60px;background:#1C55B8;text-align:center;vertical-align:middle;font-weight:900;font-size:1.4rem;font-family:"Times New Roman", Times, serif;color:#ffffff;border:1px solid #3E78D6;cursor:pointer;border-radius:8px}
+.card-container td.free{background:#ffffff;color:#0A2E65;font-size:1.6rem;border-color:#ffffff}
+.card-container td.marked{background:#ffffff;color:#0A2E65;border-color:#ffffff}
 
 /* Card ID picker — 300 cards, 15 columns × 20 rows, scrollable */
-.grid-cards{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;margin:16px 0;background:#040B16;padding:10px;border:1px solid #1B2A41;border-radius:10px;max-height:480px;overflow-y:auto}
-.grid-cell{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:#112240;font-weight:bold;font-size:.65rem;color:#e6e9ef;border:1px solid #1B2A41;cursor:pointer;border-radius:4px}
+.grid-cards{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;margin:16px 0;background:#0A2E65;padding:10px;border:1px solid #3E78D6;border-radius:10px;max-height:480px;overflow-y:auto}
+.grid-cell{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:#1C55B8;font-weight:bold;font-size:.65rem;color:#ffffff;border:1px solid #3E78D6;cursor:pointer;border-radius:4px}
 .grid-cell.taken{background:#ef4444;color:#fff;border-color:#ef4444;cursor:not-allowed}
-.grid-cell.own-card{background:#fbbf24;color:#111;border-color:#fbbf24;cursor:not-allowed}
+.grid-cell.own-card{background:#ffffff;color:#0A2E65;border-color:#ffffff;cursor:not-allowed}
 
 /* ============================================================
    BUTTONS & BADGES
    ============================================================ */
 @keyframes alarmFlash {
     0% { background-color: #ef4444 !important; color: #fff !important; border-color: #ef4444 !important; transform: scale(1); }
-    50% { background-color: #fbbf24 !important; color: #111 !important; border-color: #fbbf24 !important; transform: scale(1.05); box-shadow: 0 0 20px rgba(239, 68, 68, 0.8); }
+    50% { background-color: #ffffff !important; color: #0A2E65 !important; border-color: #ffffff !important; transform: scale(1.05); box-shadow: 0 0 20px rgba(255, 255, 255, 0.7); }
     100% { background-color: #ef4444 !important; color: #fff !important; border-color: #ef4444 !important; transform: scale(1); }
 }
 .bingo-alarm {
     animation: alarmFlash 0.4s ease-in-out 4;
 }
 
-#bingoBtn{display:block;width:90%;max-width:340px;margin:16px auto;background:#fbbf24;color:#111;font-size:1.3rem;font-weight:900;padding:14px 12px;border:1px solid #fbbf24;letter-spacing:1px;border-radius:8px}
-#bingoBtn:active{background:#f59e0b}
+#bingoBtn{display:block;width:90%;max-width:340px;margin:16px auto;background:#ffffff;color:#0A2E65;font-size:1.3rem;font-weight:900;padding:14px 12px;border:1px solid #ffffff;letter-spacing:1px;border-radius:8px}
+#bingoBtn:active{background:#e2e8f0}
 
-.badge-pill{background:#112240;border:1px solid #1B2A41;padding:4px 12px;color:#fbbf24;font-weight:bold;font-size:12px;border-radius:20px}
+#autoBingoBtn{display:block;width:90%;max-width:340px;margin:0 auto 16px auto;background:#1C55B8;color:#ffffff;font-size:1rem;font-weight:bold;padding:11px 12px;border:1px solid #3E78D6;border-radius:8px}
+#autoBingoBtn.auto-on{background:#ffffff;color:#0A2E65;border-color:#ffffff}
+#autoBingoBtn:active{background:#2b66d4}
+#autoBingoBtn.auto-on:active{background:#e2e8f0}
 
-.timer-badge{font-size:1.4rem;font-weight:bold;font-family:"Courier New",monospace;color:#fbbf24;background:#040B16;padding:6px 18px;border:1px solid #1B2A41;display:inline-block;letter-spacing:2px;border-radius:8px}
+.badge-pill{background:#1C55B8;border:1px solid #3E78D6;padding:4px 12px;color:#ffffff;font-weight:bold;font-size:12px;border-radius:20px}
 
-.btn-ghost{background:#112240;color:#e6e9ef;border:1px solid #1B2A41;padding:8px 16px;font-weight:bold;border-radius:6px}
+.timer-badge{font-size:1.4rem;font-weight:bold;font-family:"Times New Roman", Times, serif;color:#ffffff;background:#0A2E65;padding:6px 18px;border:1px solid #3E78D6;display:inline-block;letter-spacing:2px;border-radius:8px}
+
+.btn-ghost{background:#1C55B8;color:#ffffff;border:1px solid #3E78D6;padding:8px 16px;font-weight:bold;border-radius:6px}
 
 /* ============================================================
    TABS
    ============================================================ */
-.tab-bar{display:flex;background:#040B16;border:1px solid #1B2A41;margin-top:14px;padding:4px;gap:4px;border-radius:8px}
-.tab-btn{flex:1;padding:9px 0;font-weight:bold;font-size:12px;color:#8b95a3;background:none;border:1px solid transparent;border-radius:6px}
+.tab-bar{display:flex;background:#0A2E65;border:1px solid #3E78D6;margin-top:14px;padding:4px;gap:4px;border-radius:8px}
+.tab-btn{flex:1;padding:9px 0;font-weight:bold;font-size:12px;color:#cbd5e1;background:none;border:1px solid transparent;border-radius:6px}
 .tab-btn.active{background:#3b82f6;color:#fff;border-color:#3b82f6}
 
 /* ============================================================
    STAKE PAGE
    ============================================================ */
 .stake-buttons{display:flex;gap:10px;justify-content:center;margin:14px 0;flex-wrap:wrap}
-.stake-option{background:#112240;border:2px solid #1B2A41;padding:12px 18px;font-size:1.2rem;font-weight:bold;color:#e6e9ef;width:96px;text-align:center;border-radius:10px}
-.stake-option.selected{border-color:#fbbf24;background:#040B16;color:#fbbf24}
-.player-count-badge{display:block;font-size:11px;font-weight:bold;color:#8b95a3;margin-top:5px;background:#040B16;border:1px solid #1B2A41;padding:2px 8px;border-radius:4px}
+.stake-option{background:#1C55B8;border:2px solid #3E78D6;padding:12px 18px;font-size:1.2rem;font-weight:bold;color:#ffffff;width:96px;text-align:center;border-radius:10px}
+.stake-option.selected{border-color:#ffffff;background:#0A2E65;color:#ffffff}
+.player-count-badge{display:block;font-size:11px;font-weight:bold;color:#cbd5e1;margin-top:5px;background:#0A2E65;border:1px solid #3E78D6;padding:2px 8px;border-radius:4px}
 
-.stake-table-wrap{background:#040B16;border:1px solid #1B2A41;padding:12px 10px 14px;margin:8px 0 14px;border-radius:10px}
-.stake-table-wrap .table-title{font-weight:bold;font-size:12px;color:#8b95a3;text-align:center;margin-bottom:10px}
+.stake-table-wrap{background:#0A2E65;border:1px solid #3E78D6;padding:12px 10px 14px;margin:8px 0 14px;border-radius:10px}
+.stake-table-wrap .table-title{font-weight:bold;font-size:12px;color:#cbd5e1;text-align:center;margin-bottom:10px}
 .stake-table{width:100%;border-collapse:separate;border-spacing:4px;font-size:13px}
-.stake-table th{background:#112240;color:#8b95a3;font-weight:bold;padding:8px 6px;text-align:center;font-size:11px;border:1px solid #1B2A41;border-radius:4px}
-.stake-table td{padding:8px 6px;text-align:center;background:#040B16;border:1px solid #1B2A41;font-weight:bold;color:#e6e9ef;border-radius:4px}
-.stake-table .stake-amount{font-weight:bold;color:#fbbf24}
-.stake-table .count-num{display:inline-block;background:#112240;border:1px solid #1B2A41;padding:2px 10px;font-size:12px;border-radius:4px}
-.stake-bar-wrap{width:100%;max-width:100px;height:6px;margin:0 auto;background:#112240;border:1px solid #1B2A41;overflow:hidden;border-radius:3px}
-.stake-bar{height:100%;background:#fbbf24;transform-origin:left center;transform:scaleX(0);border-radius:3px}
+.stake-table th{background:#1C55B8;color:#ffffff;font-weight:bold;padding:8px 6px;text-align:center;font-size:11px;border:1px solid #3E78D6;border-radius:4px}
+.stake-table td{padding:8px 6px;text-align:center;background:#0A2E65;border:1px solid #3E78D6;font-weight:bold;color:#ffffff;border-radius:4px}
+.stake-table .stake-amount{font-weight:bold;color:#ffffff}
+.stake-table .count-num{display:inline-block;background:#1C55B8;border:1px solid #3E78D6;padding:2px 10px;font-size:12px;border-radius:4px}
+.stake-bar-wrap{width:100%;max-width:100px;height:6px;margin:0 auto;background:#1C55B8;border:1px solid #3E78D6;overflow:hidden;border-radius:3px}
+.stake-bar{height:100%;background:#ffffff;transform-origin:left center;transform:scaleX(0);border-radius:3px}
 
-.rules-text{background:#040B16;border:1px solid #1B2A41;padding:16px;margin-top:14px;font-size:13px;line-height:1.7;color:#cbd5e1;border-radius:10px}
+.rules-text{background:#0A2E65;border:1px solid #3E78D6;padding:16px;margin-top:14px;font-size:13px;line-height:1.7;color:#ffffff;border-radius:10px}
 .rules-text p{margin-bottom:8px}
-.rules-text h3{font-size:1rem;margin-top:14px;color:#fbbf24}
+.rules-text h3{font-size:1rem;margin-top:14px;color:#ffffff}
 .rules-text h3:first-child{margin-top:0}
-.rules-text a{color:#3b82f6}
+.rules-text a{color:#93c5fd}
 
 /* ============================================================
    BALANCE / LOBBY HEADER
    ============================================================ */
-.balance-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:#040B16;border:1px solid #1B2A41;padding:8px 14px;margin-bottom:16px;border-radius:10px}
-.balance-top > div{font-weight:bold;font-size:13px;color:#e6e9ef}
+.balance-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:#0A2E65;border:1px solid #3E78D6;padding:8px 14px;margin-bottom:16px;border-radius:10px}
+.balance-top > div{font-weight:bold;font-size:13px;color:#ffffff}
 
 /* ============================================================
    GAME PAGE
    ============================================================ */
-.last-call{background:#040B16;border:1px solid #1B2A41;padding:16px;margin:14px 0 16px;text-align:center;border-radius:10px}
-.last-call-label{font-size:11px;letter-spacing:3px;font-weight:bold;color:#fbbf24;text-transform:uppercase;background:#0A1424;border:1px solid #1B2A41;display:inline-block;padding:4px 16px;border-radius:6px}
-.last-call-number{font-size:3.2rem;font-weight:900;font-family:"Courier New",monospace;color:#fbbf24;letter-spacing:6px;margin:12px 0 8px;text-shadow: 0 0 15px rgba(251, 191, 36, 0.4);}
-.called-history{background:#040B16;border:1px solid #1B2A41;font-size:12px;color:#8b95a3;font-weight:bold;overflow-x:auto;white-space:nowrap;font-family:"Courier New",monospace;text-align:center;margin-top:10px;padding:8px 14px;border-radius:6px}
+.last-call{background:#0A2E65;border:1px solid #3E78D6;padding:16px;margin:14px 0 16px;text-align:center;border-radius:10px}
+.last-call-label{font-size:11px;letter-spacing:3px;font-weight:bold;color:#ffffff;text-transform:uppercase;background:#12408A;border:1px solid #3E78D6;display:inline-block;padding:4px 16px;border-radius:6px}
+.last-call-number{font-size:3.2rem;font-weight:900;font-family:"Times New Roman", Times, serif;color:#ffffff;letter-spacing:6px;margin:12px 0 8px;text-shadow: 0 0 15px rgba(255, 255, 255, 0.4);}
+.called-history{background:#0A2E65;border:1px solid #3E78D6;font-size:12px;color:#ffffff;font-weight:bold;overflow-x:auto;white-space:nowrap;font-family:"Times New Roman", Times, serif;text-align:center;margin-top:10px;padding:8px 14px;border-radius:6px}
 
-.prize-pool{background:#040B16;border:1px solid #1B2A41;text-align:center;padding:12px 16px;margin:8px 0 14px;border-radius:10px}
-.prize-pool .label{font-size:11px;font-weight:bold;color:#8b95a3;letter-spacing:.5px;display:block}
-.prize-pool .value{font-size:1.3rem;font-weight:bold;color:#fbbf24;line-height:1.4}
+.prize-pool{background:#0A2E65;border:1px solid #3E78D6;text-align:center;padding:12px 16px;margin:8px 0 14px;border-radius:10px}
+.prize-pool .label{font-size:11px;font-weight:bold;color:#cbd5e1;letter-spacing:.5px;display:block}
+.prize-pool .value{font-size:1.3rem;font-weight:bold;color:#ffffff;line-height:1.4}
 
 /* ============================================================
    WINNER OVERLAY
    ============================================================ */
-.winner-modal{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;display:none;align-items:center;justify-content:center;z-index:3000}
+.winner-modal{position:fixed;top:0;left:0;right:0;bottom:0;background:#061B3E;display:none;align-items:center;justify-content:center;z-index:3000}
 .winner-modal.active{display:flex}
-.winner-card{background:#0A1424;border:1px solid #1B2A41;padding:24px 20px;text-align:center;width:90%;max-width:360px;border-radius:12px}
-.winner-title{font-size:1.6rem;font-weight:bold;color:#fbbf24;margin-bottom:12px}
-.winners-avatars{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0;max-height:120px;overflow-y:auto;padding:8px;background:#040B16;border:1px solid #1B2A41;border-radius:8px}
-.winner-badge{background:#fbbf24;color:#111;padding:6px 14px;font-size:12px;font-weight:bold;border-radius:20px}
-.prize-amount{background:#040B16;border:1px solid #1B2A41;padding:14px;margin:16px 0 14px;border-radius:8px}
-.prize-amount .label{font-size:11px;color:#8b95a3;letter-spacing:1px}
-.prize-number{font-size:1.8rem;font-weight:bold;color:#fbbf24}
-.celebrate-btn{width:100%;padding:14px;background:#fbbf24;color:#111;font-weight:bold;font-size:1.1rem;margin-top:8px;border:1px solid #fbbf24;border-radius:8px}
+.winner-card{background:#12408A;border:1px solid #3E78D6;padding:24px 20px;text-align:center;width:90%;max-width:360px;border-radius:12px}
+.winner-title{font-size:1.6rem;font-weight:bold;color:#ffffff;margin-bottom:12px}
+.winners-avatars{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0;max-height:120px;overflow-y:auto;padding:8px;background:#0A2E65;border:1px solid #3E78D6;border-radius:8px}
+.winner-badge{background:#ffffff;color:#0A2E65;padding:6px 14px;font-size:12px;font-weight:bold;border-radius:20px}
+.prize-amount{background:#0A2E65;border:1px solid #3E78D6;padding:14px;margin:16px 0 14px;border-radius:8px}
+.prize-amount .label{font-size:11px;color:#cbd5e1;letter-spacing:1px}
+.prize-number{font-size:1.8rem;font-weight:bold;color:#ffffff}
+.celebrate-btn{width:100%;padding:14px;background:#ffffff;color:#0A2E65;font-weight:bold;font-size:1.1rem;margin-top:8px;border:1px solid #ffffff;border-radius:8px}
 
 /* ============================================================
    TOAST / MISC
@@ -231,24 +236,24 @@ input[type="file"]::file-selector-button {
 .toast.error{background:#ef4444;border-color:#991b1b}
 .toast.info{background:#3b82f6}
 
-.history-card{background:#040B16;border:1px solid #1B2A41;border-left:4px solid #fbbf24;padding:14px;margin-bottom:10px;border-radius:8px}
-.history-card strong{color:#fbbf24}
+.history-card{background:#0A2E65;border:1px solid #3E78D6;border-left:4px solid #ffffff;padding:14px;margin-bottom:10px;border-radius:8px}
+.history-card strong{color:#ffffff}
 
-.profile-stat{background:#040B16;border:1px solid #1B2A41;padding:16px;text-align:center;margin:12px 0;border-radius:10px}
-.profile-stat .label{color:#8b95a3;font-size:12px}
-.profile-stat .value{font-weight:bold;font-size:1.3rem;color:#fbbf24;margin-top:4px}
+.profile-stat{background:#0A2E65;border:1px solid #3E78D6;padding:16px;text-align:center;margin:12px 0;border-radius:10px}
+.profile-stat .label{color:#cbd5e1;font-size:12px}
+.profile-stat .value{font-weight:bold;font-size:1.3rem;color:#ffffff;margin-top:4px}
 
-.invite-info{background:#040B16;border:1px solid #1B2A41;padding:12px 16px;margin:8px 0;font-size:12px;color:#cbd5e1;border-radius:8px}
-.invite-info strong{color:#fbbf24}
-.invite-code{background:#112240;color:#fbbf24;padding:4px 12px;font-weight:bold;font-size:13px;display:inline-block;border:1px solid #1B2A41;border-radius:6px}
+.invite-info{background:#0A2E65;border:1px solid #3E78D6;padding:12px 16px;margin:8px 0;font-size:12px;color:#ffffff;border-radius:8px}
+.invite-info strong{color:#ffffff}
+.invite-code{background:#1C55B8;color:#ffffff;padding:4px 12px;font-weight:bold;font-size:13px;display:inline-block;border:1px solid #3E78D6;border-radius:6px}
 
-.telegram-links{text-align:center;margin-top:18px;font-size:11px;color:#8b95a3}
-.telegram-links a{color:#fbbf24;text-decoration:none;font-weight:bold}
+.telegram-links{text-align:center;margin-top:18px;font-size:11px;color:#cbd5e1}
+.telegram-links a{color:#ffffff;text-decoration:none;font-weight:bold}
 
-#inviteRequiredOverlay{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;padding:24px;text-align:center;color:#fff}
-#inviteRequiredOverlay h2{font-size:1.6rem;margin-bottom:12px;color:#fbbf24}
+#inviteRequiredOverlay{position:fixed;top:0;left:0;right:0;bottom:0;background:#061B3E;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;padding:24px;text-align:center;color:#fff}
+#inviteRequiredOverlay h2{font-size:1.6rem;margin-bottom:12px;color:#ffffff}
 #inviteRequiredOverlay p{font-size:14px;max-width:400px;margin-bottom:20px;color:#cbd5e1}
-#inviteRequiredOverlay .btn-bot{background:#fbbf24;color:#111;padding:14px 32px;font-weight:bold;font-size:1rem;border:1px solid #fbbf24;border-radius:8px}
+#inviteRequiredOverlay .btn-bot{background:#ffffff;color:#0A2E65;padding:14px 32px;font-weight:bold;font-size:1rem;border:1px solid #ffffff;border-radius:8px}
 </style>
 </head>
 <body>
@@ -353,7 +358,7 @@ input[type="file"]::file-selector-button {
         </div>
         <div class="rules-text" style="max-height:400px; overflow-y:auto; padding-right:8px;">
             <h3 data-key="rulesHowToPlayTitle">እንዴት እንደሚጫወቱ</h3>
-            <p data-key="rulesHowToPlay">1. የመጫወቻ ክፍያ (10፣ 20፣ 30 ወይም 50 ብር) ይምረጡ።<br>2. ከ1–300 ውስጥ አንድ የBINGO ካርድ ይምረጡ።<br>3. ጨዋታው ሲጀመር ቁጥሮች በየጥቂት ሰከንዶች ይጠራሉ።<br>4. በካርድዎ ላይ ያለ ቁጥር ሲጠራ mark ያድርጉ።<br>5. ከሚከተሉት የማሸነፊያ ሁኔታዎች አንዱን ካሟሉ <strong>ቢንጎ!</strong> የሚለውን ይጫኑ።</p>
+            <p data-key="rulesHowToPlay">1. የመጫወቻ ክፍያ (10 ወይም 20 ብር) ይምረጡ።<br>2. ከ1–300 ውስጥ አንድ የBINGO ካርድ ይምረጡ።<br>3. ጨዋታው ሲጀመር ቁጥሮች በየጥቂት ሰከንዶች ይጠራሉ።<br>4. በካርድዎ ላይ ያለ ቁጥር ሲጠራ mark ያድርጉ።<br>5. ከሚከተሉት የማሸነፊያ ሁኔታዎች አንዱን ካሟሉ <strong>ቢንጎ!</strong> የሚለውን ይጫኑ።</p>
             <h3 data-key="rulesWinningPatternsTitle">የማሸነፊያ ሁኔታዎች</h3>
             <p data-key="rulesWinningPatterns">1 አግድም መስመር (Row)<br>1 ቁመት መስመር (Column)<br>1 ሰያፍ መስመር (Diagonal)<br>4ቱ ማዕዘኖች (4 Corners)<br><br><strong>ማስታወሻ:</strong> መካከለኛው FREE ቦታ በራስ-ሰር እንደተሞላ ይቆጠራል።</p>
             <h3 data-key="rulesPrizeTitle">የሽልማት ህግ</h3>
@@ -366,7 +371,7 @@ input[type="file"]::file-selector-button {
             <p data-key="rulesGameRules">ሁሉም ቁጥሮች በሰርቨሩ በፍትሃዊነት ይመረጣሉ።<br>ጨዋታው ከጀመረ በኋላ ካርድ መቀየር አይቻልም።<br>ቢንጎ ሲሞሉ ቀጣዩ ቁጥር ከመጠራቱ በፊት <strong>ቢንጎ!</strong> መጫን አለብዎት።<br>ሰርቨሩ የቢንጎ ጥያቄዎን ያረጋግጣል።<br>ትክክለኛ ቢንጎ ካልሆነ ጥያቄው ውድቅ ይሆናል።<br>ማጭበርበር፣ ብዙ አካውንት መጠቀም ወይም የሲስተሙን ክፍተት ለመጠቀም መሞከር ክልክል ነው።</p>
             <h3 data-key="rulesHelpTitle">እርዳታ</h3>
             <p data-key="rulesHelp">ጥያቄ ካለዎት የ <a href="https://t.me/Dotbingogame" target="_blank">Dot Bingo help</a> ወይም <a href="https://t.me/dotbingo" target="_blank">Dot Bingo channel</a> ይቀላቀሉ።</p>
-            <p style="margin-top:12px; font-weight:bold; text-align:center; color:#fbbf24;" data-key="rulesGoodLuck">መልካም ዕድል!<br><span style="font-weight:normal; color:#cbd5e1;">DOT BINGO ይጫወቱ፣ ያሸንፉ፣ ይደሰቱ!</span></p>
+            <p style="margin-top:12px; font-weight:bold; text-align:center; color:#ffffff;" data-key="rulesGoodLuck">መልካም ዕድል!<br><span style="font-weight:normal; color:#cbd5e1;">DOT BINGO ይጫወቱ፣ ያሸንፉ፣ ይደሰቱ!</span></p>
         </div>
         <button id="closeRulesBtn" class="btn-primary" style="width:100%; margin-top:16px;" data-key="gotIt">ገባኝ</button>
     </div>
@@ -376,7 +381,7 @@ input[type="file"]::file-selector-button {
 <div id="winnerOverlay" class="winner-modal">
     <div class="winner-card">
         <div class="winner-title" id="winTitle">BINGO!</div>
-        <div style="color:#8b95a3; font-size:14px;" data-key="congrats">Congratulations</div>
+        <div style="color:#cbd5e1; font-size:14px;" data-key="congrats">Congratulations</div>
         <div class="winners-avatars" id="winListContainer"></div>
         <div class="prize-amount">
             <div class="label" data-key="winningPrize">WINNING PRIZE</div>
@@ -403,24 +408,20 @@ input[type="file"]::file-selector-button {
         <table class="stake-table">
             <thead><tr><th>Stake (ETB)</th><th>Players</th><th>Popularity</th></tr></thead>
             <tbody>
-                <tr><td class="stake-amount">10</td><td><span class="count-num" id="t10">0</span></td><td><div class="stake-bar-wrap"><div class="stake-bar" id="b10"></div></div></td></tr>
-                <tr><td class="stake-amount">20</td><td><span class="count-num" id="t20">0</span></td><td><div class="stake-bar-wrap"><div class="stake-bar" id="b20"></div></div></td></tr>
-                <tr><td class="stake-amount">30</td><td><span class="count-num" id="t30">0</span></td><td><div class="stake-bar-wrap"><div class="stake-bar" id="b30"></div></div></td></tr>
-                <tr><td class="stake-amount">50</td><td><span class="count-num" id="t50">0</span></td><td><div class="stake-bar-wrap"><div class="stake-bar" id="b50"></div></div></td></tr>
+                <tr><td class="stake-amount">10</td><td><span class="count-num" id="t10">Playing</span></td><td><div class="stake-bar-wrap"><div class="stake-bar" id="b10"></div></div></td></tr>
+                <tr><td class="stake-amount">20</td><td><span class="count-num" id="t20">Playing</span></td><td><div class="stake-bar-wrap"><div class="stake-bar" id="b20"></div></div></td></tr>
             </tbody>
         </table>
     </div>
 
-    <h3 style="text-align:center; margin:10px 0 6px; font-size:14px; color:#8b95a3;" data-key="chooseStake">Choose Your Stake</h3>
+    <h3 style="text-align:center; margin:10px 0 6px; font-size:14px; color:#cbd5e1;" data-key="chooseStake">Choose Your Stake</h3>
     <div class="stake-buttons">
-        <div style="text-align:center;"><button class="stake-option" data-stake="10">10 ETB</button><div class="player-count-badge" id="c10">0 players</div></div>
-        <div style="text-align:center;"><button class="stake-option" data-stake="20">20 ETB</button><div class="player-count-badge" id="c20">0 players</div></div>
-        <div style="text-align:center;"><button class="stake-option" data-stake="30">30 ETB</button><div class="player-count-badge" id="c30">0 players</div></div>
-        <div style="text-align:center;"><button class="stake-option" data-stake="50">50 ETB</button><div class="player-count-badge" id="c50">0 players</div></div>
+        <div style="text-align:center;"><button class="stake-option" data-stake="10">10 ETB</button><div class="player-count-badge" id="c10">Playing</div></div>
+        <div style="text-align:center;"><button class="stake-option" data-stake="20">20 ETB</button><div class="player-count-badge" id="c20">Playing</div></div>
     </div>
 
     <div class="rules-text">
-        <p><strong data-key="entryFeeLabelShort">የመግቢያ ክፍያ፦</strong> <span data-key="entryFeeValues">10/20/30/50 ብር (እንደ ምርጫዎ)</span></p>
+        <p><strong data-key="entryFeeLabelShort">የመግቢያ ክፍያ፦</strong> <span data-key="entryFeeValues">10/20 ብር (እንደ ምርጫዎ)</span></p>
         <p><strong data-key="prizeLabelShort">የሽልማት ገንዘብ፦</strong> <span data-key="prizeValueShort">80% (1 ተጫዋች ከሆነ 100%)</span></p>
         <p><strong data-key="winLabelShort">ማሸነፍ፦</strong> <span data-key="winValueShort">ረድፍ፣ ዓምድ፣ ዲያግናል ወይም 4 ማዕዘኖች</span></p>
         <p><strong data-key="claimLabelShort">የይገባኛል ጥያቄ፦</strong> <span data-key="claimValueShort">ወዲያው "CLAIM BINGO!"</span></p>
@@ -431,12 +432,12 @@ input[type="file"]::file-selector-button {
 <div id="lobbyPage" class="page hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
         <div style="font-weight:bold; font-size:1rem;" id="lobbyUserName">Hi, Player</div>
-        <div class="badge-pill"><span id="playersCount">0</span></div>
+        <div class="badge-pill"><span id="playersCount">Playing</span></div>
     </div>
 
     <div class="balance-top" style="flex-direction:column; align-items:stretch; gap:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div><span data-key="bal">BAL</span> <span id="lobbyBalance" style="color:#fbbf24; font-weight:bold;">0</span> ETB</div>
+            <div><span data-key="bal">BAL</span> <span id="lobbyBalance" style="color:#ffffff; font-weight:bold;">0</span> ETB</div>
             <div class="timer-badge" id="lobbyTimer">45s</div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -447,13 +448,13 @@ input[type="file"]::file-selector-button {
     </div>
 
     <div style="display:flex; justify-content:space-between; align-items:center; margin:14px 0 8px;">
-        <span style="font-weight:bold; color:#8b95a3; font-size:12px;" data-key="pickCard">Pick card ID:</span>
-        <span style="font-weight:bold; color:#fbbf24; font-size:13px;"><span data-key="selected">Selected:</span> <span id="selectedNumber">-</span></span>
-        <button id="randomCardBtn" class="btn-ghost" style="padding:6px 12px; color:#fbbf24; font-size:12px;" data-key="randomCard">Random Card</button>
+        <span style="font-weight:bold; color:#cbd5e1; font-size:12px;" data-key="pickCard">Pick card ID:</span>
+        <span style="font-weight:bold; color:#ffffff; font-size:13px;"><span data-key="selected">Selected:</span> <span id="selectedNumber">-</span></span>
+        <button id="randomCardBtn" class="btn-ghost" style="padding:6px 12px; color:#ffffff; font-size:12px;" data-key="randomCard">Random Card</button>
     </div>
     <div id="numberGrid" class="grid-cards"></div>
 
-    <div style="font-weight:bold; color:#8b95a3; font-size:12px; margin:14px 0 8px;" data-key="yourCardPreview">Your Bingo Card Preview</div>
+    <div style="font-weight:bold; color:#cbd5e1; font-size:12px; margin:14px 0 8px;" data-key="yourCardPreview">Your Bingo Card Preview</div>
     <div id="lobbyCardPreview" class="card-container"></div>
 
     <button id="rulesBtn" class="btn-ghost" style="width:100%; margin-top:12px;" data-key="rulesBtn">Game Rules</button>
@@ -474,7 +475,7 @@ input[type="file"]::file-selector-button {
         <h2 data-key="gameHistory">Game History</h2>
         <button class="btn-ghost" data-back data-key="back">Back</button>
     </div>
-    <div style="font-weight:bold;"><span data-key="totalGamesLabel">Total Games:</span> <span id="totalGamesCount" style="color:#fbbf24;">0</span></div>
+    <div style="font-weight:bold;"><span data-key="totalGamesLabel">Total Games:</span> <span id="totalGamesCount" style="color:#ffffff;">0</span></div>
     <div id="recentGamesList" style="margin-top:14px;"></div>
 </div>
 
@@ -510,21 +511,21 @@ input[type="file"]::file-selector-button {
     </div>
     <div class="profile-stat">
         <div class="label" data-key="inviteCodeLabel">Invite Code</div>
-        <div style="margin-top:6px; color:#fbbf24; font-weight:bold; font-size:1rem;" id="profileInviteCode">—</div>
+        <div style="margin-top:6px; color:#ffffff; font-weight:bold; font-size:1rem;" id="profileInviteCode">—</div>
     </div>
 </div>
 
 <!-- ============ GAME PAGE ============ -->
 <div id="gamePage" class="page hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <div style="font-weight:bold; font-size:12px; color:#8b95a3;">Game #<span id="gameIdDisplay">...</span></div>
-        <div class="badge-pill"><span id="gamePlayersCount">0</span></div>
+        <div style="font-weight:bold; font-size:12px; color:#cbd5e1;">Game #<span id="gameIdDisplay">...</span></div>
+        <div class="badge-pill"><span id="gamePlayersCount">Playing</span></div>
     </div>
 
     <div class="balance-top" style="flex-wrap:wrap; gap:8px; padding:8px 12px;">
-        <div style="font-size:13px;"><span id="gameBalance" style="color:#fbbf24; font-weight:bold;">0</span> ETB</div>
+        <div style="font-size:13px;"><span id="gameBalance" style="color:#ffffff; font-weight:bold;">0</span> ETB</div>
         <div style="display:flex; gap:6px;">
-            <button class="btn-ghost" style="padding:4px 10px; color:#fbbf24; font-size:11px;" data-action="deposit" data-key="deposit">+Deposit</button>
+            <button class="btn-ghost" style="padding:4px 10px; color:#ffffff; font-size:11px;" data-action="deposit" data-key="deposit">+Deposit</button>
             <button class="btn-ghost" style="padding:4px 10px; font-size:11px;" data-action="withdraw" data-key="withdraw">-Withdraw</button>
         </div>
         <button id="rulesBtnGame" class="btn-ghost" style="padding:4px 10px; font-size:11px;" data-key="rulesBtn">Rules</button>
@@ -548,6 +549,7 @@ input[type="file"]::file-selector-button {
     <div id="gameCard" class="card-container"></div>
 
     <button id="bingoBtn" data-key="claimBingo">BINGO!</button>
+    <button id="autoBingoBtn" type="button">Auto Claim Bingo: OFF</button>
 
     <div class="tab-bar">
         <button class="tab-btn" data-page="lobby" data-key="gameTab">Game</button>
@@ -613,13 +615,13 @@ const I18N = {
         usernameLabel:"የተጠቃሚ ስም", balanceLabel:"ቀሪ ሂሳብ",
         prizePoolLabel:"የሽልማት ገንዘብ", lastCall:"የመጨረሻ ጥሪ", calledPrefix:"የተጠሩ:",
         claimBingo:"ቢንጎ ጠይቅ!",
-        entryFeeLabelShort:"የመግቢያ ክፍያ፦", entryFeeValues:"10/20/30/50 ብር (እንደ ምርጫዎ)",
+        entryFeeLabelShort:"የመግቢያ ክፍያ፦", entryFeeValues:"10/20 ብር (እንደ ምርጫዎ)",
         prizeLabelShort:"የሽልማት ገንዘብ፦", prizeValueShort:"80% (1 ተጫዋች ከሆነ 100%)",
         winLabelShort:"ማሸነፍ፦", winValueShort:"ረድፍ፣ ዓምድ፣ ዲያግናል ወይም 4 ማዕዘኖች",
         claimLabelShort:"የይገባኛል ጥያቄ፦", claimValueShort:"ወዲያው “CLAIM BINGO!”",
         rulesTitle:"የቢንጎ ሕጎች", rulesSub:"75-ኳስ ክላሲክ",
         rulesHowToPlayTitle:"እንዴት እንደሚጫወቱ",
-        rulesHowToPlay:"1. የመጫወቻ ክፍያ (10፣ 20፣ 30 ወይም 50 ብር) ይምረጡ።\n2. ከ1–300 ውስጥ አንድ የBINGO ካርድ ይምረጡ።\n3. ጨዋታው ሲጀመር ቁጥሮች በየጥቂት ሰከንዶች ይጠራሉ።\n4. በካርድዎ ላይ ያለ ቁጥር ሲጠራ mark ያድርጉ።\n5. ከሚከተሉት የማሸነፊያ ሁኔታዎች አንዱን ካሟሉ **ቢንጎ!** የሚለውን ይጫኑ።",
+        rulesHowToPlay:"1. የመጫወቻ ክፍያ (10 ወይም 20 ብር) ይምረጡ።\n2. ከ1–300 ውስጥ አንድ የBINGO ካርድ ይምረጡ።\n3. ጨዋታው ሲጀመር ቁጥሮች በየጥቂት ሰከንዶች ይጠራሉ።\n4. በካርድዎ ላይ ያለ ቁጥር ሲጠራ mark ያድርጉ።\n5. ከሚከተሉት የማሸነፊያ ሁኔታዎች አንዱን ካሟሉ **ቢንጎ!** የሚለውን ይጫኑ።",
         rulesWinningPatternsTitle:"የማሸነፊያ ሁኔታዎች",
         rulesWinningPatterns:"1 አግድም መስመር (Row)\n1 ቁመት መስመር (Column)\n1 ሰያፍ መስመር (Diagonal)\n4ቱ ማዕዘኖች (4 Corners)\n\n**ማስታወሻ:** መካከለኛው FREE ቦታ በራስ-ሰር እንደተሞላ ይቆጠራል።",
         rulesPrizeTitle:"የሽልማት ህግ",
@@ -641,7 +643,7 @@ const I18N = {
         winningPrize:"የሽልማት ገንዘብ", amazing:"ደስ ያለኝ!",
         sendTo:"Send {amount} ETB to this number",
         inviteCodeLabel:"Invite Code", backToLobby:"Back to Lobby",
-        lastCalledLabel:"የመጨረሻ ጥሪ", 
+        lastCalledLabel:"የመጨረሻ ጥሪ",
     },
     en: {
         deposit:"+Deposit", withdraw:"-Withdraw", requestDeposit:"Request Deposit", back:"Back", cancel:"Cancel",
@@ -660,13 +662,13 @@ const I18N = {
         usernameLabel:"Username", balanceLabel:"Balance",
         prizePoolLabel:"PRIZE POOL", lastCall:"LAST CALL", calledPrefix:"Called:",
         claimBingo:"CLAIM BINGO!",
-        entryFeeLabelShort:"Entry Fee:", entryFeeValues:"10/20/30/50 Birr (as per your choice)",
+        entryFeeLabelShort:"Entry Fee:", entryFeeValues:"10/20 Birr (as per your choice)",
         prizeLabelShort:"Prize Money:", prizeValueShort:"80% (100% if 1 player)",
         winLabelShort:"Winning:", winValueShort:"Row, Column, Diagonal or 4 Corners",
         claimLabelShort:"Claim:", claimValueShort:"Immediately 'CLAIM BINGO!'",
         rulesTitle:"Bingo Rules", rulesSub:"75-ball Classic",
         rulesHowToPlayTitle:"How to Play",
-        rulesHowToPlay:"1. Choose your stake (10, 20, 30, or 50 Birr).\n2. Pick a BINGO card number from 1–300.\n3. When the game starts, numbers are called every few seconds.\n4. Mark the number on your card when it is called.\n5. If you complete one of the winning patterns, tap **BINGO!** immediately.",
+        rulesHowToPlay:"1. Choose your stake (10 or 20 Birr).\n2. Pick a BINGO card number from 1–300.\n3. When the game starts, numbers are called every few seconds.\n4. Mark the number on your card when it is called.\n5. If you complete one of the winning patterns, tap **BINGO!** immediately.",
         rulesWinningPatternsTitle:"Winning Patterns",
         rulesWinningPatterns:"1 Row\n1 Column\n1 Diagonal\n4 Corners\n\n**Note:** The centre FREE space counts as automatically marked.",
         rulesPrizeTitle:"Prize Rules",
@@ -692,7 +694,6 @@ const I18N = {
     }
 };
 
-// Changed default language to 'en' if not explicitly set to 'am'
 let lang = localStorage.getItem('dot_bingo_lang') === 'am' ? 'am' : 'en';
 const t = k => I18N[lang][k] || I18N.en[k] || k;
 
@@ -727,7 +728,10 @@ const state = {
     savedPhone: '',
     savedAmount: '',
     submitting: false,
-    currentPage: 'lobby'
+    currentPage: 'lobby',
+    autoClaimBingo: false,
+    hasClaimedThisGame: false,
+    calledNumbers: []
 };
 
 let socket = null;
@@ -849,20 +853,20 @@ function checkInviteRequired() {
 /* ============================================================
    6. STAKE SOCKET
    ============================================================ */
-const stakeCounts = { 10: 0, 20: 0, 30: 0, 50: 0 };
+const stakeCounts = { 10: 0, 20: 0 };
 
 function updateStakeTable(stake, count) {
-    if (![10, 20, 30, 50].includes(stake)) return;
+    if (![10, 20].includes(stake)) return;
     stakeCounts[stake] = count;
     const el = $(`t${stake}`);
-    if (el) el.innerText = count;
-    const max = Math.max(stakeCounts[10], stakeCounts[20], stakeCounts[30], stakeCounts[50], 1);
-    for (const s of [10, 20, 30, 50]) {
+    if (el) el.innerText = 'Playing';
+    const max = Math.max(stakeCounts[10], stakeCounts[20], 1);
+    for (const s of [10, 20]) {
         const bar = $(`b${s}`);
         if (bar) bar.style.transform = `scaleX(${stakeCounts[s] / max})`;
     }
     const badge = $(`c${stake}`);
-    if (badge) badge.innerText = `${count} players`;
+    if (badge) badge.innerText = 'Playing';
 }
 
 function connectStakeSocket() {
@@ -1001,12 +1005,13 @@ async function openDeposit() {
                 $('depositRecipientDisplay').textContent = safeNumber(m.number);
                 
                 container.querySelectorAll('.method-item').forEach(item => {
-                    item.style.borderColor = '#1B2A41';
+                    item.style.borderColor = '#3E78D6';
                     item.querySelector('.badge').style.background = '#3b82f6';
+                    item.querySelector('.badge').style.color = '#fff';
                 });
-                el.style.borderColor = '#fbbf24';
-                el.querySelector('.badge').style.background = '#fbbf24';
-                el.querySelector('.badge').style.color = '#111';
+                el.style.borderColor = '#ffffff';
+                el.querySelector('.badge').style.background = '#ffffff';
+                el.querySelector('.badge').style.color = '#0A2E65';
             };
         }
     }
@@ -1145,7 +1150,7 @@ function renderCard(card, containerId, clickable) {
 
     if (!card?.length) {
         if (cont.dataset.empty !== '1') {
-            cont.innerHTML = '<div style="text-align:center;padding:20px;color:#8b95a3;">Select a card number to see your Bingo card</div>';
+            cont.innerHTML = '<div style="text-align:center;padding:20px;color:#cbd5e1;">Select a card number to see your Bingo card</div>';
             cont.dataset.empty = '1';
             cardCache.delete(cont);
         }
@@ -1263,9 +1268,8 @@ function formatCall(n) {
 }
 
 function updateCount(c) {
-    const v = c ?? state.serverTaken.size;
-    if ($('playersCount')) $('playersCount').innerText = v;
-    if ($('gamePlayersCount')) $('gamePlayersCount').innerText = v;
+    if ($('playersCount')) $('playersCount').innerText = 'Playing';
+    if ($('gamePlayersCount')) $('gamePlayersCount').innerText = 'Playing';
 }
 
 function updateBackToLobbyVisibility() {
@@ -1322,6 +1326,8 @@ function goStake() {
     state.displayTaken = new Set();
     state.isGameActive = false;
     state.currentGameId = null;
+    state.hasClaimedThisGame = false;
+    state.calledNumbers = [];
     localStorage.removeItem('dot_bingo_stake');
     clearInterval(lobbyTimer);
     switchPage('stakePage');
@@ -1347,7 +1353,6 @@ function showWinner(d) {
     $('winPrize').innerHTML = each + ' <small>ETB</small>';
     $('winnerOverlay').classList.add('active');
     
-    // Auto-hide the winner overlay after 6 seconds
     setTimeout(() => {
         $('winnerOverlay').classList.remove('active');
     }, 6000);
@@ -1397,18 +1402,18 @@ function updateStats() {
     if (!div) return;
 
     if (!state.recentGames.length) {
-        div.innerHTML = '<div class="history-card" style="text-align:center; color:#8b95a3;">No games played yet. Join a round!</div>';
+        div.innerHTML = '<div class="history-card" style="text-align:center; color:#cbd5e1;">No games played yet. Join a round!</div>';
         return;
     }
     
     div.innerHTML = state.recentGames.map(g => {
         const prize = g.playerPrize > 0 || g.totalPrize > 0 ? `${g.totalPrize || g.playerPrize} ETB` : '—';
         return `<div class="history-card">
-            <div><strong>Game ID:</strong> <span style="color:#e6e9ef;">${g.gameId || '—'}</span></div>
-            <div><strong>Winning Card:</strong> <span style="color:#fbbf24; font-weight:bold;">${g.winningCard || '—'}</span></div>
-            <div><strong>Last Called:</strong> <span style="color:#fbbf24; font-weight:bold;">${g.winningNumber || '—'}</span></div>
-            <div><strong>Prize:</strong> <span style="color:#fbbf24; font-weight:bold;">${prize}</span></div>
-            <div style="font-size:11px;color:#8b95a3; margin-top:4px;">${g.date} | Stake: ${g.stake} ETB</div>
+            <div><strong>Game ID:</strong> <span style="color:#ffffff;">${g.gameId || '—'}</span></div>
+            <div><strong>Winning Card:</strong> <span style="color:#ffffff; font-weight:bold;">${g.winningCard || '—'}</span></div>
+            <div><strong>Last Called:</strong> <span style="color:#ffffff; font-weight:bold;">${g.winningNumber || '—'}</span></div>
+            <div><strong>Prize:</strong> <span style="color:#ffffff; font-weight:bold;">${prize}</span></div>
+            <div style="font-size:11px;color:#cbd5e1; margin-top:4px;">${g.date} | Stake: ${g.stake} ETB</div>
         </div>`;
     }).join('');
 }
@@ -1423,7 +1428,72 @@ function syncBalance(v) {
 }
 
 /* ============================================================
-   10. GAME SOCKET
+   10. AUTO CLAIM BINGO
+   ============================================================ */
+function getCardLines(card) {
+    const lines = [];
+    for (let r = 0; r < 5; r++) lines.push([card[r][0], card[r][1], card[r][2], card[r][3], card[r][4]]);
+    for (let c = 0; c < 5; c++) lines.push([card[0][c], card[1][c], card[2][c], card[3][c], card[4][c]]);
+    lines.push([card[0][0], card[1][1], card[2][2], card[3][3], card[4][4]]);
+    lines.push([card[0][4], card[1][3], card[2][2], card[3][1], card[4][0]]);
+    lines.push([card[0][0], card[0][4], card[4][0], card[4][4]]);
+    return lines;
+}
+
+function isClientLineComplete(line, markedSet) {
+    return line.every(val => val === 'FREE' || markedSet.has(val) || markedSet.has(String(val)));
+}
+
+function isClientBingoValidOnLastCall(card, markedSet, lastCalled) {
+    if (lastCalled === null || lastCalled === undefined) return false;
+    const lines = getCardLines(card);
+    for (const line of lines) {
+        if (!isClientLineComplete(line, markedSet)) continue;
+        if (!line.includes(lastCalled)) continue;
+        return true;
+    }
+    return false;
+}
+
+function updateAutoBingoUI() {
+    const btn = $('autoBingoBtn');
+    if (!btn) return;
+    btn.textContent = state.autoClaimBingo ? 'Auto Claim Bingo: ON' : 'Auto Claim Bingo: OFF';
+    btn.classList.toggle('auto-on', state.autoClaimBingo);
+}
+
+function autoMarkAndClaim(lastCalledNumber) {
+    if (!state.autoClaimBingo || !state.isGameActive || !socket || !state.userCard.length) return;
+
+    const flat = state.userCard.flat();
+    const called = state.calledNumbers && state.calledNumbers.length
+        ? state.calledNumbers
+        : (lastCalledNumber !== undefined ? [lastCalledNumber] : []);
+
+    for (const num of called) {
+        if (flat.includes(num) && !state.markedNumbers.has(num)) {
+            state.markedNumbers.add(num);
+            socket.emit('markNumber', num);
+        }
+    }
+
+    if (state.markedNumbers.size) {
+        renderCard(state.userCard, 'gameCard', true);
+    }
+
+    const last = lastCalledNumber !== undefined
+        ? lastCalledNumber
+        : (state.calledNumbers.length ? state.calledNumbers[state.calledNumbers.length - 1] : null);
+
+    if (last !== null && !state.hasClaimedThisGame &&
+        isClientBingoValidOnLastCall(state.userCard, state.markedNumbers, last)) {
+        state.hasClaimedThisGame = true;
+        socket.emit('claimBingo');
+    }
+}
+
+/* ============================================================
+   11. GAME SOCKET
    ============================================================ */
 async function connectToGame(stake) {
     if (!tg?.initData) return toast('Open inside Telegram', 'error');
@@ -1431,6 +1501,8 @@ async function connectToGame(stake) {
     state.stake = stake;
     state.selectedCard = null;
     state.markedNumbers = new Set();
+    state.hasClaimedThisGame = false;
+    state.calledNumbers = [];
 
     state.userCard = loadCardLocal(stake) || [];
     if (state.userCard.length) {
@@ -1451,6 +1523,8 @@ async function connectToGame(stake) {
         state.selectedCard = null;
         state.markedNumbers = new Set();
         state.userCard = [];              // CLEAR OLD CARD
+        state.hasClaimedThisGame = false;
+        state.calledNumbers = [];
         clearCardLocal(stake);            // CLEAR CACHE
         $('selectedNumber').textContent = '-';
         showLobby(s.startsIn);
@@ -1491,13 +1565,25 @@ async function connectToGame(stake) {
         if (d.stake !== state.stake) return;
         if (d.prizePool) $('winningBalance').innerText = d.prizePool;
         if (d.playersCount) updateCount(d.playersCount);
+        state.hasClaimedThisGame = false;
+        state.calledNumbers = [];
         showGame();
         state.currentGameId = 'GAME_' + Date.now().toString(36).toUpperCase();
         $('gameIdDisplay').textContent = state.currentGameId.replace('GAME_', '');
     });
 
+    socket.on('calledNumbers', nums => {
+        if (!Array.isArray(nums)) return;
+        state.calledNumbers = nums;
+        const last = nums.length ? nums[nums.length - 1] : null;
+        if (last !== null) $('currentCall').innerText = formatCall(last);
+        const hist = nums.slice(0, -1);
+        $('calledList').innerText = 'Called: ' + (hist.length ? hist.map(formatCall).join(', ') : '—');
+    });
+
     socket.on('numberCalled', d => {
         if (d.stake !== state.stake) return;
+        state.calledNumbers = d.calledNumbers || state.calledNumbers;
         $('currentCall').innerText = formatCall(d.number);
         const hist = (d.calledNumbers || []).slice(0, -1);
         $('calledList').innerText = 'Called: ' + (hist.length ? hist.map(formatCall).join(', ') : '—');
@@ -1505,12 +1591,20 @@ async function connectToGame(stake) {
             const el = $('calledList');
             if (el) el.scrollLeft = el.scrollWidth;
         });
+        autoMarkAndClaim(d.number);
     });
 
     socket.on('markedNumbers', nums => {
         state.markedNumbers = new Set(nums);
         if (state.userCard.length) {
             renderCard(state.userCard, state.isGameActive ? 'gameCard' : 'lobbyCardPreview', state.isGameActive);
+        }
+        if (state.autoClaimBingo && state.isGameActive && state.calledNumbers.length) {
+            const last = state.calledNumbers[state.calledNumbers.length - 1];
+            if (!state.hasClaimedThisGame && isClientBingoValidOnLastCall(state.userCard, state.markedNumbers, last)) {
+                state.hasClaimedThisGame = true;
+                socket.emit('claimBingo');
+            }
         }
     });
 
@@ -1522,12 +1616,15 @@ async function connectToGame(stake) {
         state.markedNumbers = new Set();
         state.userCard = [];              // CLEAR OLD CARD
         state.selectedCard = null;        // CLEAR SELECTION so Back-to-Lobby shows
+        state.hasClaimedThisGame = false;
+        state.calledNumbers = [];
         clearCardLocal(state.stake);      // CLEAR CACHE
         renderCard(state.userCard, 'lobbyCardPreview', false); 
         updateBackToLobbyVisibility();    // Restore the button
     });
 
     socket.on('invalidBingo', () => {
+        state.hasClaimedThisGame = false;
         toast('Bingo not completed! Check your lines.', 'error');
         const btn = $('bingoBtn');
         if (btn) {
@@ -1553,7 +1650,7 @@ function updateGrid(takenArr) {
 }
 
 /* ============================================================
-   11. PAGE NAVIGATION HELPERS
+   12. PAGE NAVIGATION HELPERS
    ============================================================ */
 function goBack() {
     if (state.currentPage === 'lobby') showLobby(state.timerSeconds || 45);
@@ -1562,7 +1659,7 @@ function goBack() {
 }
 
 /* ============================================================
-   12. EVENT BINDINGS
+   13. EVENT BINDINGS
    ============================================================ */
 
 $('langToggleBtn').addEventListener('click', () => {
@@ -1575,6 +1672,7 @@ document.querySelectorAll('.stake-option').forEach(btn => {
     btn.addEventListener('click', () => {
         loadStats();
         const stake = parseInt(btn.dataset.stake, 10);
+        if (![10, 20].includes(stake)) return;
         connectToGame(stake);
         showLobby(45);
     });
@@ -1583,7 +1681,6 @@ document.querySelectorAll('.stake-option').forEach(btn => {
 $('randomCardBtn').addEventListener('click', () => {
     if (state.isGameActive || !socket) return;
     
-    // Check if the player has enough balance
     if (state.balance < state.stake) {
         toast(`Insufficient balance. You need ${state.stake} ETB to play.`, 'error');
         return;
@@ -1600,7 +1697,6 @@ $('numberGrid').addEventListener('click', e => {
     const cell = e.target.closest('.grid-cell');
     if (!cell || state.isGameActive || !socket) return;
     
-    // Check if the player has enough balance
     if (state.balance < state.stake) {
         toast(`Insufficient balance. You need ${state.stake} ETB to play.`, 'error');
         return;
@@ -1621,7 +1717,21 @@ $('numberGrid').addEventListener('click', e => {
 }, { passive: true });
 
 $('bingoBtn').addEventListener('click', () => {
-    if (socket && state.isGameActive) socket.emit('claimBingo');
+    if (socket && state.isGameActive) {
+        state.hasClaimedThisGame = true;
+        socket.emit('claimBingo');
+    }
+});
+
+$('autoBingoBtn').addEventListener('click', () => {
+    state.autoClaimBingo = !state.autoClaimBingo;
+    updateAutoBingoUI();
+    if (state.autoClaimBingo) {
+        autoMarkAndClaim();
+        toast('Auto Claim Bingo: ON', 'success');
+    } else {
+        toast('Auto Claim Bingo: OFF', 'info');
+    }
 });
 
 document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1691,23 +1801,24 @@ document.querySelector('.celebrate-btn').addEventListener('click', () => {
 $('goToBotBtn').addEventListener('click', () => {
     const url = 'https://t.me/winbingo1212_bot';
     tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, '_blank');
-});;
+});
 
 /* ============================================================
-   13. INIT
+   14. INIT
    ============================================================ */
 async function init() {
     if (!checkInviteRequired()) return;
     buildGridOnce();
     loadStats();
     applyLang();
+    updateAutoBingoUI();
     switchPage('stakePage');
     connectStakeSocket();
     await authenticate();
     await fetchInvite();
 
     const saved = parseInt(localStorage.getItem('dot_bingo_stake'), 10);
-    if ([10, 20, 30, 50].includes(saved)) {
+    if ([10, 20].includes(saved)) {
         setTimeout(() => connectToGame(saved), 500);
     }
 }
