@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   MODERN STYLE ONLY — Original HTML/JS untouched
+   MODERN STYLE — SVG Icons Added
    ============================================================ */
 :root {
   --bg-deep: #071526;
@@ -53,7 +53,7 @@ body{
   -webkit-font-smoothing: antialiased;
 }
 
-h2{font-size:1.15rem;font-weight:700;color:var(--text);font-family:var(--font)}
+h2{font-size:1.15rem;font-weight:700;color:var(--text);font-family:var(--font);display:inline-flex;align-items:center;gap:8px}
 h3{font-size:1rem;font-weight:600;font-family:var(--font)}
 
 button{
@@ -67,6 +67,10 @@ button{
   padding: 10px 16px;
   border-radius: var(--radius);
   transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
 }
 button:active{transform:scale(0.97);background:var(--bg-hover)}
 
@@ -86,6 +90,23 @@ input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0
 a{color:var(--accent);text-decoration:none}
 .hidden{display:none!important}
 .mono{font-variant-numeric:tabular-nums}
+
+/* SVG ICON BASE */
+.ico{
+  width:16px;height:16px;flex-shrink:0;
+  stroke:currentColor;fill:none;
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  vertical-align:-3px;
+}
+.ico-sm{width:14px;height:14px;stroke-width:2.2}
+.ico-lg{width:22px;height:22px}
+.ico-badge{
+  width:40px;height:40px;border-radius:12px;
+  background:var(--primary-soft);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.ico-badge .ico{width:20px;height:20px}
 
 input[type="file"] {
   padding: 10px;
@@ -129,7 +150,9 @@ input[type="file"]::file-selector-button {
   padding:7px 14px;font-size:12px;font-weight:600;
   z-index:1000;border-radius:20px;
   box-shadow:0 1px 3px rgba(0,0,0,0.25);
+  display:inline-flex;align-items:center;gap:6px;
 }
+.lang-toggle .ico{width:14px;height:14px}
 
 /* MODALS */
 .modal{
@@ -152,7 +175,7 @@ input[type="file"]::file-selector-button {
   display:flex;align-items:center;gap:12px;
   margin-bottom:18px;border-bottom:1px solid var(--border);padding-bottom:14px;
 }
-.modal-header .title{font-weight:700;font-size:1.05rem;color:var(--text)}
+.modal-header .title{font-weight:700;font-size:1.05rem;color:var(--text);display:inline-flex;align-items:center;gap:7px}
 .modal-header .sub{font-size:12px;color:var(--text-secondary);margin-top:2px}
 
 .modal-buttons{display:flex;gap:10px;margin-top:18px}
@@ -168,20 +191,26 @@ input[type="file"]::file-selector-button {
   background:var(--bg-elevated);border:1px solid var(--border);
   color:var(--text);font-size:14px;border-radius:var(--radius);
 }
-.step-header .title{flex:1;font-weight:700;font-size:1rem}
+.step-header .title{flex:1;font-weight:700;font-size:1rem;display:inline-flex;align-items:center;gap:7px}
 .step-header .badge{
   background:var(--bg-elevated);border:1px solid var(--border);
   padding:4px 10px;font-size:11px;color:var(--text-secondary);border-radius:20px;
 }
 
 .field{margin:14px 0}
-.field label{display:block;font-weight:600;font-size:12px;color:var(--text-secondary);margin-bottom:6px}
+.field label{
+  display:flex;align-items:center;gap:6px;
+  font-weight:600;font-size:12px;color:var(--text-secondary);margin-bottom:6px;
+}
+.field label .ico{width:14px;height:14px;color:var(--accent)}
 
 .notice{
   background:var(--bg-base);border:1px solid var(--border);
   padding:14px;font-size:12px;color:var(--text-secondary);
   margin:14px 0;text-align:center;border-radius:var(--radius);line-height:1.6;
+  display:flex;align-items:center;justify-content:center;gap:8px;
 }
+.notice .ico{color:var(--accent)}
 
 .step{
   background:var(--bg-base);border:1px solid var(--border);
@@ -202,6 +231,7 @@ input[type="file"]::file-selector-button {
 .copy-btn{
   background:var(--primary);border:none;
   padding:7px 14px;font-weight:600;font-size:12px;color:#fff;border-radius:6px;
+  display:inline-flex;align-items:center;gap:6px;
 }
 
 .amount-big{text-align:center;font-size:2rem;font-weight:800;color:var(--text);margin:12px 0 18px}
@@ -216,7 +246,7 @@ input[type="file"]::file-selector-button {
 }
 .method-item:active,.method-item:hover{background:var(--bg-elevated);border-color:var(--border-strong)}
 .method-item .info{flex:1;text-align:left}
-.method-item .name{font-weight:600;font-size:1rem;color:var(--text)}
+.method-item .name{font-weight:600;font-size:1rem;color:var(--text);display:inline-flex;align-items:center;gap:8px}
 .method-item .num{font-size:12px;color:var(--text-secondary);margin-top:2px}
 .method-item .badge{background:var(--primary);color:#fff;padding:4px 12px;font-size:11px;font-weight:600;border-radius:20px}
 
@@ -275,16 +305,19 @@ input[type="file"]::file-selector-button {
 .bingo-alarm { animation: alarmFlash 0.4s ease-in-out 4; }
 
 #bingoBtn{
-  display:block;width:90%;max-width:340px;margin:18px auto;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:90%;max-width:340px;margin:18px auto;
   background:#fff;color:var(--bg-deep);
   font-size:1.25rem;font-weight:800;padding:16px 14px;
   border:none;letter-spacing:0.5px;border-radius:var(--radius);
   box-shadow:0 4px 20px rgba(255,255,255,0.15);transition:all 0.15s;
 }
+#bingoBtn .ico{width:20px;height:20px;stroke-width:2.5}
 #bingoBtn:active{background:#e2e8f0;transform:scale(0.98)}
 
 #autoBingoBtn{
-  display:block;width:90%;max-width:340px;margin:0 auto 16px auto;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:90%;max-width:340px;margin:0 auto 16px auto;
   background:var(--bg-elevated);color:var(--text);
   font-size:0.95rem;font-weight:600;padding:12px;
   border:1px solid var(--border);border-radius:var(--radius);
@@ -295,14 +328,17 @@ input[type="file"]::file-selector-button {
 .badge-pill{
   background:var(--bg-elevated);border:1px solid var(--border);
   padding:5px 14px;color:var(--text);font-weight:600;font-size:12px;border-radius:20px;
+  display:inline-flex;align-items:center;gap:6px;
 }
+.badge-pill .ico{width:13px;height:13px;color:var(--accent)}
 
 .timer-badge{
   font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums;
   color:var(--text);background:var(--bg-card);
-  padding:8px 20px;border:1px solid var(--border);
-  display:inline-block;letter-spacing:1px;border-radius:var(--radius);
+  padding:8px 18px;border:1px solid var(--border);
+  display:inline-flex;align-items:center;gap:7px;letter-spacing:1px;border-radius:var(--radius);
 }
+.timer-badge .ico{width:18px;height:18px;color:var(--accent)}
 
 .btn-ghost{
   background:var(--bg-elevated);color:var(--text);
@@ -316,10 +352,12 @@ input[type="file"]::file-selector-button {
   margin-top:16px;padding:5px;gap:4px;border-radius:var(--radius);
 }
 .tab-btn{
-  flex:1;padding:10px 0;font-weight:600;font-size:12px;
+  flex:1;padding:8px 4px;font-weight:600;font-size:11px;
   color:var(--text-secondary);background:none;
   border:1px solid transparent;border-radius:8px;transition:all 0.15s;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
 }
+.tab-btn .ico{width:16px;height:16px}
 .tab-btn.active{
   background:var(--primary);color:#fff;border-color:var(--primary);
   box-shadow:0 2px 8px rgba(59,130,246,0.3);
@@ -330,19 +368,23 @@ input[type="file"]::file-selector-button {
 .stake-option{
   background:var(--bg-elevated);border:2px solid var(--border);
   padding:16px 20px;font-size:1.25rem;font-weight:700;
-  color:var(--text);width:110px;text-align:center;
+  color:var(--text);width:120px;text-align:center;
   border-radius:var(--radius-lg);transition:all 0.15s;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
 }
+.stake-option .ico{width:18px;height:18px;color:var(--accent)}
 .stake-option:hover{border-color:var(--primary);background:var(--bg-hover)}
 .stake-option.selected{
   border-color:var(--primary);background:var(--primary-soft);
   color:var(--text);box-shadow:0 0 0 3px var(--primary-soft);
 }
 .player-count-badge{
-  display:block;font-size:11px;font-weight:600;color:var(--text-secondary);
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  font-size:11px;font-weight:600;color:var(--text-secondary);
   margin-top:6px;background:var(--bg-base);border:1px solid var(--border);
   padding:3px 8px;border-radius:6px;
 }
+.player-count-badge .ico{width:12px;height:12px;color:var(--accent)}
 
 .stake-table-wrap{
   background:var(--bg-card);border:1px solid var(--border);
@@ -351,22 +393,28 @@ input[type="file"]::file-selector-button {
 .stake-table-wrap .table-title{
   font-weight:600;font-size:12px;color:var(--text-secondary);
   text-align:center;margin-bottom:12px;letter-spacing:0.03em;
+  display:flex;align-items:center;justify-content:center;gap:7px;
 }
+.stake-table-wrap .table-title .ico{color:var(--accent)}
 .stake-table{width:100%;border-collapse:separate;border-spacing:5px;font-size:13px}
 .stake-table th{
   background:var(--bg-elevated);color:var(--text-secondary);font-weight:600;
   padding:10px 6px;text-align:center;font-size:11px;
   border:1px solid var(--border);border-radius:8px;
 }
+.stake-table th .th-inner{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.stake-table th .ico{width:13px;height:13px;color:var(--accent)}
 .stake-table td{
   padding:10px 6px;text-align:center;background:var(--bg-base);
   border:1px solid var(--border);font-weight:600;color:var(--text);border-radius:8px;
 }
 .stake-table .stake-amount{font-weight:700}
 .stake-table .count-num{
-  display:inline-block;background:var(--bg-elevated);border:1px solid var(--border);
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  background:var(--bg-elevated);border:1px solid var(--border);
   padding:3px 12px;font-size:12px;border-radius:20px;
 }
+.stake-table .count-num .ico{width:12px;height:12px;color:var(--success)}
 .stake-bar-wrap{
   width:100%;max-width:100px;height:6px;margin:0 auto;
   background:var(--bg-elevated);border:1px solid var(--border);
@@ -383,9 +431,16 @@ input[type="file"]::file-selector-button {
   color:var(--text-secondary);border-radius:var(--radius-lg);
 }
 .rules-text p{margin-bottom:8px}
-.rules-text h3{font-size:1rem;margin-top:16px;color:var(--text);font-weight:700}
+.rules-text h3{
+  font-size:1rem;margin-top:16px;color:var(--text);font-weight:700;
+  display:flex;align-items:center;gap:8px;
+}
+.rules-text h3 .ico{color:var(--accent);width:17px;height:17px}
 .rules-text h3:first-child{margin-top:0}
 .rules-text a{color:var(--accent)}
+.rule-line{display:flex;align-items:flex-start;gap:9px;margin-bottom:9px}
+.rule-line .ico{margin-top:3px;color:var(--accent);width:16px;height:16px}
+.rule-line strong{color:var(--text)}
 
 /* BALANCE / LOBBY HEADER */
 .balance-top{
@@ -394,6 +449,8 @@ input[type="file"]::file-selector-button {
   padding:12px 16px;margin-bottom:16px;border-radius:var(--radius-lg);
 }
 .balance-top > div{font-weight:600;font-size:13px;color:var(--text)}
+.bal-line{display:inline-flex;align-items:center;gap:6px}
+.bal-line .ico{color:var(--accent);width:16px;height:16px}
 
 /* GAME PAGE */
 .last-call{
@@ -403,19 +460,25 @@ input[type="file"]::file-selector-button {
 .last-call-label{
   font-size:11px;letter-spacing:2px;font-weight:700;color:var(--text-secondary);
   text-transform:uppercase;background:var(--bg-elevated);border:1px solid var(--border);
-  display:inline-block;padding:5px 16px;border-radius:20px;
+  display:inline-flex;align-items:center;gap:6px;padding:5px 16px;border-radius:20px;
 }
+.last-call-label .ico{width:13px;height:13px;color:var(--accent)}
 .last-call-number{
   font-size:3.4rem;font-weight:800;font-variant-numeric:tabular-nums;
   color:#fff;letter-spacing:4px;margin:14px 0 10px;
   text-shadow:0 0 30px rgba(96,165,250,0.4);
 }
-.called-history{
+.called-row{
+  display:flex;align-items:center;gap:8px;margin-top:12px;
   background:var(--bg-base);border:1px solid var(--border);
+  padding:10px 14px;border-radius:var(--radius);
+}
+.called-row .ico{color:var(--accent);width:15px;height:15px;flex-shrink:0}
+.called-history{
+  background:transparent;border:none;
   font-size:12px;color:var(--text-secondary);font-weight:500;
-  overflow-x:auto;white-space:nowrap;text-align:center;
-  margin-top:12px;padding:10px 14px;border-radius:var(--radius);
-  font-variant-numeric:tabular-nums;
+  overflow-x:auto;white-space:nowrap;text-align:left;flex:1;
+  padding:0;font-variant-numeric:tabular-nums;
 }
 
 .prize-pool{
@@ -424,8 +487,10 @@ input[type="file"]::file-selector-button {
 }
 .prize-pool .label{
   font-size:11px;font-weight:600;color:var(--text-secondary);
-  letter-spacing:0.5px;display:block;text-transform:uppercase;
+  letter-spacing:0.5px;display:inline-flex;align-items:center;gap:6px;
+  text-transform:uppercase;
 }
+.prize-pool .label .ico{width:14px;height:14px;color:var(--accent)}
 .prize-pool .value{font-size:1.5rem;font-weight:800;color:var(--text);line-height:1.4;margin-top:2px}
 
 /* WINNER OVERLAY */
@@ -440,7 +505,7 @@ input[type="file"]::file-selector-button {
   padding:28px 24px;text-align:center;width:90%;max-width:360px;
   border-radius:20px;box-shadow:0 8px 32px rgba(0,0,0,0.4);
 }
-.winner-title{font-size:1.7rem;font-weight:800;color:var(--text);margin-bottom:12px}
+.winner-title{font-size:1.7rem;font-weight:800;color:var(--text);margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:10px}
 .winners-avatars{
   display:flex;flex-wrap:wrap;justify-content:center;gap:8px;
   margin:16px 0;max-height:120px;overflow-y:auto;padding:10px;
@@ -451,11 +516,16 @@ input[type="file"]::file-selector-button {
   background:var(--bg-base);border:1px solid var(--border);
   padding:16px;margin:16px 0 14px;border-radius:var(--radius);
 }
-.prize-amount .label{font-size:11px;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase}
+.prize-amount .label{
+  font-size:11px;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.prize-amount .label .ico{width:14px;height:14px;color:var(--accent)}
 .prize-number{font-size:1.9rem;font-weight:800;color:var(--text);margin-top:4px}
 .celebrate-btn{
   width:100%;padding:15px;background:#fff;color:var(--bg-deep);
   font-weight:700;font-size:1.1rem;margin-top:8px;border:none;border-radius:var(--radius);
+  display:flex;align-items:center;justify-content:center;gap:8px;
 }
 
 /* TOAST / MISC */
@@ -480,13 +550,23 @@ input[type="file"]::file-selector-button {
   background:var(--bg-card);border:1px solid var(--border);
   padding:18px;text-align:center;margin:12px 0;border-radius:var(--radius-lg);
 }
-.profile-stat .label{color:var(--text-secondary);font-size:12px;font-weight:500}
+.profile-stat .label{
+  color:var(--text-secondary);font-size:12px;font-weight:500;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.profile-stat .label .ico{width:14px;height:14px;color:var(--accent)}
 .profile-stat .value{font-weight:800;font-size:1.4rem;color:var(--text);margin-top:4px}
+.profile-user-row{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;margin-top:4px;
+}
+.profile-user-row .ico{color:var(--accent);width:16px;height:16px}
 
 .invite-info{
   background:var(--bg-card);border:1px solid var(--border);
   padding:14px 16px;margin:8px 0;font-size:12px;color:var(--text-secondary);border-radius:var(--radius);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
 }
+.invite-info .ico{color:var(--accent);width:16px;height:16px}
 .invite-info strong{color:var(--text)}
 .invite-code{
   background:var(--bg-elevated);color:var(--text);padding:5px 12px;
@@ -494,8 +574,13 @@ input[type="file"]::file-selector-button {
   border:1px solid var(--border);border-radius:6px;letter-spacing:0.05em;
 }
 
-.telegram-links{text-align:center;margin-top:20px;font-size:11px;color:var(--text-muted)}
-.telegram-links a{color:var(--accent);text-decoration:none;font-weight:600}
+.telegram-links{
+  text-align:center;margin-top:20px;font-size:11px;color:var(--text-muted);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.telegram-links .links-row{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.telegram-links a{color:var(--accent);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.telegram-links a .ico{width:13px;height:13px}
 
 #inviteRequiredOverlay{
   position:fixed;top:0;left:0;right:0;bottom:0;
@@ -503,11 +588,14 @@ input[type="file"]::file-selector-button {
   align-items:center;justify-content:center;z-index:9999;
   padding:24px;text-align:center;color:#fff;
 }
+#inviteRequiredOverlay .ico-badge{width:56px;height:56px;border-radius:16px;margin-bottom:14px}
+#inviteRequiredOverlay .ico-badge .ico{width:28px;height:28px}
 #inviteRequiredOverlay h2{font-size:1.6rem;margin-bottom:12px;font-weight:800}
 #inviteRequiredOverlay p{font-size:14px;max-width:400px;margin-bottom:20px;color:var(--text-secondary)}
 #inviteRequiredOverlay .btn-bot{
   background:#fff;color:var(--bg-deep);padding:14px 32px;
   font-weight:700;font-size:1rem;border:none;border-radius:var(--radius);
+  display:inline-flex;align-items:center;gap:8px;
 }
 </style>
 </head>
@@ -515,12 +603,21 @@ input[type="file"]::file-selector-button {
 
 <!-- ============ INVITE REQUIRED ============ -->
 <div id="inviteRequiredOverlay" class="hidden">
+    <div class="ico-badge">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
     <h2>Invite Required</h2>
     <p>Please use an invite link <a href="https://t.me/winbingo1212_bot?start=GIZ5GG8" target="_blank">open</a></p>
-    <button class="btn-bot" id="goToBotBtn">Go to Bot</button>
+    <button class="btn-bot" id="goToBotBtn">
+        <svg class="ico" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        Go to Bot
+    </button>
 </div>
 
-<button id="langToggleBtn" class="lang-toggle">English</button>
+<button id="langToggleBtn" class="lang-toggle">
+    <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    <span>English</span>
+</button>
 
 <!-- ============ MODALS ============ -->
 
@@ -528,53 +625,95 @@ input[type="file"]::file-selector-button {
 <div id="methodListModal" class="modal">
     <div class="modal-content" style="max-width:400px;">
         <div class="step-header">
-            <button class="back" id="methodListBackBtn">Back</button>
+            <button class="back" id="methodListBackBtn">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            </button>
+            <svg class="ico" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
             <span class="title" id="methodListTitle" data-key="selectWithdraw">Select Withdrawal Method</span>
             <span class="badge" id="methodListStepLabel"></span>
         </div>
         <div id="methodListContainer" class="method-list">
             <div class="empty-state"><div>Loading payment methods...</div></div>
         </div>
-        <button id="methodListCancelBtn" class="cancel-btn" data-key="cancel">Cancel</button>
+        <button id="methodListCancelBtn" class="cancel-btn">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            <span data-key="cancel">Cancel</span>
+        </button>
     </div>
 </div>
 
-<!-- Deposit details (Single Page with visible method list and Photo upload) -->
+<!-- Deposit details -->
 <div id="depositDetailsModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
+            <div class="ico-badge">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            </div>
             <div>
-                <div class="title" data-key="deposit">Deposit</div>
+                <div class="title"><span data-key="deposit">Deposit</span></div>
                 <div class="sub" data-key="sendPayment">Send payment to the selected method</div>
             </div>
         </div>
         
         <div class="field">
-            <label data-key="selectMethod">Select Deposit Method</label>
+            <label>
+                <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h2"/><path d="M7 13h6"/><path d="M15 15h2"/></svg>
+                <span data-key="selectMethod">Select Deposit Method</span>
+            </label>
             <div id="depositMethodListContainer" class="method-list" style="max-height:180px; margin-top:4px;"></div>
         </div>
         
         <div class="field">
-            <label>Send to this number</label>
+            <label>
+                <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Send to this number
+            </label>
             <div class="recipient">
                 <span class="number mono" id="depositRecipientDisplay">—</span>
-                <button class="copy-btn" id="depositCopyBtn" data-key="copy">Copy</button>
+                <button class="copy-btn" id="depositCopyBtn">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span data-key="copy">Copy</span>
+                </button>
             </div>
         </div>
 
-        <div class="field"><label data-key="yourPhone">Your Phone Number (for verification)</label>
-            <input type="tel" id="depositPhone" placeholder="09xxxxxxxx" autocomplete="off"></div>
-        <div class="field"><label data-key="amountLabel">Amount (ETB)</label>
-            <input type="number" id="depositAmount" placeholder="Min 10 ETB" min="10" step="any" autocomplete="off"></div>
+        <div class="field">
+            <label>
+                <svg class="ico" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span data-key="yourPhone">Your Phone Number (for verification)</span>
+            </label>
+            <input type="tel" id="depositPhone" placeholder="09xxxxxxxx" autocomplete="off">
+        </div>
+        <div class="field">
+            <label>
+                <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+                <span data-key="amountLabel">Amount (ETB)</span>
+            </label>
+            <input type="number" id="depositAmount" placeholder="Min 10 ETB" min="10" step="any" autocomplete="off">
+        </div>
         
-        <div class="field"><label data-key="uploadReceipt">Upload Payment Screenshot / Photo</label>
-            <input type="file" id="depositPhoto" name="photo" accept="image/*" autocomplete="off"></div>
+        <div class="field">
+            <label>
+                <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span data-key="uploadReceipt">Upload Payment Screenshot / Photo</span>
+            </label>
+            <input type="file" id="depositPhoto" name="photo" accept="image/*" autocomplete="off">
+        </div>
 
-        <div class="notice" data-key="depositHint">After sending payment, admin will verify your deposit using your screenshot.</div>
+        <div class="notice">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span data-key="depositHint">After sending payment, admin will verify your deposit using your screenshot.</span>
+        </div>
         
         <div class="modal-buttons">
-            <button id="requestDepositBtn" class="btn-primary" data-key="requestDeposit">Request Deposit</button>
-            <button id="depositDetailsBackBtn" class="btn-secondary" data-key="back">Back</button>
+            <button id="requestDepositBtn" class="btn-primary">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <span data-key="requestDeposit">Request Deposit</span>
+            </button>
+            <button id="depositDetailsBackBtn" class="btn-secondary">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                <span data-key="back">Back</span>
+            </button>
         </div>
     </div>
 </div>
@@ -583,21 +722,48 @@ input[type="file"]::file-selector-button {
 <div id="withdrawModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
+            <div class="ico-badge">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
+            </div>
             <div>
                 <div class="title" id="withdrawTitle">Withdraw via Telebirr</div>
                 <div class="sub" data-key="yourDetails">Your account details</div>
             </div>
         </div>
-        <div class="field"><label data-key="fullName">Full Name (as per bank/mobile money)</label>
-            <input type="text" id="withdrawName" placeholder="Full name" autocomplete="off"></div>
-        <div class="field"><label data-key="accountNumber">Account / Phone Number</label>
-            <input type="text" id="withdrawPhone" autocomplete="off"></div>
-        <div class="field"><label data-key="amountWithdraw">Amount (ETB) - Min 20 ETB</label>
-            <input type="number" id="withdrawAmount" min="20" step="any" autocomplete="off"></div>
-        <div class="notice" data-key="withdrawHint">Withdrawals processed within moment.</div>
+        <div class="field">
+            <label>
+                <svg class="ico" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span data-key="fullName">Full Name (as per bank/mobile money)</span>
+            </label>
+            <input type="text" id="withdrawName" placeholder="Full name" autocomplete="off">
+        </div>
+        <div class="field">
+            <label>
+                <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                <span data-key="accountNumber">Account / Phone Number</span>
+            </label>
+            <input type="text" id="withdrawPhone" autocomplete="off">
+        </div>
+        <div class="field">
+            <label>
+                <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+                <span data-key="amountWithdraw">Amount (ETB) - Min 20 ETB</span>
+            </label>
+            <input type="number" id="withdrawAmount" min="20" step="any" autocomplete="off">
+        </div>
+        <div class="notice">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span data-key="withdrawHint">Withdrawals processed within moment.</span>
+        </div>
         <div class="modal-buttons">
-            <button id="submitWithdrawBtn" class="btn-primary" data-key="requestWithdrawal">Request Withdrawal</button>
-            <button id="withdrawBackBtn" class="btn-secondary" data-key="back">Back</button>
+            <button id="submitWithdrawBtn" class="btn-primary">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <span data-key="requestWithdrawal">Request Withdrawal</span>
+            </button>
+            <button id="withdrawBackBtn" class="btn-secondary">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                <span data-key="back">Back</span>
+            </button>
         </div>
     </div>
 </div>
@@ -606,146 +772,325 @@ input[type="file"]::file-selector-button {
 <div id="rulesModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
+            <div class="ico-badge">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+            </div>
             <div>
-                <div class="title" data-key="rulesTitle">የቢንጎ ሕጎች</div>
+                <div class="title"><span data-key="rulesTitle">የቢንጎ ሕጎች</span></div>
                 <div class="sub" data-key="rulesSub">75-ኳስ ክላሲክ</div>
             </div>
         </div>
         <div class="rules-text" style="max-height:400px; overflow-y:auto; padding-right:8px;">
-            <h3 data-key="rulesHowToPlayTitle">እንዴት እንደሚጫወቱ</h3>
+            <h3>
+                <svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <span data-key="rulesHowToPlayTitle">እንዴት እንደሚጫወቱ</span>
+            </h3>
             <p data-key="rulesHowToPlay">1. የመጫወቻ ክፍያ (10 ወይም 20 ብር) ይምረጡ።<br>2. ከ1–300 ውስጥ አንድ የBINGO ካርድ ይምረጡ።<br>3. ጨዋታው ሲጀመር ቁጥሮች በየጥቂት ሰከንዶች ይጠራሉ።<br>4. በካርድዎ ላይ ያለ ቁጥር ሲጠራ mark ያድርጉ።<br>5. ከሚከተሉት የማሸነፊያ ሁኔታዎች አንዱን ካሟሉ <strong>ቢንጎ!</strong> የሚለውን ይጫኑ።</p>
-            <h3 data-key="rulesWinningPatternsTitle">የማሸነፊያ ሁኔታዎች</h3>
+            <h3>
+                <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span data-key="rulesWinningPatternsTitle">የማሸነፊያ ሁኔታዎች</span>
+            </h3>
             <p data-key="rulesWinningPatterns">1 አግድም መስመር (Row)<br>1 ቁመት መስመር (Column)<br>1 ሰያፍ መስመር (Diagonal)<br>4ቱ ማዕዘኖች (4 Corners)<br><br><strong>ማስታወሻ:</strong> መካከለኛው FREE ቦታ በራስ-ሰር እንደተሞላ ይቆጠራል።</p>
-            <h3 data-key="rulesPrizeTitle">የሽልማት ህግ</h3>
+            <h3>
+                <svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                <span data-key="rulesPrizeTitle">የሽልማት ህግ</span>
+            </h3>
             <p data-key="rulesPrize">• 2 ወይም ከዚያ በላይ ተጫዋቾች ካሉ፣ 80% የገባው ገንዘብ ለአሸናፊ(ዎች) ይሰጣል።<br>• 1 ተጫዋች ብቻ ከሆነ፣ ቢንጎ ካሳወቁ የገቡት 100% ገንዘብ ይመለስልዎታል።<br>• ብዙ አሸናፊዎች ካሉ ሽልማቱ በእኩል ይከፈላል።</p>
-            <h3 data-key="rulesDepositTitle">ገንዘብ ማስገባት</h3>
+            <h3>
+                <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                <span data-key="rulesDepositTitle">ገንዘብ ማስገባት</span>
+            </h3>
             <p data-key="rulesDeposit">1. <strong>Deposit</strong> ይጫኑ።<br>2. የሚፈልጉትን የክፍያ ዘዴ ይምረጡ (Telebirr፣ CBE Birr ወይም M-Pesa)።<br>3. ገንዘብ ይላኩ።<br>4. <strong>Deposit ይጠይቁ</strong>።<br>5. አድሚኑ ካፀደቀ በኋላ ቀሪ ሂሳብዎ ይጨምራል።<br><br><strong>ዝቅተኛ መጠን፦ 10 ብር</strong></p>
-            <h3 data-key="rulesWithdrawTitle">ገንዘብ ማውጣት</h3>
+            <h3>
+                <svg class="ico" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
+                <span data-key="rulesWithdrawTitle">ገንዘብ ማውጣት</span>
+            </h3>
             <p data-key="rulesWithdraw">1. <strong>Withdraw</strong> ይጫኑ።<br>2. የመቀበያ ዘዴ ይምረጡ (አድሚኑ ከሚቀበላቸው ዘዴዎች መካከል)።<br>3. ሙሉ ስምዎን ያስገቡ።<br>4. ስልክ ወይም የመለያ ቁጥር ያስገቡ።<br>5. የሚያወጡትን መጠን ያስገቡ።<br>6. <strong>Withdrawal ይጠይቁ</strong>።<br>7. አድሚኑ ካፀደቀ በኋላ ገንዘቡ ይላካል።<br><br><strong>ዝቅተኛ መጠን፦ 20 ብር</strong></p>
-            <h3 data-key="rulesGameRulesTitle">የጨዋታ ህጎች</h3>
+            <h3>
+                <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span data-key="rulesGameRulesTitle">የጨዋታ ህጎች</span>
+            </h3>
             <p data-key="rulesGameRules">ሁሉም ቁጥሮች በሰርቨሩ በፍትሃዊነት ይመረጣሉ።<br>ጨዋታው ከጀመረ በኋላ ካርድ መቀየር አይቻልም።<br>ቢንጎ ሲሞሉ ቀጣዩ ቁጥር ከመጠራቱ በፊት <strong>ቢንጎ!</strong> መጫን አለብዎት።<br>ሰርቨሩ የቢንጎ ጥያቄዎን ያረጋግጣል።<br>ትክክለኛ ቢንጎ ካልሆነ ጥያቄው ውድቅ ይሆናል።<br>ማጭበርበር፣ ብዙ አካውንት መጠቀም ወይም የሲስተሙን ክፍተት ለመጠቀም መሞከር ክልክል ነው።</p>
-            <h3 data-key="rulesHelpTitle">እርዳታ</h3>
+            <h3>
+                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span data-key="rulesHelpTitle">እርዳታ</span>
+            </h3>
             <p data-key="rulesHelp">ጥያቄ ካለዎት የ <a href="https://t.me/Dotbingogame" target="_blank">Dot Bingo help</a> ወይም <a href="https://t.me/dotbingo" target="_blank">Dot Bingo channel</a> ይቀላቀሉ።</p>
             <p style="margin-top:12px; font-weight:bold; text-align:center; color:#ffffff;" data-key="rulesGoodLuck">መልካም ዕድል!<br><span style="font-weight:normal; color:#cbd5e1;">DOT BINGO ይጫወቱ፣ ያሸንፉ፣ ይደሰቱ!</span></p>
         </div>
-        <button id="closeRulesBtn" class="btn-primary" style="width:100%; margin-top:16px;" data-key="gotIt">ገባኝ</button>
+        <button id="closeRulesBtn" class="btn-primary" style="width:100%; margin-top:16px;">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            <span data-key="gotIt">ገባኝ</span>
+        </button>
     </div>
 </div>
 
 <!-- Winner overlay -->
 <div id="winnerOverlay" class="winner-modal">
     <div class="winner-card">
+        <div class="ico-badge" style="margin:0 auto 10px auto">
+            <svg class="ico" viewBox="0 0 24 24"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+        </div>
         <div class="winner-title" id="winTitle">BINGO!</div>
         <div style="color:#cbd5e1; font-size:14px;" data-key="congrats">Congratulations</div>
         <div class="winners-avatars" id="winListContainer"></div>
         <div class="prize-amount">
-            <div class="label" data-key="winningPrize">WINNING PRIZE</div>
+            <div class="label">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                <span data-key="winningPrize">WINNING PRIZE</span>
+            </div>
             <div class="prize-number" id="winPrize">0 <small>ETB</small></div>
         </div>
-        <button class="celebrate-btn" data-key="amazing">Amazing!</button>
+        <button class="celebrate-btn">
+            <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span data-key="amazing">Amazing!</span>
+        </button>
     </div>
 </div>
 
 <!-- ============ STAKE PAGE ============ -->
 <div id="stakePage" class="page">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h2>DOT BINGO</h2>
-        <div class="badge-pill">LOBBY</div>
+        <h2>
+            <svg class="ico ico-lg" viewBox="0 0 24 24" style="color:var(--accent)"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            DOT BINGO
+        </h2>
+        <div class="badge-pill">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+            LOBBY
+        </div>
     </div>
 
     <div id="inviteInfoContainer" class="invite-info hidden">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
         <strong data-key="inviteCodeLabel">Invite Code:</strong>
         <span class="invite-code mono" id="userInviteCode">—</span>
     </div>
 
     <div class="stake-table-wrap">
-        <div class="table-title">ተጫዋቾች በውርርድ / Players by Stake</div>
+        <div class="table-title">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            ተጫዋቾች በውርርድ / Players by Stake
+        </div>
         <table class="stake-table">
-            <thead><tr><th>Stake (ETB)</th><th>Players</th><th>Popularity</th></tr></thead>
+            <thead>
+                <tr>
+                    <th><span class="th-inner"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>Stake (ETB)</span></th>
+                    <th><span class="th-inner"><svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Players</span></th>
+                    <th><span class="th-inner"><svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="8" rx="1"/><rect x="12" y="6" width="3" height="12" rx="1"/><rect x="17" y="13" width="3" height="5" rx="1"/></svg>Popularity</span></th>
+                </tr>
+            </thead>
             <tbody>
-                <tr><td class="stake-amount">10</td><td><span class="count-num" id="t10">Playing</span></td><td><div class="stake-bar-wrap"><div class="stake-bar" id="b10"></div></div></td></tr>
-                <tr><td class="stake-amount">20</td><td><span class="count-num" id="t20">Playing</span></td><td><div class="stake-bar-wrap"><div class="stake-bar" id="b20"></div></div></td></tr>
+                <tr>
+                    <td class="stake-amount">10</td>
+                    <td><span class="count-num" id="t10"><svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>Playing</span></td>
+                    <td><div class="stake-bar-wrap"><div class="stake-bar" id="b10"></div></div></td>
+                </tr>
+                <tr>
+                    <td class="stake-amount">20</td>
+                    <td><span class="count-num" id="t20"><svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>Playing</span></td>
+                    <td><div class="stake-bar-wrap"><div class="stake-bar" id="b20"></div></div></td>
+                </tr>
             </tbody>
         </table>
     </div>
 
-    <h3 style="text-align:center; margin:10px 0 6px; font-size:14px; color:#cbd5e1;" data-key="chooseStake">Choose Your Stake</h3>
+    <h3 style="text-align:center; margin:10px 0 6px; font-size:14px; color:#cbd5e1; display:flex; align-items:center; justify-content:center; gap:7px;">
+        <svg class="ico" viewBox="0 0 24 24" style="color:var(--accent)"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+        <span data-key="chooseStake">Choose Your Stake</span>
+    </h3>
     <div class="stake-buttons">
-        <div style="text-align:center;"><button class="stake-option" data-stake="10">10 ETB</button><div class="player-count-badge" id="c10">Playing</div></div>
-        <div style="text-align:center;"><button class="stake-option" data-stake="20">20 ETB</button><div class="player-count-badge" id="c20">Playing</div></div>
+        <div style="text-align:center;">
+            <button class="stake-option" data-stake="10">
+                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M9 9.5c0-1.4 1.3-2.5 3-2.5s3 1.1 3 2.5-1.3 2.5-3 2.5-3 1.1-3 2.5 1.3 2.5 3 2.5 3-1.1 3-2.5"/></svg>
+                10 ETB
+            </button>
+            <div class="player-count-badge" id="c10">
+                <svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                Playing
+            </div>
+        </div>
+        <div style="text-align:center;">
+            <button class="stake-option" data-stake="20">
+                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M9 9.5c0-1.4 1.3-2.5 3-2.5s3 1.1 3 2.5-1.3 2.5-3 2.5-3 1.1-3 2.5 1.3 2.5 3 2.5 3-1.1 3-2.5"/></svg>
+                20 ETB
+            </button>
+            <div class="player-count-badge" id="c20">
+                <svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                Playing
+            </div>
+        </div>
     </div>
 
     <div class="rules-text">
-        <p><strong data-key="entryFeeLabelShort">የመግቢያ ክፍያ፦</strong> <span data-key="entryFeeValues">10/20 ብር (እንደ ምርጫዎ)</span></p>
-        <p><strong data-key="prizeLabelShort">የሽልማት ገንዘብ፦</strong> <span data-key="prizeValueShort">80% (1 ተጫዋች ከሆነ 100%)</span></p>
-        <p><strong data-key="winLabelShort">ማሸነፍ፦</strong> <span data-key="winValueShort">ረድፍ፣ ዓምድ፣ ዲያግናል ወይም 4 ማዕዘኖች</span></p>
-        <p><strong data-key="claimLabelShort">የይገባኛል ጥያቄ፦</strong> <span data-key="claimValueShort">ወዲያው "CLAIM BINGO!"</span></p>
+        <div class="rule-line">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+            <div><strong data-key="entryFeeLabelShort">የመግቢያ ክፍያ፦</strong> <span data-key="entryFeeValues">10/20 ብር (እንደ ምርጫዎ)</span></div>
+        </div>
+        <div class="rule-line">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <div><strong data-key="prizeLabelShort">የሽልማት ገንዘብ፦</strong> <span data-key="prizeValueShort">80% (1 ተጫዋች ከሆነ 100%)</span></div>
+        </div>
+        <div class="rule-line">
+            <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <div><strong data-key="winLabelShort">ማሸነፍ፦</strong> <span data-key="winValueShort">ረድፍ፣ ዓምድ፣ ዲያግናል ወይም 4 ማዕዘኖች</span></div>
+        </div>
+        <div class="rule-line">
+            <svg class="ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <div><strong data-key="claimLabelShort">የይገባኛል ጥያቄ፦</strong> <span data-key="claimValueShort">ወዲያው "CLAIM BINGO!"</span></div>
+        </div>
     </div>
 </div>
 
 <!-- ============ LOBBY PAGE ============ -->
 <div id="lobbyPage" class="page hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <div style="font-weight:bold; font-size:1rem;" id="lobbyUserName">Hi, Player</div>
-        <div class="badge-pill"><span id="playersCount">Playing</span></div>
+        <div style="font-weight:bold; font-size:1rem; display:inline-flex; align-items:center; gap:7px;" id="lobbyUserName">
+            <svg class="ico" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Hi, Player
+        </div>
+        <div class="badge-pill">
+            <svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span id="playersCount">Playing</span>
+        </div>
     </div>
 
     <div class="balance-top" style="flex-direction:column; align-items:stretch; gap:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div><span data-key="bal">BAL</span> <span id="lobbyBalance" style="color:#ffffff; font-weight:bold;">0</span> ETB</div>
-            <div class="timer-badge" id="lobbyTimer">45s</div>
+            <div class="bal-line">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+                <span data-key="bal">BAL</span>
+                <span id="lobbyBalance" style="color:#ffffff; font-weight:bold;">0</span> ETB
+            </div>
+            <div class="timer-badge" id="lobbyTimerWrap">
+                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                <span id="lobbyTimer">45s</span>
+            </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn-primary" style="flex:1; padding:8px;" data-action="deposit"><span data-key="deposit">+Deposit</span></button>
-            <button class="btn-secondary" style="flex:1; padding:8px;" data-action="withdraw"><span data-key="withdraw">-Withdraw</span></button>
-            <button class="btn-ghost" style="flex:1;" data-action="goStake"><span data-key="stakeBtn">Back ↩️</span></button>
+            <button class="btn-primary" style="flex:1; padding:8px;" data-action="deposit">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                <span data-key="deposit">+Deposit</span>
+            </button>
+            <button class="btn-secondary" style="flex:1; padding:8px;" data-action="withdraw">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
+                <span data-key="withdraw">-Withdraw</span>
+            </button>
+            <button class="btn-ghost" style="flex:1;" data-action="goStake">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                <span data-key="stakeBtn">Back ↩️</span>
+            </button>
         </div>
     </div>
 
     <div style="display:flex; justify-content:space-between; align-items:center; margin:14px 0 8px;">
-        <span style="font-weight:bold; color:#cbd5e1; font-size:12px;" data-key="pickCard">Pick card ID:</span>
-        <span style="font-weight:bold; color:#ffffff; font-size:13px;"><span data-key="selected">Selected:</span> <span id="selectedNumber">-</span></span>
-        <button id="randomCardBtn" class="btn-ghost" style="padding:6px 12px; color:#ffffff; font-size:12px;" data-key="randomCard">Random Card</button>
+        <span style="font-weight:bold; color:#cbd5e1; font-size:12px; display:inline-flex; align-items:center; gap:5px;">
+            <svg class="ico" viewBox="0 0 24 24" style="color:var(--accent)"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h2"/><path d="M7 13h6"/><path d="M15 15h2"/></svg>
+            <span data-key="pickCard">Pick card ID:</span>
+        </span>
+        <span style="font-weight:bold; color:#ffffff; font-size:13px; display:inline-flex; align-items:center; gap:5px;">
+            <svg class="ico" viewBox="0 0 24 24" style="color:var(--success)"><polyline points="20 6 9 17 4 12"/></svg>
+            <span data-key="selected">Selected:</span> <span id="selectedNumber">-</span>
+        </span>
+        <button id="randomCardBtn" class="btn-ghost" style="padding:6px 12px; color:#ffffff; font-size:12px;">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="16" cy="8" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8" cy="16" r="1.2" fill="currentColor"/><circle cx="16" cy="16" r="1.2" fill="currentColor"/></svg>
+            <span data-key="randomCard">Random Card</span>
+        </button>
     </div>
     <div id="numberGrid" class="grid-cards"></div>
 
-    <div style="font-weight:bold; color:#cbd5e1; font-size:12px; margin:14px 0 8px;" data-key="yourCardPreview">Your Bingo Card Preview</div>
+    <div style="font-weight:bold; color:#cbd5e1; font-size:12px; margin:14px 0 8px; display:flex; align-items:center; gap:6px;">
+        <svg class="ico" viewBox="0 0 24 24" style="color:var(--accent)"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+        <span data-key="yourCardPreview">Your Bingo Card Preview</span>
+    </div>
     <div id="lobbyCardPreview" class="card-container"></div>
 
-    <button id="rulesBtn" class="btn-ghost" style="width:100%; margin-top:12px;" data-key="rulesBtn">Game Rules</button>
+    <button id="rulesBtn" class="btn-ghost" style="width:100%; margin-top:12px;">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+        <span data-key="rulesBtn">Game Rules</span>
+    </button>
 
     <div class="tab-bar">
-        <button class="tab-btn active" data-page="lobby" data-key="gameTab">Game</button>
-        <button class="tab-btn" data-page="history" data-key="historyTab">History</button>
-        <button class="tab-btn" data-page="wallet" data-key="walletTab">Wallet</button>
-        <button class="tab-btn" data-page="profile" data-key="profileTab">Profile</button>
+        <button class="tab-btn active" data-page="lobby">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/></svg>
+            <span data-key="gameTab">Game</span>
+        </button>
+        <button class="tab-btn" data-page="history">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+            <span data-key="historyTab">History</span>
+        </button>
+        <button class="tab-btn" data-page="wallet">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+            <span data-key="walletTab">Wallet</span>
+        </button>
+        <button class="tab-btn" data-page="profile">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span data-key="profileTab">Profile</span>
+        </button>
     </div>
 
-    <div class="telegram-links">Join our community:<br><a href="https://t.me/Dotbingogame" target="_blank">Dot Bingo help</a> | <a href="https://t.me/dotbingo" target="_blank">Dot Bingo channel</a></div>
+    <div class="telegram-links">
+        Join our community:
+        <div class="links-row">
+            <a href="https://t.me/Dotbingogame" target="_blank">
+                <svg class="ico" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                Dot Bingo help
+            </a>
+            |
+            <a href="https://t.me/dotbingo" target="_blank">
+                <svg class="ico" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                Dot Bingo channel
+            </a>
+        </div>
+    </div>
 </div>
 
 <!-- ============ HISTORY PAGE ============ -->
 <div id="historyPage" class="page hidden">
     <div class="page-header">
-        <h2 data-key="gameHistory">Game History</h2>
-        <button class="btn-ghost" data-back data-key="back">Back</button>
+        <h2>
+            <svg class="ico ico-lg" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+            <span data-key="gameHistory">Game History</span>
+        </h2>
+        <button class="btn-ghost" data-back>
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            <span data-key="back">Back</span>
+        </button>
     </div>
-    <div style="font-weight:bold;"><span data-key="totalGamesLabel">Total Games:</span> <span id="totalGamesCount" style="color:#ffffff;">0</span></div>
+    <div style="font-weight:bold; display:flex; align-items:center; gap:6px;">
+        <svg class="ico" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="8" rx="1"/><rect x="12" y="6" width="3" height="12" rx="1"/><rect x="17" y="13" width="3" height="5" rx="1"/></svg>
+        <span data-key="totalGamesLabel">Total Games:</span> <span id="totalGamesCount" style="color:#ffffff;">0</span>
+    </div>
     <div id="recentGamesList" style="margin-top:14px;"></div>
 </div>
 
 <!-- ============ WALLET PAGE ============ -->
 <div id="walletPage" class="page hidden">
     <div class="page-header">
-        <h2 data-key="myWallet">My Wallet</h2>
-        <button class="btn-ghost" data-back data-key="back">Back</button>
+        <h2>
+            <svg class="ico ico-lg" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+            <span data-key="myWallet">My Wallet</span>
+        </h2>
+        <button class="btn-ghost" data-back>
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            <span data-key="back">Back</span>
+        </button>
     </div>
     <div class="profile-stat">
-        <div class="label" data-key="currentBalance">Current Balance</div>
+        <div class="label">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+            <span data-key="currentBalance">Current Balance</span>
+        </div>
         <div class="value" id="walletBalance">0</div>
         <div style="margin-top:8px;">
-            <button class="btn-primary" style="padding:10px 20px; margin:4px;" data-action="deposit" data-key="deposit">+ Deposit</button>
-            <button class="btn-secondary" style="padding:10px 20px; margin:4px;" data-action="withdraw" data-key="withdraw">- Withdraw</button>
+            <button class="btn-primary" style="padding:10px 20px; margin:4px;" data-action="deposit">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                <span data-key="deposit">+ Deposit</span>
+            </button>
+            <button class="btn-secondary" style="padding:10px 20px; margin:4px;" data-action="withdraw">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
+                <span data-key="withdraw">- Withdraw</span>
+            </button>
         </div>
     </div>
 </div>
@@ -753,19 +1098,37 @@ input[type="file"]::file-selector-button {
 <!-- ============ PROFILE PAGE ============ -->
 <div id="profilePage" class="page hidden">
     <div class="page-header">
-        <h2 data-key="myProfile">My Profile</h2>
-        <button class="btn-ghost" data-back data-key="back">Back</button>
+        <h2>
+            <svg class="ico ico-lg" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span data-key="myProfile">My Profile</span>
+        </h2>
+        <button class="btn-ghost" data-back>
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            <span data-key="back">Back</span>
+        </button>
     </div>
     <div class="profile-stat">
-        <div class="label" data-key="usernameLabel">Username</div>
-        <div style="font-weight:bold; font-size:1rem; margin-top:4px;" id="profileUsername">Player</div>
+        <div class="label">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span data-key="usernameLabel">Username</span>
+        </div>
+        <div class="profile-user-row">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span style="font-weight:bold; font-size:1rem;" id="profileUsername">Player</span>
+        </div>
     </div>
     <div class="profile-stat">
-        <div class="label" data-key="balanceLabel">Balance</div>
+        <div class="label">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+            <span data-key="balanceLabel">Balance</span>
+        </div>
         <div class="value" id="profileBalance">0</div>
     </div>
     <div class="profile-stat">
-        <div class="label" data-key="inviteCodeLabel">Invite Code</div>
+        <div class="label">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+            <span data-key="inviteCodeLabel">Invite Code</span>
+        </div>
         <div style="margin-top:6px; color:#ffffff; font-weight:bold; font-size:1rem;" id="profileInviteCode">—</div>
     </div>
 </div>
@@ -773,44 +1136,92 @@ input[type="file"]::file-selector-button {
 <!-- ============ GAME PAGE ============ -->
 <div id="gamePage" class="page hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <div style="font-weight:bold; font-size:12px; color:#cbd5e1;">Game #<span id="gameIdDisplay">...</span></div>
-        <div class="badge-pill"><span id="gamePlayersCount">Playing</span></div>
+        <div style="font-weight:bold; font-size:12px; color:#cbd5e1; display:inline-flex; align-items:center; gap:6px;">
+            <svg class="ico" viewBox="0 0 24 24" style="color:var(--accent)"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/></svg>
+            Game #<span id="gameIdDisplay">...</span>
+        </div>
+        <div class="badge-pill">
+            <svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span id="gamePlayersCount">Playing</span>
+        </div>
     </div>
 
     <div class="balance-top" style="flex-wrap:wrap; gap:8px; padding:8px 12px;">
-        <div style="font-size:13px;"><span id="gameBalance" style="color:#ffffff; font-weight:bold;">0</span> ETB</div>
-        <div style="display:flex; gap:6px;">
-            <button class="btn-ghost" style="padding:4px 10px; color:#ffffff; font-size:11px;" data-action="deposit" data-key="deposit">+Deposit</button>
-            <button class="btn-ghost" style="padding:4px 10px; font-size:11px;" data-action="withdraw" data-key="withdraw">-Withdraw</button>
+        <div class="bal-line" style="font-size:13px;">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+            <span id="gameBalance" style="color:#ffffff; font-weight:bold;">0</span> ETB
         </div>
-        <button id="rulesBtnGame" class="btn-ghost" style="padding:4px 10px; font-size:11px;" data-key="rulesBtn">Rules</button>
+        <div style="display:flex; gap:6px;">
+            <button class="btn-ghost" style="padding:4px 10px; color:#ffffff; font-size:11px;" data-action="deposit">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                <span data-key="deposit">+Deposit</span>
+            </button>
+            <button class="btn-ghost" style="padding:4px 10px; font-size:11px;" data-action="withdraw">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
+                <span data-key="withdraw">-Withdraw</span>
+            </button>
+        </div>
+        <button id="rulesBtnGame" class="btn-ghost" style="padding:4px 10px; font-size:11px;">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+            <span data-key="rulesBtn">Rules</span>
+        </button>
     </div>
 
     <div class="prize-pool">
-        <span class="label" data-key="prizePoolLabel">PRIZE POOL</span>
+        <span class="label">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <span data-key="prizePoolLabel">PRIZE POOL</span>
+        </span>
         <div class="value" id="winningBalance">0 ETB</div>
     </div>
 
     <div id="backToLobbyContainer" class="hidden" style="text-align:center; margin:10px 0;">
-        <button class="btn-secondary" style="padding:10px 20px; font-weight:bold;" data-action="goStake" data-key="backToLobby">Back to Lobby</button>
+        <button class="btn-secondary" style="padding:10px 20px; font-weight:bold;" data-action="goStake">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            <span data-key="backToLobby">Back to Lobby</span>
+        </button>
     </div>
 
     <div class="last-call">
-        <div class="last-call-label" data-key="lastCall">LAST CALL</div>
+        <div class="last-call-label">
+            <svg class="ico" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+            <span data-key="lastCall">LAST CALL</span>
+        </div>
         <div class="last-call-number" id="currentCall">--</div>
-        <div class="called-history" id="calledList" data-key="calledPrefix">Called: —</div>
+        <div class="called-row">
+            <svg class="ico" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <div class="called-history" id="calledList" data-key="calledPrefix">Called: —</div>
+        </div>
     </div>
 
     <div id="gameCard" class="card-container"></div>
 
-    <button id="bingoBtn" data-key="claimBingo">BINGO!</button>
-    <button id="autoBingoBtn" type="button">Auto Claim Bingo: OFF</button>
+    <button id="bingoBtn">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+        <span data-key="claimBingo">BINGO!</span>
+    </button>
+    <button id="autoBingoBtn" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span id="autoBingoText">Auto Claim Bingo: OFF</span>
+    </button>
 
     <div class="tab-bar">
-        <button class="tab-btn" data-page="lobby" data-key="gameTab">Game</button>
-        <button class="tab-btn" data-page="history" data-key="historyTab">History</button>
-        <button class="tab-btn" data-page="wallet" data-key="walletTab">Wallet</button>
-        <button class="tab-btn" data-page="profile" data-key="profileTab">Profile</button>
+        <button class="tab-btn" data-page="lobby">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/></svg>
+            <span data-key="gameTab">Game</span>
+        </button>
+        <button class="tab-btn" data-page="history">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+            <span data-key="historyTab">History</span>
+        </button>
+        <button class="tab-btn" data-page="wallet">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+            <span data-key="walletTab">Wallet</span>
+        </button>
+        <button class="tab-btn" data-page="profile">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span data-key="profileTab">Profile</span>
+        </button>
     </div>
 </div>
 
@@ -957,7 +1368,10 @@ function applyLang() {
         const k = el.dataset.key;
         el.innerText = t(k);
     });
-    $('langToggleBtn').textContent = lang === 'am' ? 'English' : 'አማርኛ';
+    $('langToggleBtn').innerHTML = `
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>${lang === 'am' ? 'English' : 'አማርኛ'}</span>
+    `;
 }
 
 /* ============================================================
@@ -1114,14 +1528,14 @@ function updateStakeTable(stake, count) {
     if (![10, 20].includes(stake)) return;
     stakeCounts[stake] = count;
     const el = $(`t${stake}`);
-    if (el) el.innerText = 'Playing';
+    if (el) el.innerHTML = `<svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>Playing`;
     const max = Math.max(stakeCounts[10], stakeCounts[20], 1);
     for (const s of [10, 20]) {
         const bar = $(`b${s}`);
         if (bar) bar.style.transform = `scaleX(${stakeCounts[s] / max})`;
     }
     const badge = $(`c${stake}`);
-    if (badge) badge.innerText = 'Playing';
+    if (badge) badge.innerHTML = `<svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>Playing`;
 }
 
 function connectStakeSocket() {
@@ -1169,7 +1583,10 @@ function renderMethodList(methods, mode) {
         const label = METHOD_LABELS[m.type] || m.type;
         return `<div class="method-item" data-method="${m.type}" data-admin="${m.adminId}" data-number="${m.number}">
                     <div class="info">
-                        <div class="name">${label}</div>
+                        <div class="name">
+                            <svg class="ico" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
+                            ${label}
+                        </div>
                     </div>
                     <div class="badge">Select</div>
                 </div>`;
@@ -1246,7 +1663,10 @@ async function openDeposit() {
             container.innerHTML = methods.map((m, i) => {
                 const label = METHOD_LABELS[m.type] || m.type;
                 return `<div class="method-item" data-index="${i}">
-                    <div class="info"><div class="name">${label}</div></div>
+                    <div class="info"><div class="name">
+                        <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                        ${label}
+                    </div></div>
                     <div class="badge">Select</div>
                 </div>`;
             }).join('');
@@ -1260,13 +1680,13 @@ async function openDeposit() {
                 $('depositRecipientDisplay').textContent = safeNumber(m.number);
                 
                 container.querySelectorAll('.method-item').forEach(item => {
-                    item.style.borderColor = '#3E78D6';
-                    item.querySelector('.badge').style.background = '#3b82f6';
+                    item.style.borderColor = 'var(--border)';
+                    item.querySelector('.badge').style.background = 'var(--primary)';
                     item.querySelector('.badge').style.color = '#fff';
                 });
                 el.style.borderColor = '#ffffff';
                 el.querySelector('.badge').style.background = '#ffffff';
-                el.querySelector('.badge').style.color = '#0A2E65';
+                el.querySelector('.badge').style.color = 'var(--bg-deep)';
             };
         }
     }
@@ -1321,9 +1741,9 @@ async function submitDeposit(photoFile) {
     if (state.submitting) return;
     state.submitting = true;
     const btn = $('requestDepositBtn');
-    const orig = btn.innerText;
+    const orig = btn.innerHTML;
     btn.disabled = true;
-    btn.innerText = 'Uploading...';
+    btn.innerHTML = 'Uploading...';
 
     try {
         const formData = new FormData();
@@ -1349,7 +1769,7 @@ async function submitDeposit(photoFile) {
     } finally {
         state.submitting = false;
         btn.disabled = false;
-        btn.innerText = orig;
+        btn.innerHTML = orig;
     }
 }
 
@@ -1363,9 +1783,9 @@ async function submitWithdraw() {
     if (!phone.match(/^(09|07)\d{8}$/)) return toast('Invalid phone number', 'error');
 
     const btn = $('submitWithdrawBtn');
-    const orig = btn.innerText;
+    const orig = btn.innerHTML;
     btn.disabled = true;
-    btn.innerText = 'Processing...';
+    btn.innerHTML = 'Processing...';
 
     try {
         const r = await fetch('/api/request-withdraw', {
@@ -1390,7 +1810,7 @@ async function submitWithdraw() {
         toast('Network error', 'error');
     } finally {
         btn.disabled = false;
-        btn.innerText = orig;
+        btn.innerHTML = orig;
     }
 }
 
@@ -1713,7 +2133,10 @@ function isClientBingoValidOnLastCall(card, markedSet, lastCalled) {
 function updateAutoBingoUI() {
     const btn = $('autoBingoBtn');
     if (!btn) return;
-    btn.textContent = state.autoClaimBingo ? 'Auto Claim Bingo: ON' : 'Auto Claim Bingo: OFF';
+    const label = state.autoClaimBingo ? 'Auto Claim Bingo: ON' : 'Auto Claim Bingo: OFF';
+    const span = $('autoBingoText');
+    if (span) span.textContent = label;
+    else btn.textContent = label;
     btn.classList.toggle('auto-on', state.autoClaimBingo);
 }
 
@@ -1777,10 +2200,10 @@ async function connectToGame(stake) {
         if (s.stake !== stake) return;
         state.selectedCard = null;
         state.markedNumbers = new Set();
-        state.userCard = [];              // CLEAR OLD CARD
+        state.userCard = [];
         state.hasClaimedThisGame = false;
         state.calledNumbers = [];
-        clearCardLocal(stake);            // CLEAR CACHE
+        clearCardLocal(stake);
         $('selectedNumber').textContent = '-';
         showLobby(s.startsIn);
         if (s.takenNumbers) updateGrid(s.takenNumbers);
@@ -1869,13 +2292,13 @@ async function connectToGame(stake) {
         showWinner(d);
         state.currentGameId = null;
         state.markedNumbers = new Set();
-        state.userCard = [];              // CLEAR OLD CARD
-        state.selectedCard = null;        // CLEAR SELECTION so Back-to-Lobby shows
+        state.userCard = [];
+        state.selectedCard = null;
         state.hasClaimedThisGame = false;
         state.calledNumbers = [];
-        clearCardLocal(state.stake);      // CLEAR CACHE
+        clearCardLocal(state.stake);
         renderCard(state.userCard, 'lobbyCardPreview', false); 
-        updateBackToLobbyVisibility();    // Restore the button
+        updateBackToLobbyVisibility();
     });
 
     socket.on('invalidBingo', () => {
