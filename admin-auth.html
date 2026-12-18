@@ -5,82 +5,191 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0" />
 <meta name="color-scheme" content="dark" />
 <title>Admin — WIN BINGO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{
-  background:#040B16;color:#e6e9ef;
-  font:14px/1.5 Arial,Helvetica,sans-serif;
-  min-height:100vh;padding:24px 12px;
-  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+:root{
+  --bg-deep:#071526;
+  --bg-base:#0B1F3A;
+  --bg-card:#122B4A;
+  --bg-elevated:#1A3A5C;
+  --bg-hover:#234B73;
+  --border:rgba(100,160,230,0.18);
+  --border-strong:rgba(100,160,230,0.35);
+  --primary:#3B82F6;
+  --primary-hover:#2563EB;
+  --primary-soft:rgba(59,130,246,0.15);
+  --accent:#60A5FA;
+  --gold:#FBBF24;
+  --success:#22C55E;
+  --danger:#EF4444;
+  --text:#F1F5F9;
+  --text-secondary:#94A3B8;
+  --text-muted:#64748B;
+  --radius:12px;
+  --radius-lg:18px;
+  --shadow:0 16px 48px rgba(0,0,0,0.45);
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
 }
-a{color:#3b82f6;text-decoration:none}
-button{font-family:inherit;font-size:13px;cursor:pointer}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+body{
+  background: radial-gradient(circle at 50% -10%, #123c74 0%, var(--bg-deep) 58%);
+  color: var(--text);
+  font: 14px/1.5 var(--font);
+  min-height: 100vh;
+  padding: 24px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  -webkit-font-smoothing: antialiased;
+}
+a{color:var(--accent);text-decoration:none}
+button{font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .hidden{display:none!important}
 
-.wrap{width:100%;max-width:420px;margin:0 auto}
+/* SVG ICON BASE */
+.ico{
+  width:16px;height:16px;flex-shrink:0;
+  stroke:currentColor;fill:none;
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  vertical-align:-3px;
+}
+.ico-sm{width:14px;height:14px;stroke-width:2.2}
+.ico-badge{
+  width:58px;height:58px;border-radius:16px;
+  background:linear-gradient(135deg,var(--primary),#1d4ed8);
+  color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 14px auto;
+  box-shadow:0 8px 24px rgba(59,130,246,0.4);
+}
+.ico-badge .ico{width:28px;height:28px}
 
-.brand{text-align:center;margin-bottom:20px}
-.brand h1{font-size:1.6rem;font-weight:900;color:#fbbf24;letter-spacing:2px}
-.brand .sub{font-size:12px;color:#8b95a3;letter-spacing:1px;margin-top:2px}
+.wrap{width:100%;max-width:430px;margin:0 auto}
+
+.brand{text-align:center;margin-bottom:22px}
+.brand h1{
+  font-size:1.65rem;font-weight:800;color:var(--text);
+  letter-spacing:1.5px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.brand h1 .ico{width:24px;height:24px;color:var(--accent)}
+.brand .sub{
+  font-size:11px;color:var(--accent);letter-spacing:2.5px;
+  font-weight:700;margin-top:3px;text-transform:uppercase;
+}
 
 .card{
-  background:#0A1424;border:1px solid #1B2A41;border-radius:12px;
-  padding:18px 16px;
+  background:var(--bg-card);
+  border:1px solid var(--border-strong);
+  border-radius:var(--radius-lg);
+  padding:22px 18px;
+  box-shadow:var(--shadow);
 }
 
-.tabs{display:flex;background:#040B16;border:1px solid #1B2A41;border-radius:8px;padding:4px;gap:4px;margin-bottom:16px}
-.tab{
-  flex:1;padding:9px 0;border-radius:6px;font-weight:bold;font-size:13px;
-  background:none;border:1px solid transparent;color:#8b95a3;
-  transition:background .15s,color .15s;
+.tabs{
+  display:flex;background:var(--bg-base);
+  border:1px solid var(--border);
+  border-radius:12px;padding:5px;gap:5px;margin-bottom:18px;
 }
-.tab.active{background:#3b82f6;color:#fff;border-color:#3b82f6}
+.tab{
+  flex:1;padding:10px 0;border-radius:8px;font-weight:700;font-size:13px;
+  background:none;border:1px solid transparent;color:var(--text-secondary);
+  transition:all .15s ease;
+}
+.tab:hover{color:var(--text)}
+.tab.active{
+  background:var(--primary);color:#fff;border-color:var(--primary);
+  box-shadow:0 3px 12px rgba(59,130,246,0.35);
+}
 
 .banner{
-  border-radius:8px;padding:10px 12px;font-size:13px;font-weight:bold;
-  margin-bottom:14px;text-align:center;
+  border-radius:10px;padding:11px 14px;font-size:12.5px;font-weight:600;
+  margin-bottom:16px;text-align:center;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  line-height:1.4;
 }
-.banner.error{background:#3b0d0d;border:1px solid #7f1d1d;color:#fca5a5}
-.banner.success{background:#053a2a;border:1px solid #065f46;color:#6ee7b7}
+.banner.error{background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.4);color:#fca5a5}
+.banner.success{background:rgba(34,197,94,0.16);border:1px solid rgba(34,197,94,0.4);color:#86efac}
 
-.field{margin-bottom:12px}
-.field label{display:block;font-weight:bold;font-size:12px;color:#8b95a3;margin-bottom:5px}
-input,select{
-  width:100%;padding:10px 12px;
-  background:#040B16;border:1px solid #1B2A41;color:#e6e9ef;
-  font-size:14px;border-radius:6px;font-family:inherit;
+.field{margin-bottom:14px}
+.field label{
+  display:flex;align-items:center;gap:6px;
+  font-weight:600;font-size:11.5px;color:var(--text-secondary);margin-bottom:6px;
 }
-input:focus,select:focus{outline:none;border-color:#3b82f6}
-input::placeholder{color:#4b5563}
-select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8b95a3 50%),linear-gradient(135deg,#8b95a3 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px}
+.field label .ico{width:14px;height:14px;color:var(--accent)}
+
+input,select{
+  width:100%;padding:11px 13px;
+  background:var(--bg-base);border:1px solid var(--border);color:var(--text);
+  font-size:14px;border-radius:10px;font-family:var(--font);
+  transition:border-color .15s, box-shadow .15s;
+}
+input:focus,select:focus{
+  outline:none;border-color:var(--primary);
+  box-shadow:0 0 0 3px var(--primary-soft);
+}
+input::placeholder{color:var(--text-muted)}
+select{
+  appearance:none;-webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--text-secondary) 50%),linear-gradient(135deg,var(--text-secondary) 50%,transparent 50%);
+  background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px;
+}
+select option{background:var(--bg-base);color:var(--text)}
 
 .pin-wrap{position:relative}
-.pin-wrap input{padding-right:64px;letter-spacing:2px}
+.pin-wrap input{padding-right:78px;letter-spacing:2px}
 .pin-toggle{
   position:absolute;right:6px;top:50%;transform:translateY(-50%);
-  background:#112240;border:1px solid #1B2A41;color:#fbbf24;
-  padding:4px 10px;font-size:11px;font-weight:bold;border-radius:4px;
+  background:var(--bg-elevated);border:1px solid var(--border-strong);color:var(--accent);
+  padding:5px 9px;font-size:11px;font-weight:700;border-radius:7px;
+  gap:4px;
 }
-.pin-toggle:active{background:#1B2A41}
+.pin-toggle .ico{width:13px;height:13px}
+.pin-toggle:active{background:var(--bg-hover)}
 
 .section-title{
-  font-size:11px;font-weight:bold;color:#fbbf24;letter-spacing:1px;
-  text-transform:uppercase;margin:16px 0 8px;
-  padding-top:12px;border-top:1px solid #1B2A41;
+  display:flex;align-items:center;gap:7px;
+  font-size:11px;font-weight:700;color:var(--accent);letter-spacing:1px;
+  text-transform:uppercase;margin:18px 0 12px;
+  padding-top:14px;border-top:1px solid var(--border);
 }
+.section-title .ico{width:15px;height:15px}
 
-.hint{font-size:11px;color:#8b95a3;margin-top:4px;line-height:1.4}
+.hint{
+  display:flex;align-items:flex-start;gap:6px;
+  font-size:11px;color:var(--text-muted);margin-top:5px;line-height:1.45;
+}
+.hint .ico{width:12px;height:12px;margin-top:2px;color:var(--text-secondary);flex-shrink:0}
 
 .btn-primary{
-  width:100%;padding:12px;margin-top:6px;
-  background:#3b82f6;color:#fff;border:1px solid #3b82f6;
-  font-weight:bold;font-size:14px;border-radius:8px;
+  width:100%;padding:13px;margin-top:8px;
+  background:var(--primary);color:#fff;border:1px solid var(--primary);
+  font-weight:700;font-size:14px;border-radius:11px;
+  box-shadow:0 4px 16px rgba(59,130,246,0.3);
+  transition:all .15s ease;
 }
-.btn-primary:active{background:#2563eb}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-primary:active{transform:scale(0.98)}
 .btn-primary:disabled{opacity:.6;cursor:not-allowed}
 
-.footer{text-align:center;margin-top:16px;font-size:12px;color:#8b95a3}
-.footer a{color:#fbbf24;font-weight:bold}
+.footer{
+  text-align:center;margin-top:18px;font-size:12px;color:var(--text-secondary);
+}
+.footer a{
+  color:var(--accent);font-weight:700;
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 14px;border-radius:20px;
+  background:rgba(18,43,74,0.8);border:1px solid var(--border);
+  transition:all .15s;
+}
+.footer a:hover{background:var(--bg-elevated);color:#fff}
+.footer a .ico{width:14px;height:14px}
 </style>
 </head>
 <body>
@@ -88,15 +197,27 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 <div class="wrap">
 
   <div class="brand">
-    <h1>WIN BINGO</h1>
+    <div class="ico-badge">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </div>
+    <h1>
+      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      WIN BINGO
+    </h1>
     <div class="sub">ADMIN PANEL</div>
   </div>
 
   <div class="card">
 
     <div class="tabs">
-      <button class="tab active" data-tab="login" id="tabLogin">Sign In</button>
-      <button class="tab" data-tab="register" id="tabRegister">Register</button>
+      <button type="button" class="tab active" data-tab="login" id="tabLogin">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        <span>Sign In</span>
+      </button>
+      <button type="button" class="tab" data-tab="register" id="tabRegister">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        <span>Register</span>
+      </button>
     </div>
 
     <div id="statusBanner" class="banner hidden"></div>
@@ -104,88 +225,148 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     <!-- ================= LOGIN ================= -->
     <form id="loginForm" class="form" novalidate>
       <div class="field">
-        <label for="loginPhone">Phone Number</label>
+        <label for="loginPhone">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Phone Number
+        </label>
         <input type="tel" id="loginPhone" placeholder="09xxxxxxxx" inputmode="numeric" maxlength="10" autocomplete="tel" required>
       </div>
       <div class="field">
-        <label for="loginPin">PIN</label>
+        <label for="loginPin">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          PIN
+        </label>
         <div class="pin-wrap">
           <input type="password" id="loginPin" placeholder="••••••" inputmode="numeric" maxlength="6" autocomplete="current-password" required>
-          <button type="button" class="pin-toggle" data-target="loginPin">Show</button>
+          <button type="button" class="pin-toggle" data-target="loginPin" aria-label="Toggle PIN visibility">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Show</span>
+          </button>
         </div>
       </div>
-      <button type="submit" class="btn-primary" id="loginBtn">Sign In</button>
+      <button type="submit" class="btn-primary" id="loginBtn">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        <span>Sign In</span>
+      </button>
     </form>
 
     <!-- ================= REGISTER ================= -->
     <form id="registerForm" class="form hidden" novalidate>
 
       <div class="field">
-        <label for="regName">Full Name</label>
+        <label for="regName">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Full Name
+        </label>
         <input type="text" id="regName" placeholder="e.g. John Doe" autocomplete="name" required>
       </div>
 
       <div class="field">
-        <label for="regPhone">Phone Number</label>
+        <label for="regPhone">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Phone Number
+        </label>
         <input type="tel" id="regPhone" placeholder="09xxxxxxxx" inputmode="numeric" maxlength="10" autocomplete="tel" required>
       </div>
 
       <div class="field">
-        <label for="regPin">PIN (4–6 digits)</label>
+        <label for="regPin">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          PIN (4–6 digits)
+        </label>
         <div class="pin-wrap">
           <input type="password" id="regPin" placeholder="••••••" inputmode="numeric" maxlength="6" autocomplete="new-password" required>
-          <button type="button" class="pin-toggle" data-target="regPin">Show</button>
+          <button type="button" class="pin-toggle" data-target="regPin" aria-label="Toggle PIN visibility">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Show</span>
+          </button>
         </div>
       </div>
 
       <div class="field">
-        <label for="regConfirmPin">Confirm PIN</label>
+        <label for="regConfirmPin">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><polyline points="9 16 11 18 15 14"/></svg>
+          Confirm PIN
+        </label>
         <div class="pin-wrap">
           <input type="password" id="regConfirmPin" placeholder="••••••" inputmode="numeric" maxlength="6" autocomplete="new-password" required>
-          <button type="button" class="pin-toggle" data-target="regConfirmPin">Show</button>
+          <button type="button" class="pin-toggle" data-target="regConfirmPin" aria-label="Toggle PIN visibility">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Show</span>
+          </button>
         </div>
       </div>
 
-      <div class="section-title">Deposit Numbers</div>
+      <div class="section-title">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+        Deposit Numbers
+      </div>
 
       <div class="field">
-        <label for="regPaymentType">Primary Payment Method</label>
+        <label for="regPaymentType">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+          Primary Payment Method
+        </label>
         <select id="regPaymentType">
           <option value="telebirr">Telebirr</option>
           <option value="cbebirr">CBE Birr</option>
           <option value="mpesa">M-Pesa</option>
         </select>
-        <div class="hint">The number for this method must be filled below. Players will send deposits to it.</div>
+        <div class="hint">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>The number for this method must be filled below. Players will send deposits to it.</span>
+        </div>
       </div>
 
       <div class="field">
-        <label for="regTelebirr">Telebirr Number</label>
+        <label for="regTelebirr">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+          Telebirr Number
+        </label>
         <input type="tel" id="regTelebirr" placeholder="09xxxxxxxx" inputmode="numeric" maxlength="10">
       </div>
 
       <div class="field">
-        <label for="regCbebirr">CBE Birr Number</label>
+        <label for="regCbebirr">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+          CBE Birr Number
+        </label>
         <input type="tel" id="regCbebirr" placeholder="09xxxxxxxx" inputmode="numeric" maxlength="10">
       </div>
 
       <div class="field">
-        <label for="regMpesa">M-Pesa Number</label>
+        <label for="regMpesa">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+          M-Pesa Number
+        </label>
         <input type="tel" id="regMpesa" placeholder="09xxxxxxxx" inputmode="numeric" maxlength="10">
       </div>
 
       <div class="field hidden" id="regSecretField">
-        <label for="regSecret">Registration Secret</label>
+        <label for="regSecret">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          Registration Secret
+        </label>
         <input type="text" id="regSecret" placeholder="Provided by super admin" autocomplete="off">
-        <div class="hint">Required by the server. Ask the super admin for this code.</div>
+        <div class="hint">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>Required by the server. Ask the super admin for this code.</span>
+        </div>
       </div>
 
-      <button type="submit" class="btn-primary" id="registerBtn">Create Admin Account</button>
+      <button type="submit" class="btn-primary" id="registerBtn">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        <span>Create Admin Account</span>
+      </button>
     </form>
 
   </div>
 
   <div class="footer">
-    <a href="/">← Back to Game</a>
+    <a href="/">
+      <svg class="ico" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+      <span>Back to Game</span>
+    </a>
   </div>
 
 </div>
@@ -194,12 +375,15 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 /* ============================================================
    CONFIG
    ============================================================ */
-// Change this if your main admin panel is served at a different path.
-// Server currently serves:
-//   /admin            -> admin.html
-//   /admin-dashboard  -> admin-dashboard.html
-//   /super-admin      -> super-admin.html
 const AFTER_LOGIN_URL = '/admin-dashboard';
+
+/* SVG snippets for dynamic UI */
+const SVG = {
+  alert: `<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+  check: `<svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`,
+  eye:   `<svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  eyeOff:`<svg class="ico" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
+};
 
 /* ============================================================
    HELPERS
@@ -210,7 +394,7 @@ let registrationRequiresSecret = false;
 
 function showBanner(msg, type = 'error') {
   const b = $('statusBanner');
-  b.textContent = msg;
+  b.innerHTML = `${type === 'success' ? SVG.check : SVG.alert}<span>${msg}</span>`;
   b.className = `banner ${type}`;
   b.classList.remove('hidden');
 }
@@ -218,12 +402,16 @@ function showBanner(msg, type = 'error') {
 function hideBanner() {
   const b = $('statusBanner');
   b.classList.add('hidden');
-  b.textContent = '';
+  b.innerHTML = '';
 }
 
-function setLoading(btn, loading, originalText) {
+function setLoading(btn, loading, originalHTML) {
   btn.disabled = loading;
-  btn.textContent = loading ? 'Please wait…' : originalText;
+  if (loading) {
+    btn.innerHTML = `<span>Please wait…</span>`;
+  } else {
+    btn.innerHTML = originalHTML;
+  }
 }
 
 function switchTab(name) {
@@ -234,7 +422,6 @@ function switchTab(name) {
   $('registerForm').classList.toggle('hidden', name !== 'register');
   hideBanner();
 
-  // Focus the first field of the active form
   if (name === 'login') $('loginPhone').focus();
   else $('regName').focus();
 }
@@ -270,13 +457,13 @@ async function init() {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
-  // 4. PIN show/hide toggles
+  // 4. PIN show/hide toggles with eye / eye-off SVG
   document.querySelectorAll('.pin-toggle').forEach(btn => {
     btn.addEventListener('click', () => {
       const input = $(btn.dataset.target);
       const show = input.type === 'password';
       input.type = show ? 'text' : 'password';
-      btn.textContent = show ? 'Hide' : 'Show';
+      btn.innerHTML = `${show ? SVG.eyeOff : SVG.eye}<span>${show ? 'Hide' : 'Show'}</span>`;
     });
   });
 
@@ -311,7 +498,7 @@ async function handleLogin(e) {
     return showBanner('PIN must be 4–6 digits');
 
   const btn = $('loginBtn');
-  const orig = btn.textContent;
+  const orig = btn.innerHTML;
   setLoading(btn, true, orig);
 
   try {
@@ -360,7 +547,6 @@ async function handleRegister(e) {
   if (pin !== confirmPin)
     return showBanner('PINs do not match');
 
-  // Require the number corresponding to the selected primary method
   const methodLabels = { telebirr: 'Telebirr', cbebirr: 'CBE Birr', mpesa: 'M-Pesa' };
   const methodNumbers = { telebirr, cbebirr, mpesa };
   const primaryNumber = methodNumbers[paymentType];
@@ -369,7 +555,6 @@ async function handleRegister(e) {
   if (!/^(09|07)\d{8}$/.test(primaryNumber))
     return showBanner(`${methodLabels[paymentType]} number must be a valid Ethiopian phone number`);
 
-  // Validate any optional extra numbers if filled
   for (const [key, val] of Object.entries(methodNumbers)) {
     if (key === paymentType) continue;
     if (val && !/^(09|07)\d{8}$/.test(val))
@@ -393,7 +578,7 @@ async function handleRegister(e) {
   if (secret) payload.registration_secret = secret;
 
   const btn = $('registerBtn');
-  const orig = btn.textContent;
+  const orig = btn.innerHTML;
   setLoading(btn, true, orig);
 
   try {
@@ -404,7 +589,6 @@ async function handleRegister(e) {
     });
     const d = await r.json();
     if (d.success) {
-      // Auto-switch to login tab with phone prefilled
       $('loginPhone').value = phone;
       $('loginPin').value = '';
       $('loginPin').type = 'password';
