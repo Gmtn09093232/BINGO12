@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   MODERN STYLE — SVG Icons Added
+   MODERN STYLE — SVG Icons + Pool Ball Called Number
    ============================================================ */
 :root {
   --bg-deep: #071526;
@@ -463,11 +463,132 @@ input[type="file"]::file-selector-button {
   display:inline-flex;align-items:center;gap:6px;padding:5px 16px;border-radius:20px;
 }
 .last-call-label .ico{width:13px;height:13px;color:var(--accent)}
+
+/* ============================================================
+   POOL BALL CALLED NUMBER
+   ============================================================ */
 .last-call-number{
-  font-size:3.4rem;font-weight:800;font-variant-numeric:tabular-nums;
-  color:#fff;letter-spacing:4px;margin:14px 0 10px;
-  text-shadow:0 0 30px rgba(96,165,250,0.4);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:136px;
+  margin:10px 0 4px;
 }
+
+.pool-call-wrap{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  animation: poolPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes poolPop {
+  0% { transform: scale(0.6) rotate(-12deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.pool-letter-badge{
+  width:54px;
+  height:54px;
+  border-radius:50%;
+  background:linear-gradient(145deg, var(--bg-elevated), var(--bg-base));
+  border:2px solid var(--border-strong);
+  color:#fff;
+  font-size:1.75rem;
+  font-weight:900;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.35), inset 0 2px 4px rgba(255,255,255,0.12);
+}
+
+.pool-ball{
+  position:relative;
+  width:116px;
+  height:116px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  border:2px solid rgba(255,255,255,0.2);
+  box-shadow:
+    0 14px 26px rgba(0,0,0,0.55),
+    inset -10px -12px 20px rgba(0,0,0,0.5),
+    inset 8px 10px 18px rgba(255,255,255,0.22);
+}
+
+/* Solid 1–8 */
+.pool-ball.solid-1 { background: radial-gradient(circle at 32% 28%, #fef08a 0%, #eab308 42%, #854d0e 100%); }
+.pool-ball.solid-2 { background: radial-gradient(circle at 32% 28%, #93c5fd 0%, #1d4ed8 42%, #1e3a8a 100%); }
+.pool-ball.solid-3 { background: radial-gradient(circle at 32% 28%, #fca5a5 0%, #dc2626 42%, #7f1d1d 100%); }
+.pool-ball.solid-4 { background: radial-gradient(circle at 32% 28%, #d8b4fe 0%, #6b21a8 42%, #3b0764 100%); }
+.pool-ball.solid-5 { background: radial-gradient(circle at 32% 28%, #fdba74 0%, #ea580c 42%, #7c2d12 100%); }
+.pool-ball.solid-6 { background: radial-gradient(circle at 32% 28%, #86efac 0%, #15803d 42%, #052e16 100%); }
+.pool-ball.solid-7 { background: radial-gradient(circle at 32% 28%, #fca5a5 0%, #7f1d1d 42%, #450a0a 100%); }
+.pool-ball.solid-8 { background: radial-gradient(circle at 32% 28%, #9ca3af 0%, #111827 42%, #000000 100%); }
+
+/* Striped 9–15 */
+.pool-ball.stripe {
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #e2e8f0 58%, #94a3b8 100%);
+}
+.pool-ball.stripe::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 18%;
+  height: 64%;
+  z-index: 1;
+}
+.pool-ball.stripe-9::before  { background: linear-gradient(180deg, #fde047 0%, #eab308 55%, #a16207 100%); }
+.pool-ball.stripe-10::before { background: linear-gradient(180deg, #60a5fa 0%, #1d4ed8 55%, #1e3a8a 100%); }
+.pool-ball.stripe-11::before { background: linear-gradient(180deg, #f87171 0%, #dc2626 55%, #7f1d1d 100%); }
+.pool-ball.stripe-12::before { background: linear-gradient(180deg, #c084fc 0%, #6b21a8 55%, #3b0764 100%); }
+.pool-ball.stripe-13::before { background: linear-gradient(180deg, #fb923c 0%, #ea580c 55%, #7c2d12 100%); }
+.pool-ball.stripe-14::before { background: linear-gradient(180deg, #4ade80 0%, #15803d 55%, #052e16 100%); }
+.pool-ball.stripe-15::before { background: linear-gradient(180deg, #e11d48 0%, #881337 55%, #4c0519 100%); }
+
+/* Glossy highlight */
+.pool-ball::after {
+  content: "";
+  position: absolute;
+  top: 8%;
+  left: 16%;
+  width: 38%;
+  height: 24%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 72%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Center white circle */
+.pool-ball-circle {
+  position: relative;
+  z-index: 3;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f8fafc 65%, #cbd5e1 100%);
+  border: 2px solid rgba(0,0,0,0.38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.25), 0 1px 3px rgba(0,0,0,0.35);
+}
+.pool-ball-circle span {
+  font-size: 1.85rem;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1;
+  letter-spacing: -0.5px;
+}
+.pool-ball-circle.wide span {
+  font-size: 1.45rem;
+}
+
 .called-row{
   display:flex;align-items:center;gap:8px;margin-top:12px;
   background:var(--bg-base);border:1px solid var(--border);
@@ -810,12 +931,12 @@ input[type="file"]::file-selector-button {
                 <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                 <span data-key="rulesGameRulesTitle">የጨዋታ ህጎች</span>
             </h3>
-            <p data-key="rulesGameRules">ሁሉም ቁጥሮች በሰርቨሩ በፍትሃዊነት ይመረጣሉ።<br>ጨዋታው ከጀመረ በኋላ ካርድ መቀየር አይቻልም።<br>ቢንጎ ሲሞሉ ቀጣዩ ቁጥር ከመጠራቱ በፊት <strong>ቢንጎ!</strong> መጫን አለብዎት።<br>ሰርቨሩ የቢንጎ ጥያቄዎን ያረጋግጣል።<br>ትክክለኛ ቢንጎ ካልሆነ ጥያቄው ውድቅ ይሆናል።<br>ማጭበርበር፣ ብዙ አካውንት መጠቀም ወይም የሲስተሙን ክፍተት ለመጠቀም መሞከር ክልክል ነው።</p>
+            <p data-key="rulesGameRules">ሁሉም ቁጥሮች በሰርቨሩ በፍትሃዊነት ይመረጣሉ።<br>ጨዋታው ከጀመረ በኋላ ካርድ መቀየር አይቻልም።<br>ቢንጎ ሲሞሉ ቀጣይ ቁጥር ከመጠራቱ በፊት <strong>ቢንጎ!</strong> መጫን አለብዎት።<br>ሰርቨሩ የቢንጎ ጥያቄዎን ያረጋግጣል።<br>ትክክለኛ ቢንጎ ካልሆነ ጥያቄው ውድቅ ይሆናል።<br>ማጭበርበር፣ ብዙ አካውንት መጠቀም ወይም የሲስተሙን ክፍተት ለመጠቀም መሞከር ክልክል ነው።</p>
             <h3>
                 <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                 <span data-key="rulesHelpTitle">እርዳታ</span>
             </h3>
-            <p data-key="rulesHelp">ጥያቄ ካለዎት የ <a href="https://t.me/Dotbingogame" target="_blank">WIN Bingo help</a> ወይም <a href="https://t.me/dotbingo" target="_blank">WIN Bingo channel</a> ይቀላቀሉ።</p>
+            <p data-key="rulesHelp">ጥያቄ ካለዎት የ <a href="https://t.me/Dotbingogame" target="_blank">Dot Bingo help</a> ወይም <a href="https://t.me/dotbingo" target="_blank">Dot Bingo channel</a> ይቀላቀሉ።</p>
             <p style="margin-top:12px; font-weight:bold; text-align:center; color:#ffffff;" data-key="rulesGoodLuck">መልካም ዕድል!<br><span style="font-weight:normal; color:#cbd5e1;">WIN BINGO ይጫወቱ፣ ያሸንፉ፣ ይደሰቱ!</span></p>
         </div>
         <button id="closeRulesBtn" class="btn-primary" style="width:100%; margin-top:16px;">
@@ -1187,7 +1308,7 @@ input[type="file"]::file-selector-button {
             <svg class="ico" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
             <span data-key="lastCall">LAST CALL</span>
         </div>
-        <div class="last-call-number" id="currentCall">--</div>
+        <div class="last-call-number" id="currentCall"></div>
         <div class="called-row">
             <svg class="ico" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
             <div class="called-history" id="calledList" data-key="calledPrefix">Called: —</div>
@@ -1942,6 +2063,34 @@ function formatCall(n) {
     return `${letter}-${n}`;
 }
 
+/* Render called number as 3D Pool Ball */
+function renderPoolBall(num) {
+    const el = $('currentCall');
+    if (!el) return;
+    if (!num || isNaN(Number(num))) {
+        el.innerHTML = `
+          <div class="pool-call-wrap">
+            <div class="pool-ball solid-8">
+              <div class="pool-ball-circle"><span>--</span></div>
+            </div>
+          </div>`;
+        return;
+    }
+    const n = Number(num);
+    const letter = n <= 15 ? 'B' : n <= 30 ? 'I' : n <= 45 ? 'N' : n <= 60 ? 'G' : 'O';
+    const poolNum = ((n - 1) % 15) + 1;
+    const isStripe = poolNum >= 9;
+    const ballClass = isStripe ? `stripe stripe-${poolNum}` : `solid-${poolNum}`;
+    const isWide = n >= 10;
+    el.innerHTML = `
+      <div class="pool-call-wrap">
+        <div class="pool-letter-badge">${letter}</div>
+        <div class="pool-ball ${ballClass}">
+          <div class="pool-ball-circle ${isWide ? 'wide' : ''}"><span>${n}</span></div>
+        </div>
+      </div>`;
+}
+
 function updateCount(c) {
     if ($('playersCount')) $('playersCount').innerText = 'Playing';
     if ($('gamePlayersCount')) $('gamePlayersCount').innerText = 'Playing';
@@ -2245,6 +2394,7 @@ async function connectToGame(stake) {
         if (d.playersCount) updateCount(d.playersCount);
         state.hasClaimedThisGame = false;
         state.calledNumbers = [];
+        renderPoolBall(null);
         showGame();
         state.currentGameId = 'GAME_' + Date.now().toString(36).toUpperCase();
         $('gameIdDisplay').textContent = state.currentGameId.replace('GAME_', '');
@@ -2254,7 +2404,7 @@ async function connectToGame(stake) {
         if (!Array.isArray(nums)) return;
         state.calledNumbers = nums;
         const last = nums.length ? nums[nums.length - 1] : null;
-        if (last !== null) $('currentCall').innerText = formatCall(last);
+        if (last !== null) renderPoolBall(last);
         const hist = nums.slice(0, -1);
         $('calledList').innerText = 'Called: ' + (hist.length ? hist.map(formatCall).join(', ') : '—');
     });
@@ -2262,7 +2412,7 @@ async function connectToGame(stake) {
     socket.on('numberCalled', d => {
         if (d.stake !== state.stake) return;
         state.calledNumbers = d.calledNumbers || state.calledNumbers;
-        $('currentCall').innerText = formatCall(d.number);
+        renderPoolBall(d.number);
         const hist = (d.calledNumbers || []).slice(0, -1);
         $('calledList').innerText = 'Called: ' + (hist.length ? hist.map(formatCall).join(', ') : '—');
         requestAnimationFrame(() => {
@@ -2288,7 +2438,7 @@ async function connectToGame(stake) {
 
     socket.on('gameEnded', d => {
         if (d.stake !== state.stake) return;
-        if (d.winningNumber) $('currentCall').innerText = formatCall(d.winningNumber);
+        if (d.winningNumber) renderPoolBall(d.winningNumber);
         showWinner(d);
         state.currentGameId = null;
         state.markedNumbers = new Set();
@@ -2490,6 +2640,7 @@ async function init() {
     loadStats();
     applyLang();
     updateAutoBingoUI();
+    renderPoolBall(null);
     switchPage('stakePage');
     connectStakeSocket();
     await authenticate();
