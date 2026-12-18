@@ -583,7 +583,7 @@ app.get('/admin/invite-info', async (req, res) => {
   const admin = await getAdminFromSession(req);
   if (!admin) { req.session.destroy(); return res.status(401).json({ error: 'Session expired or deactivated' }); }
   try {
-    const botUsername = process.env.TELEGRAM_BOT_USERNAME || 'bingomkmk0120_bot';
+    const botUsername = process.env.TELEGRAM_BOT_USERNAME || 'winbingo1212_bot';
     const inviteLink = `https://t.me/${botUsername}?start=${admin.invite_code}`;
     res.json({
       success: true,
@@ -2716,7 +2716,7 @@ if (botToken) {
       const startParam = match[1] ? match[1].trim() : '';
       console.log(`📩 Received /start from ${chatId} with param: "${startParam}"`);
 
-      const webAppUrl = process.env.APP_URL || 'https://new-g-production-e478.up.railway.app';
+      const webAppUrl = process.env.APP_URL || 'https://bingo12.onrender.com/';
       const webAppUrlWithParam = startParam ? `${webAppUrl}?start_param=${startParam}` : webAppUrl;
 
       if (startParam) {
