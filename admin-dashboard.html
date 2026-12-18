@@ -170,6 +170,7 @@ input,select,textarea{font-family:inherit;font-size:13px}
   margin-bottom:12px;
   letter-spacing:.6px;
   text-transform:uppercase;
+  white-space:nowrap;
 }
 .panel-title svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 
@@ -191,6 +192,60 @@ input,select,textarea{font-family:inherit;font-size:13px}
   border-color:var(--blue);
   box-shadow:0 0 0 3px rgba(59, 130, 246, 0.18);
 }
+
+/* ---------- SEARCH INPUT ---------- */
+.search-box{
+  position:relative;
+  display:flex;
+  align-items:center;
+  flex:1 1 180px;
+  min-width:150px;
+  max-width:340px;
+}
+.search-box > svg{
+  position:absolute;
+  left:10px;
+  width:14px;
+  height:14px;
+  stroke:var(--text-muted);
+  fill:none;
+  stroke-width:2;
+  pointer-events:none;
+}
+.search-box input{
+  width:100%;
+  background:var(--input-bg);
+  border:1px solid var(--panel-border);
+  color:var(--text-main);
+  padding:6px 30px 6px 30px;
+  border-radius:8px;
+  font-size:12px;
+  transition:border-color .2s, box-shadow .2s;
+  height:30px;
+}
+.search-box input:focus{
+  outline:none;
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+.search-box input::placeholder{color:var(--text-muted);opacity:.85}
+.search-clear{
+  position:absolute;
+  right:6px;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  border:none;
+  background:rgba(96, 165, 250, 0.18);
+  color:#dbeafe;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:13px;
+  line-height:1;
+  padding:0;
+}
+.search-clear:hover{background:rgba(96, 165, 250, 0.35)}
 
 /* ---------- BUTTONS ---------- */
 .btn{
@@ -405,6 +460,21 @@ tr:hover td{background:rgba(59, 130, 246, 0.06)}
   .panel{ padding:13px; border-radius:14px; margin-bottom:12px; }
   .panel-title{ font-size:11.5px; margin-bottom:10px; }
   .panel-title svg{ width:14px; height:14px; }
+
+  /* Search bar full width on mobile */
+  .search-box{
+    flex: 1 1 100%;
+    max-width: none;
+    order: 3;
+    margin-top: 2px;
+  }
+  .search-box input{
+    height: 38px;
+    font-size: 13px;
+    padding: 8px 32px 8px 34px;
+  }
+  .search-box > svg{ left: 11px; width:15px; height:15px; }
+  .search-clear{ width:24px; height:24px; right:7px; }
 
   /* Stat grid: 2 columns */
   .stat-grid{ grid-template-columns:repeat(2, 1fr); gap:8px; }
@@ -683,6 +753,14 @@ tr:hover td{background:rgba(59, 130, 246, 0.06)}
             <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             Your Players (<span id="plCount">0</span>)
           </div>
+
+          <!-- SEARCH BAR -->
+          <div class="search-box">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="plSearch" placeholder="Search by ID or username…" autocomplete="off" aria-label="Search players" />
+            <button type="button" class="search-clear hidden" id="plSearchClear" aria-label="Clear search">×</button>
+          </div>
+
           <div style="display:flex;gap:6px">
             <button class="btn btn-sm" id="importBtn">
               <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -743,6 +821,7 @@ tr:hover td{background:rgba(59, 130, 246, 0.06)}
 <script>
 const $ = id => document.getElementById(id);
 let CURRENT_ADMIN = null;
+let ALL_PLAYERS = [];
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -926,35 +1005,72 @@ async function processWithdrawal(action, requestId) {
   } catch (e) { toast(e.message, 'error'); }
 }
 
-/* ---------- PLAYERS ---------- */
+/* ---------- PLAYERS + SEARCH ---------- */
 async function loadPlayers() {
   const box = $('plList');
   box.innerHTML = '<div class="loading">Loading…</div>';
   try {
     const d = await apiGet('/admin/players');
-    const players = d.players || [];
-    $('plCount').textContent = players.length;
-    if (!players.length) { box.innerHTML = '<div class="empty">No players yet.</div>'; return; }
-    box.innerHTML = `<table>
-      <thead><tr><th>Telegram ID</th><th>Username</th><th>Balance</th><th>Invite Code</th><th></th></tr></thead>
-      <tbody>${players.map(p => `
-        <tr>
-          <td data-label="Telegram ID"><span class="cv mono">${esc(p.telegram_id)}</span></td>
-          <td data-label="Username"><span class="cv">${esc(p.username)}${p.telegram_handle ? ` <span style="color:#8aa3c7">@${esc(p.telegram_handle)}</span>` : ''}</span></td>
-          <td data-label="Balance"><span class="cv amount">${fmt(p.balance)}</span></td>
-          <td data-label="Invite Code"><span class="cv mono">${esc(p.invite_code || '—')}</span></td>
-          <td class="cell-actions"><span class="cv">
-            <button class="btn btn-sm btn-success" data-pl="add" data-id="${esc(p.telegram_id)}">+ Add</button>
-            <button class="btn btn-sm btn-danger" data-pl="sub" data-id="${esc(p.telegram_id)}">- Sub</button>
-            <button class="btn btn-sm" data-pl="set" data-id="${esc(p.telegram_id)}">${ICONS.edit} Set</button>
-          </span></td>
-        </tr>`).join('')}
-      </tbody>
-    </table>`;
-    box.querySelectorAll('[data-pl]').forEach(btn => {
-      btn.addEventListener('click', () => openPlayerBalanceModal(btn.dataset.pl, btn.dataset.id));
-    });
-  } catch (e) { box.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; }
+    ALL_PLAYERS = d.players || [];
+    renderPlayers();
+  } catch (e) {
+    ALL_PLAYERS = [];
+    box.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`;
+  }
+}
+
+function renderPlayers() {
+  const box = $('plList');
+  const query = ($('plSearch')?.value || '').trim().toLowerCase();
+  const clearBtn = $('plSearchClear');
+  if (clearBtn) clearBtn.classList.toggle('hidden', !query);
+
+  const filtered = query
+    ? ALL_PLAYERS.filter(p => {
+        const fields = [
+          p.telegram_id,
+          p.username,
+          p.telegram_handle,
+          p.telegram_handle ? '@' + p.telegram_handle : '',
+          p.invite_code
+        ];
+        return fields.some(f => String(f || '').toLowerCase().includes(query));
+      })
+    : ALL_PLAYERS;
+
+  $('plCount').textContent = query
+    ? `${filtered.length}/${ALL_PLAYERS.length}`
+    : filtered.length;
+
+  if (!ALL_PLAYERS.length) {
+    box.innerHTML = '<div class="empty">No players yet.</div>';
+    return;
+  }
+  if (!filtered.length) {
+    box.innerHTML = `<div class="empty">No player found matching “${esc(query)}”.</div>`;
+    return;
+  }
+
+  box.innerHTML = `<table>
+    <thead><tr><th>Telegram ID</th><th>Username</th><th>Balance</th><th>Invite Code</th><th></th></tr></thead>
+    <tbody>${filtered.map(p => `
+      <tr>
+        <td data-label="Telegram ID"><span class="cv mono">${esc(p.telegram_id)}</span></td>
+        <td data-label="Username"><span class="cv">${esc(p.username)}${p.telegram_handle ? ` <span style="color:#8aa3c7">@${esc(p.telegram_handle)}</span>` : ''}</span></td>
+        <td data-label="Balance"><span class="cv amount">${fmt(p.balance)}</span></td>
+        <td data-label="Invite Code"><span class="cv mono">${esc(p.invite_code || '—')}</span></td>
+        <td class="cell-actions"><span class="cv">
+          <button class="btn btn-sm btn-success" data-pl="add" data-id="${esc(p.telegram_id)}">+ Add</button>
+          <button class="btn btn-sm btn-danger" data-pl="sub" data-id="${esc(p.telegram_id)}">- Sub</button>
+          <button class="btn btn-sm" data-pl="set" data-id="${esc(p.telegram_id)}">${ICONS.edit} Set</button>
+        </span></td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+
+  box.querySelectorAll('[data-pl]').forEach(btn => {
+    btn.addEventListener('click', () => openPlayerBalanceModal(btn.dataset.pl, btn.dataset.id));
+  });
 }
 
 function openPlayerBalanceModal(mode, telegramId) {
@@ -1116,6 +1232,14 @@ $('plRefresh').addEventListener('click', loadPlayers);
 $('importBtn').addEventListener('click', openImportModal);
 $('commRefresh').addEventListener('click', loadCommissions);
 $('requestWrBtn').addEventListener('click', openRequestWithdrawalModal);
+
+/* PLAYER SEARCH EVENTS */
+$('plSearch').addEventListener('input', renderPlayers);
+$('plSearchClear').addEventListener('click', () => {
+  $('plSearch').value = '';
+  $('plSearch').focus();
+  renderPlayers();
+});
 
 $('copyInviteBtn').addEventListener('click', () => {
   const link = $('inviteLink').textContent.trim();
