@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0" />
+<meta name="color-scheme" content="dark" />
+<title>Bot Control — WIN BINGO</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#040B16;color:#e6e9ef;font:13px/1.5 Arial,Helvetica,sans-serif;min-height:100vh;padding-bottom:40px}
+a{color:#3b82f6;text-decoration:none}
+button{font-family:inherit;font-size:12px;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:13px}
+.hidden{display:none!important}
+.mono{font-family:"Courier New",monospace}
+
+/* ============ AUTH GATE ============ */
+.gate{position:fixed;top:0;left:0;right:0;bottom:0;background:#040B16;display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}
+.gate-card{background:#0A1424;border:1px solid #1B2A41;border-radius:12px;padding:24px 20px;max-width:420px;width:100%;text-align:center}
+.gate-card h2{font-size:1.2rem;color:#fbbf24;margin-bottom:8px}
+.gate-card p{font-size:12px;color:#8b95a3;margin-bottom:16px;line-height:1.5}
+.gate-card input{width:100%;padding:10px;background:#040B16;border:1px solid #1B2A41;color:#e6e9ef;border-radius:6px;font-family:"Courier New",monospace;font-size:12px;margin-bottom:10px}
+.gate-card input:focus{outline:none;border-color:#3b82f6}
+.gate-card .btn-primary{width:100%;padding:11px;font-size:13px}
+.gate-error{background:#3b0d0d;color:#fca5a5;border:1px solid #7f1d1d;border-radius:6px;padding:8px;font-size:12px;margin-top:10px}
+
+/* ============ HEADER / TABS ============ */
+.header{position:sticky;top:0;z-index:50;background:#0A1424;border-bottom:1px solid #1B2A41;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-size:1rem;font-weight:900;color:#fbbf24;letter-spacing:1px;line-height:1.1}
+.brand-sub{display:block;font-size:9px;color:#8b95a3;letter-spacing:2px;font-weight:bold}
+.header-right{display:flex;align-items:center;gap:8px}
+.auth-badge{font-size:11px;background:#112240;border:1px solid #1B2A41;color:#fbbf24;padding:4px 10px;border-radius:10px;font-weight:bold}
+.btn-logout{background:#3b0d0d;color:#fca5a5;border:1px solid #7f1d1d;padding:5px 10px;font-weight:bold;border-radius:5px;font-size:11px}
+
+.tabs{display:flex;gap:4px;padding:8px 10px;background:#0A1424;border-bottom:1px solid #1B2A41;overflow-x:auto;position:sticky;top:56px;z-index:49}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:7px 14px;background:#040B16;border:1px solid #1B2A41;color:#8b95a3;font-weight:bold;border-radius:6px;white-space:nowrap;font-size:12px}
+.tab.active{background:#3b82f6;color:#fff;border-color:#3b82f6}
+
+.container{max-width:1100px;margin:0 auto;padding:14px 10px}
+
+.panel{background:#0A1424;border:1px solid #1B2A41;border-radius:10px;padding:14px;margin-bottom:14px}
+.panel-title{font-size:13px;font-weight:bold;color:#fbbf24;margin-bottom:10px;letter-spacing:.5px;text-transform:uppercase}
+
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:120px}
+.field label{font-size:11px;color:#8b95a3;font-weight:bold}
+.field input,.field select{background:#040B16;border:1px solid #1B2A41;color:#e6e9ef;padding:7px 9px;border-radius:5px;width:100%}
+.field input:focus,.field select:focus{outline:none;border-color:#3b82f6}
+
+.btn{background:#112240;border:1px solid #1B2A41;color:#e6e9ef;padding:6px 12px;font-weight:bold;border-radius:5px;font-size:12px}
+.btn:active{background:#1B2A41}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:#3b82f6;border-color:#3b82f6;color:#fff}
+.btn-primary:active{background:#2563eb}
+.btn-gold{background:#fbbf24;border-color:#fbbf24;color:#111}
+.btn-danger{background:#3b0d0d;border-color:#7f1d1d;color:#fca5a5}
+.btn-success{background:#065f46;border-color:#065f46;color:#6ee7b7}
+.btn-sm{padding:4px 8px;font-size:11px}
+
+/* ============ STAT GRID ============ */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.stat{background:#040B16;border:1px solid #1B2A41;border-radius:8px;padding:10px}
+.stat .lbl{font-size:10px;color:#8b95a3;font-weight:bold;letter-spacing:.5px;text-transform:uppercase}
+.stat .val{font-size:1.15rem;font-weight:900;color:#fbbf24;margin-top:3px;font-family:"Courier New",monospace}
+.stat.green .val{color:#10b981}
+.stat.red .val{color:#ef4444}
+.stat.blue .val{color:#3b82f6}
+
+/* ============ GAME STATUS BAR ============ */
+.game-status-bar{display:flex;gap:8px;flex-wrap:wrap;background:#040B16;border:1px solid #1B2A41;border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.gs-item{flex:1;min-width:100px}
+.gs-lbl{font-size:10px;color:#8b95a3;font-weight:bold;text-transform:uppercase}
+.gs-val{font-size:13px;font-weight:900;color:#fbbf24;font-family:"Courier New",monospace;margin-top:2px}
+.status-lobby{color:#3b82f6 !important}
+.status-running{color:#10b981 !important}
+.status-ended{color:#ef4444 !important}
+
+/* ============ BOT CARDS ============ */
+.bots-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.bot-card{background:#040B16;border:1px solid #1B2A41;border-radius:8px;padding:10px 12px;transition:border-color .15s}
+.bot-card.in-game{border-color:#10b981;box-shadow:0 0 0 1px rgba(16,185,129,.3)}
+.bot-card.low-bal{border-color:#ef4444}
+.bot-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
+.bot-id{font-family:"Courier New",monospace;font-weight:900;font-size:13px;color:#e6e9ef}
+.bot-name{font-size:11px;color:#8b95a3;margin-top:1px}
+.bot-badge{font-size:10px;font-weight:bold;padding:2px 7px;border-radius:8px;white-space:nowrap}
+.badge-ingame{background:#065f46;color:#6ee7b7}
+.badge-idle{background:#1f2937;color:#9ca3af}
+.badge-low{background:#3b0d0d;color:#fca5a5}
+.bot-balance{display:flex;justify-content:space-between;align-items:center;background:#0A1424;border-radius:6px;padding:6px 8px;margin-bottom:8px}
+.bot-balance .lbl{font-size:10px;color:#8b95a3;font-weight:bold;text-transform:uppercase}
+.bot-balance .val{font-family:"Courier New",monospace;font-weight:900;font-size:15px;color:#fbbf24}
+.bot-card.low-bal .bot-balance .val{color:#ef4444}
+.bot-info{font-size:11px;color:#8b95a3;margin-bottom:8px;line-height:1.4}
+.bot-info b{color:#e6e9ef}
+.bot-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.bot-actions input{width:90px;padding:5px 7px;background:#040B16;border:1px solid #1B2A41;color:#e6e9ef;border-radius:5px;font-family:"Courier New",monospace;font-size:12px}
+.bot-actions input:focus{outline:none;border-color:#3b82f6}
+
+/* ============ TABLE ============ */
+.table-wrap{overflow-x:auto;border:1px solid #1B2A41;border-radius:8px;background:#040B16}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:500px}
+th{background:#112240;color:#8b95a3;font-weight:bold;padding:8px 10px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #1B2A41;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid #1B2A41;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#0A1424}
+.amount{color:#fbbf24;font-weight:bold;font-family:"Courier New",monospace}
+
+/* ============ MISC ============ */
+.empty{text-align:center;color:#8b95a3;padding:24px;font-size:12px}
+.loading{text-align:center;color:#8b95a3;padding:20px;font-size:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:8px;font-weight:bold;font-size:12px;z-index:9999;max-width:90%;text-align:center;display:none}
+.toast.show{display:block}
+.toast.success{background:#065f46;color:#6ee7b7;border:1px solid #065f46}
+.toast.error{background:#3b0d0d;color:#fca5a5;border:1px solid #7f1d1d}
+.toast.info{background:#1e3a8a;color:#93c5fd;border:1px solid #1e3a8a}
+
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-right:5px;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+</style>
+</head>
+<body>
+
+<!-- ============ AUTH GATE ============ -->
+<div id="authGate" class="gate hidden">
+  <div class="gate-card">
+    <h2>🤖 Bot Control Access</h2>
+    <p>Enter the super admin <b>ADMIN_SECRET</b> to control bots. This is the same secret set in your Render environment.</p>
+    <input type="password" id="secretInput" placeholder="Paste ADMIN_SECRET here" autocomplete="off" />
+    <button class="btn-primary" id="secretSubmit">Unlock</button>
+    <div id="gateError" class="gate-error hidden"></div>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app" class="hidden">
+  <div class="header">
+    <div class="brand">WIN BINGO<span class="brand-sub">BOT CONTROL</span></div>
+    <div class="header-right">
+      <div class="auth-badge" id="authBadge">🔑 Secret</div>
+      <button class="btn-logout" id="logoutBtn">Lock</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="control">Bot Control</button>
+    <button class="tab" data-tab="history">Win History</button>
+  </div>
+
+  <div class="container">
+
+    <!-- ============ BOT CONTROL ============ -->
+    <div id="tab-control" class="tab-panel">
+
+      <!-- Game status + refresh bar -->
+      <div class="panel">
+        <div class="row-between" style="margin-bottom:10px">
+          <div class="panel-title" style="margin:0">
+            <span class="live-dot" id="liveDot"></span> Live Game Status (20 ETB)
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <label style="display:flex;align-items:center;gap:5px;font-size:11px;color:#8b95a3;font-weight:bold">
+              <input type="checkbox" id="autoRefresh" checked style="width:auto" /> Auto-refresh
+            </label>
+            <button class="btn btn-primary btn-sm" id="refreshBtn">Refresh</button>
+          </div>
+        </div>
+        <div class="game-status-bar" id="gameStatusBar">
+          <div class="gs-item"><div class="gs-lbl">Status</div><div class="gs-val" id="gsStatus">—</div></div>
+          <div class="gs-item"><div class="gs-lbl">Game #</div><div class="gs-val" id="gsGame">—</div></div>
+          <div class="gs-item"><div class="gs-lbl">Called</div><div class="gs-val" id="gsCalled">—</div></div>
+          <div class="gs-item"><div class="gs-lbl">Last Call</div><div class="gs-val" id="gsLast">—</div></div>
+          <div class="gs-item"><div class="gs-lbl">Bots In Game</div><div class="gs-val" id="gsInGame">—</div></div>
+          <div class="gs-item"><div class="gs-lbl">Pool Cap</div><div class="gs-val" id="gsCap">—</div></div>
+        </div>
+      </div>
+
+      <!-- Quick stats -->
+      <div class="panel">
+        <div class="panel-title">Bot Pool Overview</div>
+        <div id="overviewStats" class="stat-grid">
+          <div class="loading">Loading…</div>
+        </div>
+      </div>
+
+      <!-- Bulk actions + filter -->
+      <div class="panel">
+        <div class="panel-title">Bulk Actions</div>
+        <div class="row" style="margin-bottom:10px">
+          <div class="field">
+            <label>Reset balance to</label>
+            <input type="number" id="bulkResetAmount" value="1000" min="0" step="1" />
+          </div>
+          <div class="field" style="flex:0 0 auto; justify-content:flex-end; padding-bottom:1px">
+            <button class="btn btn-gold" id="bulkResetAllBtn">Reset ALL bots</button>
+          </div>
+          <div class="field" style="flex:0 0 auto; justify-content:flex-end; padding-bottom:1px">
+            <button class="btn" id="bulkResetInGameBtn">Reset ONLY in-game bots</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>Filter bots</label>
+            <select id="filterSelect">
+              <option value="all">All bots</option>
+              <option value="ingame">Only in-game</option>
+              <option value="idle">Only idle</option>
+              <option value="low">Only low balance (&lt; 20 ETB)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Search (ID or name)</label>
+            <input type="text" id="searchInput" placeholder="e.g. 10000 or Abebe" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Bot grid -->
+      <div class="panel">
+        <div class="row-between" style="margin-bottom:10px">
+          <div class="panel-title" style="margin:0">Bots (<span id="botCount">0</span>)</div>
+        </div>
+        <div id="botsGrid" class="bots-grid">
+          <div class="loading">Loading…</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ============ WIN HISTORY ============ -->
+    <div id="tab-history" class="tab-panel hidden">
+      <div class="panel">
+        <div class="row-between" style="margin-bottom:10px">
+          <div class="panel-title" style="margin:0">Bot Win History</div>
+          <button class="btn btn-primary btn-sm" id="histRefresh">Refresh</button>
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <div class="field">
+            <label>From</label>
+            <input type="date" id="histFrom" />
+          </div>
+          <div class="field">
+            <label>To</label>
+            <input type="date" id="histTo" />
+          </div>
+        </div>
+        <div id="histList" class="table-wrap">
+          <div class="loading">Loading…</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   STATE / HELPERS
+   ============================================================ */
+const $ = id => document.getElementById(id);
+let SECRET = sessionStorage.getItem('bot_secret') || '';
+let BOTS = [];
+let GAME_INFO = null;
+let refreshTimer = null;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+const fmt = n => (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const today = () => new Date().toISOString().split('T')[0];
+const daysAgo = d => { const x = new Date(); x.setDate(x.getDate() - d); return x.toISOString().split('T')[0]; };
+
+let toastTimer = null;
+function toast(msg, type = 'info') {
+  let el = document.querySelector('.toast');
+  if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); }
+  el.textContent = msg;
+  el.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+function formatCall(n) {
+  if (!n) return '—';
+  const letter = n <= 15 ? 'B' : n <= 30 ? 'I' : n <= 45 ? 'N' : n <= 60 ? 'G' : 'O';
+  return `${letter}-${n}`;
+}
+
+/* ============================================================
+   API
+   ============================================================ */
+async function apiGet(path, params = {}) {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== '') q.set(k, v);
+  }
+  q.set('secret', SECRET);
+  const r = await fetch(`${path}?${q.toString()}`, { credentials: 'same-origin' });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 403) throw new Error('Invalid or missing ADMIN_SECRET');
+  if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+  return d;
+}
+
+async function apiPost(path, body = {}) {
+  const r = await fetch(path, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...body, secret: SECRET })
+  });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 403) throw new Error('Invalid or missing ADMIN_SECRET');
+  if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+  return d;
+}
+
+/* ============================================================
+   AUTH
+   ============================================================ */
+function showGate(msg = '') {
+  $('app').classList.add('hidden');
+  $('authGate').classList.remove('hidden');
+  if (msg) {
+    const err = $('gateError');
+    err.textContent = msg;
+    err.classList.remove('hidden');
+  }
+}
+function showApp() {
+  $('authGate').classList.add('hidden');
+  $('app').classList.remove('hidden');
+}
+
+async function unlockWithSecret(secret) {
+  try {
+    const r = await fetch(`/admin/bots-status?secret=${encodeURIComponent(secret)}`);
+    if (!r.ok) throw new Error('Invalid secret');
+    SECRET = secret;
+    sessionStorage.setItem('bot_secret', secret);
+    showApp();
+    startLive();
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/* ============================================================
+   LOAD STATUS
+   ============================================================ */
+async function loadStatus() {
+  try {
+    const d = await apiGet('/admin/bots-status');
+    BOTS = d.bots || [];
+    GAME_INFO = d;
+    renderGameStatus(d);
+    renderOverview(d);
+    renderBots();
+  } catch (e) {
+    if (e.message.includes('ADMIN_SECRET')) {
+      stopLive();
+      showGate('Secret invalid or expired. Please re-enter.');
+    } else {
+      toast(e.message, 'error');
+    }
+  }
+}
+
+function renderGameStatus(d) {
+  const status = d.status20 || 'lobby';
+  const called = d.calledNumbers || [];
+  const last = called.length ? called[called.length - 1] : null;
+
+  const statusEl = $('gsStatus');
+  statusEl.textContent = status.toUpperCase();
+  statusEl.className = 'gs-val status-' + status;
+
+  $('gsGame').textContent = '#' + (d.currentGame || 0);
+  $('gsCalled').textContent = `${called.length}/75`;
+  $('gsLast').textContent = formatCall(last);
+  const inGameCount = BOTS.filter(b => b.inGame).length;
+  $('gsInGame').textContent = `${inGameCount} / ${BOTS.length}`;
+  $('gsCap').textContent = d.maxPerLobby || '—';
+}
+
+function renderOverview(d) {
+  const total = BOTS.length;
+  const inGame = BOTS.filter(b => b.inGame).length;
+  const low = BOTS.filter(b => (b.balance || 0) < 20).length;
+  const zero = BOTS.filter(b => (b.balance || 0) <= 0).length;
+  const totalBal = BOTS.reduce((s, b) => s + (Number(b.balance) || 0), 0);
+
+  $('overviewStats').innerHTML = `
+    <div class="stat blue"><div class="lbl">Total Bots</div><div class="val">${fmt(total)}</div></div>
+    <div class="stat green"><div class="lbl">In Game</div><div class="val">${fmt(inGame)}</div></div>
+    <div class="stat"><div class="lbl">Idle</div><div class="val">${fmt(total - inGame)}</div></div>
+    <div class="stat ${low ? 'red' : ''}"><div class="lbl">Low Balance (&lt;20)</div><div class="val">${fmt(low)}</div></div>
+    <div class="stat ${zero ? 'red' : ''}"><div class="lbl">Zero Balance</div><div class="val">${fmt(zero)}</div></div>
+    <div class="stat"><div class="lbl">Total Bot Balance</div><div class="val">${fmt(totalBal)}</div></div>
+  `;
+}
+
+function renderBots() {
+  const box = $('botsGrid');
+  const filter = $('filterSelect').value;
+  const search = $('searchInput').value.trim().toLowerCase();
+
+  let list = [...BOTS];
+
+  if (filter === 'ingame') list = list.filter(b => b.inGame);
+  else if (filter === 'idle') list = list.filter(b => !b.inGame);
+  else if (filter === 'low') list = list.filter(b => (b.balance || 0) < 20);
+
+  if (search) {
+    list = list.filter(b =>
+      String(b.id).toLowerCase().includes(search) ||
+      String(b.username || '').toLowerCase().includes(search)
+    );
+  }
+
+  $('botCount').textContent = list.length;
+
+  if (!list.length) {
+    box.innerHTML = '<div class="empty" style="grid-column:1/-1">No bots match your filter.</div>';
+    return;
+  }
+
+  box.innerHTML = list.map(b => renderBotCard(b)).join('');
+
+  box.querySelectorAll('[data-bot-action]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.botAction;
+      const botId = btn.dataset.id;
+      handleBotAction(action, botId);
+    });
+  });
+
+  box.querySelectorAll('.bot-balance-input').forEach(inp => {
+    inp.addEventListener('keypress', e => {
+      if (e.key === 'Enter') {
+        const botId = inp.dataset.id;
+        setBotBalance(botId, parseFloat(inp.value));
+      }
+    });
+  });
+}
+
+function renderBotCard(b) {
+  const bal = Number(b.balance) || 0;
+  const low = bal < 20;
+  const status = GAME_INFO?.status20 || 'lobby';
+  const canForceWin = b.inGame && status === 'running';
+
+  return `
+    <div class="bot-card ${b.inGame ? 'in-game' : ''} ${low ? 'low-bal' : ''}">
+      <div class="bot-head">
+        <div>
+          <div class="bot-id">${esc(b.id)}</div>
+          <div class="bot-name">${esc(b.username || '—')}</div>
+        </div>
+        <div>
+          ${b.inGame
+            ? `<span class="bot-badge badge-ingame">IN GAME</span>`
+            : `<span class="bot-badge badge-idle">IDLE</span>`}
+          ${low ? `<span class="bot-badge badge-low" style="margin-left:4px">LOW</span>` : ''}
+        </div>
+      </div>
+
+      <div class="bot-balance">
+        <span class="lbl">Balance</span>
+        <span class="val">${fmt(bal)} ETB</span>
+      </div>
+
+      <div class="bot-info">
+        ${b.inGame
+          ? `Card #<b>${esc(b.cardNumber || '—')}</b> · Last win game <b>#${b.lastWinGame || 0}</b>`
+          : `Not currently in a game`}
+      </div>
+
+      <div class="bot-actions">
+        <input type="number" class="bot-balance-input" data-id="${esc(b.id)}"
+               placeholder="Set bal." value="${bal}" min="0" step="1" />
+        <button class="btn btn-sm btn-primary" data-bot-action="set-balance" data-id="${esc(b.id)}">Set</button>
+        <button class="btn btn-sm btn-gold" data-bot-action="reset-1000" data-id="${esc(b.id)}">Reset 1000</button>
+        <button class="btn btn-sm ${canForceWin ? 'btn-success' : ''}"
+                data-bot-action="force-win" data-id="${esc(b.id)}"
+                ${canForceWin ? '' : 'disabled title="Bot must be in game and game must be running"'}>
+          ⚡ Force Win
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   BOT ACTIONS
+   ============================================================ */
+async function handleBotAction(action, botId) {
+  if (action === 'set-balance') {
+    const inp = document.querySelector(`.bot-balance-input[data-id="${CSS.escape(botId)}"]`);
+    const val = parseFloat(inp?.value);
+    if (isNaN(val) || val < 0) return toast('Invalid balance', 'error');
+    await setBotBalance(botId, val);
+  }
+  else if (action === 'reset-1000') {
+    await setBotBalance(botId, 1000);
+  }
+  else if (action === 'force-win') {
+    await forceBotWin(botId);
+  }
+}
+
+async function setBotBalance(botId, newBalance) {
+  try {
+    await apiPost('/admin/bot-reset-balance', { botId, newBalance });
+    toast(`Bot ${botId} balance set to ${fmt(newBalance)} ETB`, 'success');
+    await loadStatus();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+async function forceBotWin(botId) {
+  if (!confirm(`Force bot ${botId} to win the current game?`)) return;
+  try {
+    const r = await apiPost('/admin/bot-force-win', { botId });
+    toast(r.message || `Bot ${botId} forced to win`, 'success');
+    await loadStatus();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+/* ============================================================
+   BULK ACTIONS
+   ============================================================ */
+async function bulkReset(targetFn, label) {
+  const amt = parseFloat($('bulkResetAmount').value);
+  if (isNaN(amt) || amt < 0) return toast('Invalid reset amount', 'error');
+
+  const targets = BOTS.filter(targetFn);
+  if (!targets.length) return toast('No matching bots', 'info');
+
+  if (!confirm(`Reset ${targets.length} bot(s) balance to ${fmt(amt)} ETB?`)) return;
+
+  let success = 0, failed = 0;
+  const btn = event?.target;
+  if (btn) { btn.disabled = true; btn.textContent = 'Working…'; }
+
+  for (const b of targets) {
+    try {
+      await apiPost('/admin/bot-reset-balance', { botId: b.id, newBalance: amt });
+      success++;
+    } catch { failed++; }
+  }
+
+  toast(`${label}: ${success} succeeded, ${failed} failed`, failed ? 'error' : 'success');
+  await loadStatus();
+}
+
+/* ============================================================
+   HISTORY
+   ============================================================ */
+async function loadHistory() {
+  const box = $('histList');
+  box.innerHTML = '<div class="loading">Loading…</div>';
+  try {
+    const d = await apiGet('/admin/bot-history', {
+      from: $('histFrom').value,
+      to: $('histTo').value
+    });
+    const hist = (d.history || []).slice().reverse();
+
+    if (!hist.length) {
+      box.innerHTML = '<div class="empty">No bot win history yet.</div>';
+      return;
+    }
+
+    box.innerHTML = `<table>
+      <thead><tr><th>Game #</th><th>Bot ID</th><th>Stake</th><th>Prize Won</th><th>Date</th></tr></thead>
+      <tbody>${hist.map(h => `
+        <tr>
+          <td class="mono">#${esc(h.gameNumber)}</td>
+          <td class="mono">${esc(h.botId)}</td>
+          <td class="amount">${fmt(h.stake)}</td>
+          <td class="amount">${fmt(h.prizeWon)}</td>
+          <td>${new Date(h.date).toLocaleString()}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+  } catch (e) {
+    box.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`;
+  }
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(b =>
+    b.classList.toggle('active', b.dataset.tab === name)
+  );
+  document.querySelectorAll('.tab-panel').forEach(p =>
+    p.classList.toggle('hidden', p.id !== 'tab-' + name)
+  );
+  if (name === 'control') loadStatus();
+  else if (name === 'history') loadHistory();
+}
+
+/* ============================================================
+   AUTO-REFRESH
+   ============================================================ */
+function startLive() {
+  stopLive();
+  loadStatus();
+  refreshTimer = setInterval(() => {
+    if ($('autoRefresh')?.checked && !document.hidden) {
+      loadStatus();
+    }
+  }, 3000);
+}
+function stopLive() {
+  if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
+}
+
+/* ============================================================
+   EVENT BINDINGS
+   ============================================================ */
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+$('refreshBtn').addEventListener('click', loadStatus);
+$('filterSelect').addEventListener('change', renderBots);
+$('searchInput').addEventListener('input', renderBots);
+$('histRefresh').addEventListener('click', loadHistory);
+
+$('bulkResetAllBtn').addEventListener('click', e => {
+  bulkReset(() => true, 'Reset ALL');
+});
+$('bulkResetInGameBtn').addEventListener('click', e => {
+  bulkReset(b => b.inGame, 'Reset IN-GAME');
+});
+
+$('secretSubmit').addEventListener('click', async () => {
+  const val = $('secretInput').value.trim();
+  if (!val) {
+    const err = $('gateError');
+    err.textContent = 'Please enter the secret';
+    err.classList.remove('hidden');
+    return;
+  }
+  const ok = await unlockWithSecret(val);
+  if (!ok) {
+    const err = $('gateError');
+    err.textContent = 'Invalid secret. Please check your ADMIN_SECRET env var.';
+    err.classList.remove('hidden');
+  } else {
+    switchTab('control');
+  }
+});
+
+$('secretInput').addEventListener('keypress', e => {
+  if (e.key === 'Enter') $('secretSubmit').click();
+});
+
+$('logoutBtn').addEventListener('click', () => {
+  stopLive();
+  sessionStorage.removeItem('bot_secret');
+  SECRET = '';
+  BOTS = [];
+  location.reload();
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+(async function init() {
+  $('histFrom').value = daysAgo(7);
+  $('histTo').value = today();
+
+  // Support ?secret=... in URL
+  const urlSecret = new URLSearchParams(location.search).get('secret');
+  if (urlSecret) {
+    const ok = await unlockWithSecret(urlSecret);
+    if (ok) { switchTab('control'); return; }
+  }
+
+  // Try stored secret
+  if (SECRET) {
+    const ok = await unlockWithSecret(SECRET);
+    if (ok) { switchTab('control'); return; }
+    SECRET = '';
+    sessionStorage.removeItem('bot_secret');
+  }
+
+  showGate();
+})();
+</script>
+</body>
+</html>
