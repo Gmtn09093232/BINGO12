@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0" />
+<meta name="color-scheme" content="dark" />
+<title>Admin — DOT BINGO</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  background:#040B16;color:#e6e9ef;
+  font:14px/1.5 Arial,Helvetica,sans-serif;
+  min-height:100vh;padding:24px 12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+}
+a{color:#3b82f6;text-decoration:none}
+button{font-family:inherit;font-size:13px;cursor:pointer}
+.hidden{display:none!important}
+
+.wrap{width:100%;max-width:420px;margin:0 auto}
+
+.brand{text-align:center;margin-bottom:20px}
+.brand h1{font-size:1.6rem;font-weight:900;color:#fbbf24;letter-spacing:2px}
+.brand .sub{font-size:12px;color:#8b95a3;letter-spacing:1px;margin-top:2px}
+
+.card{
+  background:#0A1424;border:1px solid #1B2A41;border-radius:12px;
+  padding:18px 16px;
+}
+
+.tabs{display:flex;background:#040B16;border:1px solid #1B2A41;border-radius:8px;padding:4px;gap:4px;margin-bottom:16px}
+.tab{
+  flex:1;padding:9px 0;border-radius:6px;font-weight:bold;font-size:13px;
+  background:none;border:1px solid transparent;color:#8b95a3;
+  transition:background .15s,color .15s;
+}
+.tab.active{background:#3b82f6;color:#fff;border-color:#3b82f6}
+
+.banner{
+  border-radius:8px;padding:10px 12px;font-size:13px;font-weight:bold;
+  margin-bottom:14px;text-align:center;
+}
+.banner.error{background:#3b0d0d;border:1px solid #7f1d1d;color:#fca5a5}
+.banner.success{background:#053a2a;border:1px solid #065f46;color:#6ee7b7}
+
+.field{margin-bottom:12px}
+.field label{display:block;font-weight:bold;font-size:12px;color:#8b95a3;margin-bottom:5px}
+input,select{
+  width:100%;padding:10px 12px;
+  background:#040B16;border:1px solid #1B2A41;color:#e6e9ef;
+  font-size:14px;border-radius:6px;font-family:inherit;
+}
+input:focus,select:focus{outline:none;border-color:#3b82f6}
+input::placeholder{color:#4b5563}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8b95a3 50%),linear-gradient(135deg,#8b95a3 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px}
+
+.pin-wrap{position:relative}
+.pin-wrap input{padding-right:64px;letter-spacing:2px}
+.pin-toggle{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  background:#112240;border:1px solid #1B2A41;color:#fbbf24;
+  padding:4px 10px;font-size:11px;font-weight:bold;border-radius:4px;
+}
+.pin-toggle:active{background:#1B2A41}
+
+.section-title{
+  font-size:11px;font-weight:bold;color:#fbbf24;letter-spacing:1px;
+  text-transform:uppercase;margin:16px 0 8px;
+  padding-top:12px;border-top:1px solid #1B2A41;
+}
+
+.hint{font-size:11px;color:#8b95a3;margin-top:4px;line-height:1.4}
+
+.btn-primary{
+  width:100%;padding:12px;margin-top:6px;
+  background:#3b82f6;color:#fff;border:1px solid #3b82f6;
+  font-weight:bold;font-size:14px;border-radius:8px;
+}
+.btn-primary:active{background:#2563eb}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed}
+
+.footer{text-align:center;margin-top:16px;font-size:12px;color:#8b95a3}
+.footer a{color:#fbbf24;font-weight:bold}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="brand">
+    <h1>DOT BINGO</h1>
+    <div class="sub">ADMIN PANEL</div>
+  </div>
+
+  <div class="card">
+
+    <div class="tabs">
+      <button class="tab active" data-tab="login" id="tabLogin">Sign In</button>
+      <button class="tab" data-tab="register" id="tabRegister">Register</button>
+    </div>
+
+    <div id="statusBanner" class="banner hidden"></div>
+
+    <!-- ================= LOGIN ================= -->
+    <form id="loginForm" class="form" novalidate>
+      <div class="field">
+        <label for="loginPhone">Phone Number</label>
+        <input type="tel" id="loginPhone" placeholder="09xxxxxxxx" inputmode="numeric" maxlength="10" autocomplete="tel" required>
+      </div>
+      <div class="field">
+        <label for="loginPin">PIN</label>
+        <div class="pin-wrap">
+          <input type="password" id="loginPin" placeholder="••••••" inputmode="numeric" maxlength="6" autocomplete="current-password" required>
+          <button type="button" class="pin-toggle" data-target="loginPin">Show</button>
+        </div>
+      </div>
+      <button type="submit" class="btn-primary" id="loginBtn">Sign In</button>
+    </form>
+
+    <!-- ================= REGISTER ================= -->
+    <form id="registerForm" class="form hidden" novalidate>
+
+      <div class="field">
+        <label for="regName">Full Name</label>
+        <input type="text" id="regName" placeholder="e.g. John Doe" autocomplete="name" required>
+      </div>
+
+      <div class="field">
+        <label for="regPhone">Phone Number</label>
+        <input type="tel" id="regPhone" placeholder="09xxxxxxxx" inputmode="numeric" maxlength="10" autocomplete="tel" required>
+      </div>
+
+      <div class="field">
+        <label for="regPin">PIN (4–6 digits)</label>
+        <div class="pin-wrap">
+          <input type="password" id="regPin" placeholder="••••••" inputmode="numeric" maxlength="6" autocomplete="new-password" required>
+          <button type="button" class="pin-toggle" data-target="regPin">Show</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="regConfirmPin">Confirm PIN</label>
+        <div class="pin-wrap">
+          <input type="password" id="regConfirmPin" placeholder="••••••" inputmode="numeric" maxlength="6" autocomplete="new-password" required>
+          <button type="button" class="pin-toggle" data-target="regConfirmPin">Show</button>
+        </div>
+      </div>
+
+      <div class="section-title">Deposit Numbers</div>
+
+      <div class="field">
+        <label for="regPaymentType">Primary Payment Method</label>
+        <select id="regPaymentType">
+          <option value="telebirr">Telebirr</option>
+          <option value="cbebirr">CBE Birr</option>
+          <option value="mpesa">M-Pesa</option>
+        </select>
+        <div class="hint">The number for this method must be filled below. Players will send deposits to it.</div>
+      </div>
+
+      <div class="field">
+        <label for="regTelebirr">Telebirr Number</label>
+        <input type="tel" id="regTelebirr" placeholder="09xxxxxxxx" inputmode="numeric" maxlength="10">
+      </div>
+
+      <div class="field">
+        <label for="regCbebirr">CBE Birr Number</label>
+        <input type="tel" id="regCbebirr" placeholder="09xxxxxxxx" inputmode="numeric" maxlength="10">
+      </div>
+
+      <div class="field">
+        <label for="regMpesa">M-Pesa Number</label>
+        <input type="tel" id="regMpesa" placeholder="09xxxxxxxx" inputmode="numeric" maxlength="10">
+      </div>
+
+      <div class="field hidden" id="regSecretField">
+        <label for="regSecret">Registration Secret</label>
+        <input type="text" id="regSecret" placeholder="Provided by super admin" autocomplete="off">
+        <div class="hint">Required by the server. Ask the super admin for this code.</div>
+      </div>
+
+      <button type="submit" class="btn-primary" id="registerBtn">Create Admin Account</button>
+    </form>
+
+  </div>
+
+  <div class="footer">
+    <a href="/">← Back to Game</a>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+// Change this if your main admin panel is served at a different path.
+// Server currently serves:
+//   /admin            -> admin.html
+//   /admin-dashboard  -> admin-dashboard.html
+//   /super-admin      -> super-admin.html
+const AFTER_LOGIN_URL = '/admin-dashboard';
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $ = id => document.getElementById(id);
+
+let registrationRequiresSecret = false;
+
+function showBanner(msg, type = 'error') {
+  const b = $('statusBanner');
+  b.textContent = msg;
+  b.className = `banner ${type}`;
+  b.classList.remove('hidden');
+}
+
+function hideBanner() {
+  const b = $('statusBanner');
+  b.classList.add('hidden');
+  b.textContent = '';
+}
+
+function setLoading(btn, loading, originalText) {
+  btn.disabled = loading;
+  btn.textContent = loading ? 'Please wait…' : originalText;
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(b =>
+    b.classList.toggle('active', b.dataset.tab === name)
+  );
+  $('loginForm').classList.toggle('hidden', name !== 'login');
+  $('registerForm').classList.toggle('hidden', name !== 'register');
+  hideBanner();
+
+  // Focus the first field of the active form
+  if (name === 'login') $('loginPhone').focus();
+  else $('regName').focus();
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+async function init() {
+  // 1. If already logged in, redirect
+  try {
+    const r = await fetch('/admin/session');
+    if (r.ok) {
+      const d = await r.json();
+      if (d.success) {
+        window.location.href = AFTER_LOGIN_URL;
+        return;
+      }
+    }
+  } catch {}
+
+  // 2. Check if registration requires a secret
+  try {
+    const r = await fetch('/admin/registration-config');
+    const d = await r.json();
+    registrationRequiresSecret = !!d.requiresSecret;
+    if (registrationRequiresSecret) {
+      $('regSecretField').classList.remove('hidden');
+    }
+  } catch {}
+
+  // 3. Tabs
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // 4. PIN show/hide toggles
+  document.querySelectorAll('.pin-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = $(btn.dataset.target);
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+    });
+  });
+
+  // 5. Forms
+  $('loginForm').addEventListener('submit', handleLogin);
+  $('registerForm').addEventListener('submit', handleRegister);
+
+  // 6. Digits-only guard for phone & pin inputs
+  ['loginPhone','loginPin','regPhone','regPin','regConfirmPin',
+   'regTelebirr','regCbebirr','regMpesa'].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      el.value = el.value.replace(/\D/g, '');
+    });
+  });
+}
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+async function handleLogin(e) {
+  e.preventDefault();
+  hideBanner();
+
+  const phone = $('loginPhone').value.trim();
+  const pin   = $('loginPin').value.trim();
+
+  if (!/^(09|07)\d{8}$/.test(phone))
+    return showBanner('Enter a valid phone number (09xxxxxxxx or 07xxxxxxxx)');
+  if (!/^\d{4,6}$/.test(pin))
+    return showBanner('PIN must be 4–6 digits');
+
+  const btn = $('loginBtn');
+  const orig = btn.textContent;
+  setLoading(btn, true, orig);
+
+  try {
+    const r = await fetch('/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone, pin })
+    });
+    const d = await r.json();
+    if (d.success) {
+      showBanner(`Welcome, ${d.admin.name}! Redirecting…`, 'success');
+      setTimeout(() => { window.location.href = AFTER_LOGIN_URL; }, 700);
+    } else {
+      showBanner(d.error || 'Invalid phone or PIN');
+      setLoading(btn, false, orig);
+    }
+  } catch {
+    showBanner('Network error — please try again');
+    setLoading(btn, false, orig);
+  }
+}
+
+/* ============================================================
+   REGISTER
+   ============================================================ */
+async function handleRegister(e) {
+  e.preventDefault();
+  hideBanner();
+
+  const name         = $('regName').value.trim();
+  const phone        = $('regPhone').value.trim();
+  const pin          = $('regPin').value.trim();
+  const confirmPin   = $('regConfirmPin').value.trim();
+  const paymentType  = $('regPaymentType').value;
+  const telebirr     = $('regTelebirr').value.trim();
+  const cbebirr      = $('regCbebirr').value.trim();
+  const mpesa        = $('regMpesa').value.trim();
+  const secret       = $('regSecret').value.trim();
+
+  if (!name)
+    return showBanner('Full name is required');
+  if (!/^(09|07)\d{8}$/.test(phone))
+    return showBanner('Enter a valid phone number (09xxxxxxxx or 07xxxxxxxx)');
+  if (!/^\d{4,6}$/.test(pin))
+    return showBanner('PIN must be 4–6 digits');
+  if (pin !== confirmPin)
+    return showBanner('PINs do not match');
+
+  // Require the number corresponding to the selected primary method
+  const methodLabels = { telebirr: 'Telebirr', cbebirr: 'CBE Birr', mpesa: 'M-Pesa' };
+  const methodNumbers = { telebirr, cbebirr, mpesa };
+  const primaryNumber = methodNumbers[paymentType];
+  if (!primaryNumber)
+    return showBanner(`Please enter the ${methodLabels[paymentType]} number for your primary method`);
+  if (!/^(09|07)\d{8}$/.test(primaryNumber))
+    return showBanner(`${methodLabels[paymentType]} number must be a valid Ethiopian phone number`);
+
+  // Validate any optional extra numbers if filled
+  for (const [key, val] of Object.entries(methodNumbers)) {
+    if (key === paymentType) continue;
+    if (val && !/^(09|07)\d{8}$/.test(val))
+      return showBanner(`${methodLabels[key]} number must be a valid Ethiopian phone number`);
+  }
+
+  if (registrationRequiresSecret && !secret)
+    return showBanner('Registration secret is required');
+
+  const payload = {
+    name,
+    phone,
+    pin,
+    confirm_pin: confirmPin,
+    payment_type: paymentType,
+    deposit_number: primaryNumber,
+    telebirr_number: telebirr || null,
+    cbebirr_number: cbebirr || null,
+    mpesa_number: mpesa || null
+  };
+  if (secret) payload.registration_secret = secret;
+
+  const btn = $('registerBtn');
+  const orig = btn.textContent;
+  setLoading(btn, true, orig);
+
+  try {
+    const r = await fetch('/admin/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if (d.success) {
+      // Auto-switch to login tab with phone prefilled
+      $('loginPhone').value = phone;
+      $('loginPin').value = '';
+      $('loginPin').type = 'password';
+      switchTab('login');
+      showBanner('Account created! Please sign in.', 'success');
+      $('loginPin').focus();
+      setLoading(btn, false, orig);
+    } else {
+      showBanner(d.error || 'Registration failed');
+      setLoading(btn, false, orig);
+    }
+  } catch {
+    showBanner('Network error — please try again');
+    setLoading(btn, false, orig);
+  }
+}
+
+/* ============================================================
+   GO
+   ============================================================ */
+init();
+</script>
+</body>
+</html>
