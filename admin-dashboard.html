@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0" />
+<meta name="color-scheme" content="dark" />
+<title>Admin Dashboard — WIN BINGO</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#040B16;color:#e6e9ef;font:13px/1.5 Arial,Helvetica,sans-serif;min-height:100vh;padding-bottom:40px}
+a{color:#3b82f6;text-decoration:none}
+button{font-family:inherit;font-size:12px;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:13px}
+.hidden{display:none!important}
+.mono{font-family:"Courier New",monospace}
+
+.header{position:sticky;top:0;z-index:50;background:#0A1424;border-bottom:1px solid #1B2A41;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-size:1rem;font-weight:900;color:#fbbf24;letter-spacing:1px;line-height:1.1}
+.brand-sub{display:block;font-size:9px;color:#8b95a3;letter-spacing:2px;font-weight:bold}
+.header-right{display:flex;align-items:center;gap:8px}
+.auth-badge{font-size:11px;background:#112240;border:1px solid #1B2A41;color:#fbbf24;padding:4px 10px;border-radius:10px;font-weight:bold;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn-logout{background:#3b0d0d;color:#fca5a5;border:1px solid #7f1d1d;padding:5px 10px;font-weight:bold;border-radius:5px;font-size:11px}
+
+.tabs{display:flex;gap:4px;padding:8px 10px;background:#0A1424;border-bottom:1px solid #1B2A41;overflow-x:auto;position:sticky;top:56px;z-index:49}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:7px 14px;background:#040B16;border:1px solid #1B2A41;color:#8b95a3;font-weight:bold;border-radius:6px;white-space:nowrap;font-size:12px}
+.tab.active{background:#3b82f6;color:#fff;border-color:#3b82f6}
+
+.container{max-width:1100px;margin:0 auto;padding:14px 10px}
+.panel{background:#0A1424;border:1px solid #1B2A41;border-radius:10px;padding:14px;margin-bottom:14px}
+.panel-title{font-size:13px;font-weight:bold;color:#fbbf24;margin-bottom:10px;letter-spacing:.5px;text-transform:uppercase}
+
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:120px}
+.field label{font-size:11px;color:#8b95a3;font-weight:bold}
+.field input,.field select,.field textarea{background:#040B16;border:1px solid #1B2A41;color:#e6e9ef;padding:7px 9px;border-radius:5px;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#3b82f6}
+
+.btn{background:#112240;border:1px solid #1B2A41;color:#e6e9ef;padding:6px 12px;font-weight:bold;border-radius:5px;font-size:12px}
+.btn:active{background:#1B2A41}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:#3b82f6;border-color:#3b82f6;color:#fff}
+.btn-primary:active{background:#2563eb}
+.btn-gold{background:#fbbf24;border-color:#fbbf24;color:#111}
+.btn-danger{background:#3b0d0d;border-color:#7f1d1d;color:#fca5a5}
+.btn-success{background:#065f46;border-color:#065f46;color:#6ee7b7}
+.btn-sm{padding:4px 8px;font-size:11px}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.stat{background:#040B16;border:1px solid #1B2A41;border-radius:8px;padding:10px}
+.stat .lbl{font-size:10px;color:#8b95a3;font-weight:bold;letter-spacing:.5px;text-transform:uppercase}
+.stat .val{font-size:1.15rem;font-weight:900;color:#fbbf24;margin-top:3px;font-family:"Courier New",monospace}
+.stat.green .val{color:#10b981}
+.stat.red .val{color:#ef4444}
+.stat.blue .val{color:#3b82f6}
+
+.table-wrap{overflow-x:auto;border:1px solid #1B2A41;border-radius:8px;background:#040B16}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:600px}
+th{background:#112240;color:#8b95a3;font-weight:bold;padding:8px 10px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #1B2A41;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid #1B2A41;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#0A1424}
+.amount{color:#fbbf24;font-weight:bold;font-family:"Courier New",monospace}
+.status-pending{color:#fbbf24}
+.status-approved{color:#10b981}
+.status-rejected{color:#ef4444}
+
+.proof-link{color:#3b82f6;text-decoration:underline;font-size:11px;font-weight:bold}
+.invite-box{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#040B16;border:1px solid #1B2A41;padding:10px 12px;border-radius:8px;margin-bottom:10px}
+.invite-code{font-family:"Courier New",monospace;color:#fbbf24;font-weight:900;font-size:14px}
+.invite-link{font-family:"Courier New",monospace;color:#93c5fd;font-size:11px;word-break:break-all;flex:1}
+
+.empty{text-align:center;color:#8b95a3;padding:24px;font-size:12px}
+.loading{text-align:center;color:#8b95a3;padding:20px;font-size:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:8px;font-weight:bold;font-size:12px;z-index:9999;max-width:90%;text-align:center;display:none}
+.toast.show{display:block}
+.toast.success{background:#065f46;color:#6ee7b7;border:1px solid #065f46}
+.toast.error{background:#3b0d0d;color:#fca5a5;border:1px solid #7f1d1d}
+.toast.info{background:#1e3a8a;color:#93c5fd;border:1px solid #1e3a8a}
+
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);display:none;z-index:2000;overflow-y:auto;padding:20px 10px}
+.modal.active{display:block}
+.modal-card{background:#0A1424;border:1px solid #1B2A41;border-radius:10px;max-width:460px;margin:20px auto;padding:16px}
+.modal-title{font-size:14px;font-weight:bold;color:#fbbf24;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #1B2A41}
+.modal-actions{display:flex;gap:8px;margin-top:14px}
+.modal-actions .btn{flex:1;padding:9px}
+</style>
+</head>
+<body>
+
+<div id="loadingScreen" class="loading" style="padding-top:80px">Checking session…</div>
+
+<div id="app" class="hidden">
+  <div class="header">
+    <div class="brand">WIN BINGO<span class="brand-sub">ADMIN DASHBOARD</span></div>
+    <div class="header-right">
+      <div class="auth-badge" id="authBadge">—</div>
+      <button class="btn-logout" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="overview">Overview</button>
+    <button class="tab" data-tab="deposits">Deposits</button>
+    <button class="tab" data-tab="withdrawals">Withdrawals</button>
+    <button class="tab" data-tab="players">Players</button>
+    <button class="tab" data-tab="commissions">Commissions</button>
+  </div>
+
+  <div class="container">
+
+    <!-- OVERVIEW -->
+    <div id="tab-overview" class="tab-panel">
+      <div class="panel">
+        <div class="panel-title">Your Invite Link</div>
+        <div class="invite-box">
+          <span class="invite-code" id="inviteCode">—</span>
+          <span class="invite-link" id="inviteLink">—</span>
+          <button class="btn btn-sm btn-gold" id="copyInviteBtn">Copy Link</button>
+        </div>
+        <div style="font-size:11px;color:#8b95a3">Share this link so new players join under your account.</div>
+      </div>
+
+      <div class="panel">
+        <div class="row-between" style="margin-bottom:10px">
+          <div class="panel-title" style="margin:0">Statistics</div>
+          <button class="btn btn-primary btn-sm" id="statsRefresh">Refresh</button>
+        </div>
+        <div id="statsBox" class="stat-grid"><div class="loading">Loading…</div></div>
+      </div>
+    </div>
+
+    <!-- DEPOSITS -->
+    <div id="tab-deposits" class="tab-panel hidden">
+      <div class="panel">
+        <div class="row-between" style="margin-bottom:10px">
+          <div class="panel-title" style="margin:0">Deposit Requests</div>
+          <div style="display:flex;gap:6px">
+            <select id="depStatus" class="btn btn-sm" style="padding:5px 8px">
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="all">All</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="depRefresh">Refresh</button>
+          </div>
+        </div>
+        <div id="depList" class="table-wrap"><div class="loading">Loading…</div></div>
+      </div>
+    </div>
+
+    <!-- WITHDRAWALS -->
+    <div id="tab-withdrawals" class="tab-panel hidden">
+      <div class="panel">
+        <div class="row-between" style="margin-bottom:10px">
+          <div class="panel-title" style="margin:0">Withdrawal Requests</div>
+          <div style="display:flex;gap:6px">
+            <select id="wrStatus" class="btn btn-sm" style="padding:5px 8px">
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="all">All</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="wrRefresh">Refresh</button>
+          </div>
+        </div>
+        <div id="wrList" class="table-wrap"><div class="loading">Loading…</div></div>
+      </div>
+    </div>
+
+    <!-- PLAYERS -->
+    <div id="tab-players" class="tab-panel hidden">
+      <div class="panel">
+        <div class="row-between" style="margin-bottom:10px">
+          <div class="panel-title" style="margin:0">Your Players (<span id="plCount">0</span>)</div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm" id="importBtn">Import Players</button>
+            <button class="btn btn-primary btn-sm" id="plRefresh">Refresh</button>
+          </div>
+        </div>
+        <div id="plList" class="table-wrap"><div class="loading">Loading…</div></div>
+      </div>
+    </div>
+
+    <!-- COMMISSIONS -->
+    <div id="tab-commissions" class="tab-panel hidden">
+      <div class="panel">
+        <div class="row-between" style="margin-bottom:10px">
+          <div class="panel-title" style="margin:0">Earnings & Commissions</div>
+          <button class="btn btn-primary btn-sm" id="commRefresh">Refresh</button>
+        </div>
+        <div id="commStats" class="stat-grid" style="margin-bottom:12px"></div>
+        <div class="row" style="margin-bottom:12px">
+          <button class="btn btn-gold" id="requestWrBtn">Request Payout</button>
+        </div>
+        <div id="commList" class="table-wrap"><div class="loading">Loading…</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="modal-title" id="modalTitle">Title</div>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="modalConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let CURRENT_ADMIN = null;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+
+let toastTimer = null;
+function toast(msg, type = 'info') {
+  let el = document.querySelector('.toast');
+  if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); }
+  el.textContent = msg;
+  el.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+async function apiGet(path) {
+  const r = await fetch(path, { credentials: 'same-origin' });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { location.href = '/admin-auth'; throw new Error('Session expired'); }
+  if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+  return d;
+}
+async function apiPost(path, body = {}) {
+  const r = await fetch(path, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { location.href = '/admin-auth'; throw new Error('Session expired'); }
+  if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+  return d;
+}
+
+/* ---------- TABS ---------- */
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + name));
+  if (name === 'overview') loadOverview();
+  else if (name === 'deposits') loadDeposits();
+  else if (name === 'withdrawals') loadWithdrawals();
+  else if (name === 'players') loadPlayers();
+  else if (name === 'commissions') loadCommissions();
+}
+
+/* ---------- OVERVIEW ---------- */
+async function loadOverview() {
+  const box = $('statsBox');
+  box.innerHTML = '<div class="loading">Loading…</div>';
+  try {
+    const { stats } = await apiGet('/admin/stats');
+    box.innerHTML = `
+      <div class="stat blue"><div class="lbl">Players</div><div class="val">${fmt(stats.playerCount)}</div></div>
+      <div class="stat"><div class="lbl">Available Earnings</div><div class="val">${fmt(stats.availableBalance)}</div></div>
+      <div class="stat green"><div class="lbl">Total Earned</div><div class="val">${fmt(stats.totalEarned)}</div></div>
+      <div class="stat"><div class="lbl">Holding Balance</div><div class="val">${fmt(stats.depositBalance)}</div></div>
+      <div class="stat green"><div class="lbl">Total Deposits</div><div class="val">${fmt(stats.totalDeposits)}</div></div>
+      <div class="stat"><div class="lbl">Today Deposits</div><div class="val">${fmt(stats.todayDeposits)}</div></div>
+      <div class="stat red"><div class="lbl">Total Withdrawals</div><div class="val">${fmt(stats.totalWithdrawals)}</div></div>
+      <div class="stat red"><div class="lbl">Pending Deposits</div><div class="val">${fmt(stats.pendingDeposits)}</div></div>
+      <div class="stat red"><div class="lbl">Pending Withdrawals</div><div class="val">${fmt(stats.pendingWithdrawals)}</div></div>
+    `;
+  } catch (e) { box.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; }
+}
+
+/* ---------- DEPOSITS ---------- */
+async function loadDeposits() {
+  const box = $('depList');
+  box.innerHTML = '<div class="loading">Loading…</div>';
+  try {
+    const status = $('depStatus').value;
+    const d = await apiGet(`/admin/deposits?status=${encodeURIComponent(status)}`);
+    const reqs = d.requests || [];
+    if (!reqs.length) { box.innerHTML = '<div class="empty">No deposit requests.</div>'; return; }
+    box.innerHTML = `<table>
+      <thead><tr><th>Player</th><th>Amount</th><th>Method</th><th>Phone</th><th>Proof</th><th>Status</th><th>Date</th><th></th></tr></thead>
+      <tbody>${reqs.map(r => `
+        <tr>
+          <td>${esc(r.username)}<br><span class="mono" style="font-size:10px;color:#8b95a3">${esc(r.telegram_id)}</span></td>
+          <td class="amount">${fmt(r.amount)}</td>
+          <td>${esc(r.payment_type || '—')}</td>
+          <td class="mono">${esc(r.phone || '—')}</td>
+          <td>${r.proof_photo_url ? `<a class="proof-link" href="${esc(r.proof_photo_url)}" target="_blank">View Photo</a>` : '—'}</td>
+          <td class="status-${r.status}">${esc(r.status)}</td>
+          <td>${new Date(r.created_at).toLocaleString()}</td>
+          <td style="white-space:nowrap">
+            ${r.status === 'pending' ? `
+              <button class="btn btn-sm btn-success" data-dep="approve" data-id="${r.id}">Approve</button>
+              <button class="btn btn-sm btn-danger" data-dep="reject" data-id="${r.id}">Reject</button>
+            ` : ''}
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+    box.querySelectorAll('[data-dep]').forEach(btn => {
+      btn.addEventListener('click', () => processDeposit(btn.dataset.dep, parseInt(btn.dataset.id, 10)));
+    });
+  } catch (e) { box.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; }
+}
+
+async function processDeposit(action, requestId) {
+  if (!confirm(`Are you sure you want to ${action} this deposit request?`)) return;
+  try {
+    await apiPost('/admin/process-deposit', { requestId, action });
+    toast(`Deposit ${action}d`, 'success');
+    loadDeposits();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+/* ---------- WITHDRAWALS ---------- */
+async function loadWithdrawals() {
+  const box = $('wrList');
+  box.innerHTML = '<div class="loading">Loading…</div>';
+  try {
+    const status = $('wrStatus').value;
+    const d = await apiGet(`/admin/withdrawals?status=${encodeURIComponent(status)}`);
+    const reqs = d.requests || [];
+    if (!reqs.length) { box.innerHTML = '<div class="empty">No withdrawal requests.</div>'; return; }
+    box.innerHTML = `<table>
+      <thead><tr><th>Player</th><th>Amount</th><th>Method</th><th>Phone</th><th>Receiver</th><th>Status</th><th>Date</th><th></th></tr></thead>
+      <tbody>${reqs.map(r => `
+        <tr>
+          <td>${esc(r.username)}<br><span class="mono" style="font-size:10px;color:#8b95a3">${esc(r.telegram_id)}</span></td>
+          <td class="amount">${fmt(r.amount)}</td>
+          <td>${esc(r.withdrawal_type || '—')}</td>
+          <td class="mono">${esc(r.phone_number || '—')}</td>
+          <td>${esc(r.receiver_name || '—')}</td>
+          <td class="status-${r.status}">${esc(r.status)}</td>
+          <td>${new Date(r.created_at).toLocaleString()}</td>
+          <td style="white-space:nowrap">
+            ${r.status === 'pending' ? `
+              <button class="btn btn-sm btn-success" data-wr="approve" data-id="${r.id}">Approve</button>
+              <button class="btn btn-sm btn-danger" data-wr="reject" data-id="${r.id}">Reject</button>
+            ` : ''}
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+    box.querySelectorAll('[data-wr]').forEach(btn => {
+      btn.addEventListener('click', () => processWithdrawal(btn.dataset.wr, parseInt(btn.dataset.id, 10)));
+    });
+  } catch (e) { box.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; }
+}
+
+async function processWithdrawal(action, requestId) {
+  if (!confirm(`Are you sure you want to ${action} this withdrawal request?`)) return;
+  try {
+    await apiPost('/admin/process-withdrawal', { requestId, action });
+    toast(`Withdrawal ${action}d`, 'success');
+    loadWithdrawals();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+/* ---------- PLAYERS ---------- */
+async function loadPlayers() {
+  const box = $('plList');
+  box.innerHTML = '<div class="loading">Loading…</div>';
+  try {
+    const d = await apiGet('/admin/players');
+    const players = d.players || [];
+    $('plCount').textContent = players.length;
+    if (!players.length) { box.innerHTML = '<div class="empty">No players yet.</div>'; return; }
+    box.innerHTML = `<table>
+      <thead><tr><th>Telegram ID</th><th>Username</th><th>Balance</th><th>Invite Code</th><th></th></tr></thead>
+      <tbody>${players.map(p => `
+        <tr>
+          <td class="mono">${esc(p.telegram_id)}</td>
+          <td>${esc(p.username)}${p.telegram_handle ? ` <span style="color:#8b95a3">@${esc(p.telegram_handle)}</span>` : ''}</td>
+          <td class="amount">${fmt(p.balance)}</td>
+          <td class="mono">${esc(p.invite_code || '—')}</td>
+          <td style="white-space:nowrap">
+            <button class="btn btn-sm btn-success" data-pl="add" data-id="${esc(p.telegram_id)}">+ Add</button>
+            <button class="btn btn-sm btn-danger" data-pl="sub" data-id="${esc(p.telegram_id)}">- Sub</button>
+            <button class="btn btn-sm" data-pl="set" data-id="${esc(p.telegram_id)}">Set</button>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+    box.querySelectorAll('[data-pl]').forEach(btn => {
+      btn.addEventListener('click', () => openPlayerBalanceModal(btn.dataset.pl, btn.dataset.id));
+    });
+  } catch (e) { box.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; }
+}
+
+function openPlayerBalanceModal(mode, telegramId) {
+  $('modalTitle').textContent = mode === 'set' ? 'Set Player Balance' : mode === 'add' ? 'Add Balance' : 'Subtract Balance';
+  $('modalBody').innerHTML = `
+    <div style="font-size:12px;color:#8b95a3;margin-bottom:10px">Player Telegram ID: <b class="mono">${esc(telegramId)}</b></div>
+    <div class="field">
+      <label>Amount (ETB)</label>
+      <input type="number" id="balAmount" min="0" step="0.01" placeholder="e.g. 50" />
+    </div>
+  `;
+  $('modalConfirm').textContent = 'Apply';
+  $('modalConfirm').onclick = async () => {
+    const amt = parseFloat($('balAmount').value);
+    if (isNaN(amt) || amt < 0) return toast('Enter a valid amount', 'error');
+    try {
+      if (mode === 'set') {
+        await apiPost('/admin/set-balance', { userId: telegramId, newBalance: amt });
+      } else {
+        await apiPost('/admin/update-player-balance', {
+          telegramId,
+          amount: amt,
+          operation: mode
+        });
+      }
+      toast('Balance updated', 'success');
+      closeModal();
+      loadPlayers();
+    } catch (e) { toast(e.message, 'error'); }
+  };
+  openModal();
+}
+
+function openImportModal() {
+  $('modalTitle').textContent = 'Import Players';
+  $('modalBody').innerHTML = `
+    <div class="field" style="margin-bottom:10px">
+      <label>Telegram IDs or usernames (one per line or comma-separated)</label>
+      <textarea id="importIds" rows="5" placeholder="123456789&#10;@username"></textarea>
+    </div>
+    <div style="font-size:11px;color:#8b95a3">Existing players assigned to other admins are skipped unless you tick overwrite.</div>
+    <label style="display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12px">
+      <input type="checkbox" id="importOverwrite" style="width:auto" /> Overwrite existing admin assignment
+    </label>
+  `;
+  $('modalConfirm').textContent = 'Import';
+  $('modalConfirm').onclick = async () => {
+    const raw = $('importIds').value;
+    const telegramIds = raw.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean);
+    if (!telegramIds.length) return toast('Enter at least one ID or username', 'error');
+    const overwrite = $('importOverwrite').checked;
+    try {
+      const d = await apiPost('/admin/import-players', { telegramIds, overwrite });
+      toast(d.message || 'Imported', 'success');
+      closeModal();
+      loadPlayers();
+    } catch (e) { toast(e.message, 'error'); }
+  };
+  openModal();
+}
+
+/* ---------- COMMISSIONS ---------- */
+async function loadCommissions() {
+  const statsBox = $('commStats');
+  const listBox = $('commList');
+  statsBox.innerHTML = '<div class="loading">Loading…</div>';
+  listBox.innerHTML = '<div class="loading">Loading…</div>';
+  try {
+    const d = await apiGet('/admin/live-commission');
+    const s = d.stats || {};
+    statsBox.innerHTML = `
+      <div class="stat"><div class="lbl">Pending Earnings</div><div class="val">${fmt(s.pending)}</div></div>
+      <div class="stat green"><div class="lbl">Paid</div><div class="val">${fmt(s.paid)}</div></div>
+      <div class="stat blue"><div class="lbl">Total Earned</div><div class="val">${fmt(s.totalEarned)}</div></div>
+    `;
+    const rounds = d.rounds || [];
+    if (!rounds.length) { listBox.innerHTML = '<div class="empty">No commission rounds yet.</div>'; return; }
+    listBox.innerHTML = `<table>
+      <thead><tr><th>Date</th><th>Entry Fees</th><th>Commission</th><th>Status</th></tr></thead>
+      <tbody>${rounds.map(r => `
+        <tr>
+          <td>${esc(r.date)}</td>
+          <td class="amount">${fmt(r.total_entry_fees)}</td>
+          <td class="amount">${fmt(r.commission_amount)}</td>
+          <td class="status-${r.status === 'paid' ? 'approved' : 'pending'}">${esc(r.status)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+  } catch (e) {
+    statsBox.innerHTML = '';
+    listBox.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`;
+  }
+}
+
+function openRequestWithdrawalModal() {
+  $('modalTitle').textContent = 'Request Payout';
+  $('modalBody').innerHTML = `
+    <div class="field" style="margin-bottom:10px">
+      <label>Amount (ETB)</label>
+      <input type="number" id="rwAmount" min="1" step="0.01" placeholder="e.g. 200" />
+    </div>
+    <div class="field" style="margin-bottom:10px">
+      <label>Phone Number</label>
+      <input type="tel" id="rwPhone" placeholder="09xxxxxxxx" />
+    </div>
+    <div class="field" style="margin-bottom:10px">
+      <label>Method</label>
+      <select id="rwType">
+        <option value="telebirr">Telebirr</option>
+        <option value="cbebirr">CBE Birr</option>
+        <option value="mpesa">M-Pesa</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Receiver Name</label>
+      <input type="text" id="rwName" placeholder="Full name" />
+    </div>
+  `;
+  $('modalConfirm').textContent = 'Submit';
+  $('modalConfirm').onclick = async () => {
+    const amount = parseFloat($('rwAmount').value);
+    const phone = $('rwPhone').value.trim();
+    const withdrawal_type = $('rwType').value;
+    const receiver_name = $('rwName').value.trim();
+    if (isNaN(amount) || amount <= 0) return toast('Invalid amount', 'error');
+    if (!phone) return toast('Phone required', 'error');
+    if (!receiver_name) return toast('Receiver name required', 'error');
+    try {
+      await apiPost('/admin/request-withdrawal', { amount, phone, withdrawal_type, receiver_name });
+      toast('Payout request submitted', 'success');
+      closeModal();
+      loadCommissions();
+    } catch (e) { toast(e.message, 'error'); }
+  };
+  openModal();
+}
+
+/* ---------- MODAL ---------- */
+function openModal() { $('modal').classList.add('active'); $('modalCancel').onclick = closeModal; }
+function closeModal() { $('modal').classList.remove('active'); }
+
+/* ---------- EVENT BINDINGS ---------- */
+document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+$('statsRefresh').addEventListener('click', loadOverview);
+$('depRefresh').addEventListener('click', loadDeposits);
+$('depStatus').addEventListener('change', loadDeposits);
+$('wrRefresh').addEventListener('click', loadWithdrawals);
+$('wrStatus').addEventListener('change', loadWithdrawals);
+$('plRefresh').addEventListener('click', loadPlayers);
+$('importBtn').addEventListener('click', openImportModal);
+$('commRefresh').addEventListener('click', loadCommissions);
+$('requestWrBtn').addEventListener('click', openRequestWithdrawalModal);
+
+$('copyInviteBtn').addEventListener('click', () => {
+  const link = $('inviteLink').textContent.trim();
+  if (link && link !== '—') {
+    navigator.clipboard.writeText(link).then(() => toast('Invite link copied!', 'success')).catch(() => toast('Copy failed', 'error'));
+  }
+});
+
+$('logoutBtn').addEventListener('click', async () => {
+  try { await fetch('/admin/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
+  location.href = '/admin-auth';
+});
+
+/* ---------- INIT ---------- */
+(async function init() {
+  try {
+    const r = await fetch('/admin/session', { credentials: 'same-origin' });
+    if (!r.ok) { location.href = '/admin-auth'; return; }
+    const d = await r.json();
+    if (!d.success) { location.href = '/admin-auth'; return; }
+    CURRENT_ADMIN = d.admin;
+    $('authBadge').textContent = `👤 ${CURRENT_ADMIN.name}`;
+
+    // Invite info
+    try {
+      const inv = await apiGet('/admin/invite-info');
+      $('inviteCode').textContent = inv.admin.invite_code || '—';
+      $('inviteLink').textContent = inv.admin.invite_link || '—';
+    } catch {}
+
+    $('loadingScreen').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    switchTab('overview');
+  } catch {
+    location.href = '/admin-auth';
+  }
+})();
+</script>
+</body>
+</html>
