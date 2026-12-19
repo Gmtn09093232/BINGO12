@@ -85,7 +85,6 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
 .btn-reject{background:#ef4444;color:#fff}
 .btn-reject:hover{background:#dc2626}
 
-/* ---- Deposit proof photo ---- */
 .tx-proof{margin-top:6px;display:flex;flex-direction:column;gap:5px}
 .tx-proof img{width:100%;max-height:200px;object-fit:contain;background:#0f1419;
   border:1px solid #1e293b;display:block;cursor:zoom-in}
@@ -159,6 +158,25 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
 .toast.show{display:block}
 .toast.error{background:#7f1d1d;border-color:#ef4444}
 .toast.success{background:#064e3b;border-color:#10b981}
+
+/* ---- NEW: connection bar ---- */
+.conn-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:12px;
+  border:1px solid #1e293b;background:#111827;font:bold .72rem Arial,sans-serif}
+.conn-bar .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.conn-bar.connected{border-color:#065f46}
+.conn-bar.connected .dot{background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.25)}
+.conn-bar.connected #connText{color:#4ade80}
+.conn-bar.connecting{border-color:#713f12}
+.conn-bar.connecting .dot{background:#facc15;animation:cpulse 1s infinite}
+.conn-bar.connecting #connText{color:#facc15}
+.conn-bar.disconnected{border-color:#7f1d1d}
+.conn-bar.disconnected .dot{background:#f87171;box-shadow:0 0 0 3px rgba(248,113,113,.25)}
+.conn-bar.disconnected #connText{color:#f87171}
+#connText{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conn-btn{background:#1e293b;border:1px solid #334155;color:#f8fafc;
+  font:bold .68rem Arial,sans-serif;padding:4px 9px;cursor:pointer;flex:none}
+.conn-btn:hover{background:#334155}
+@keyframes cpulse{0%,100%{opacity:1}50%{opacity:.4}}
 </style>
 </head>
 <body>
@@ -184,6 +202,14 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
           <span class="tag" id="st">LOBBY</span>
         </div>
         <span class="mut" id="count">0 players</span>
+      </div>
+
+      <!-- NEW: connection bar -->
+      <div id="connBar" class="conn-bar connecting">
+        <span class="dot"></span>
+        <span id="connText">Connecting to server…</span>
+        <button id="connRefresh" class="conn-btn" title="Re-request live data">↻</button>
+        <button id="connLogin" class="conn-btn" style="display:none" title="Go to admin login">Login</button>
       </div>
 
       <div class="live-status-card">
@@ -428,6 +454,15 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
     el._t = setTimeout(function () { el.classList.remove('show'); }, 3000);
   }
 
+  /* ---- Connection bar state ---- */
+  function setConnState(state, text, showLogin) {
+    var bar = $('connBar');
+    if (!bar) return;
+    bar.className = 'conn-bar ' + state;
+    $('connText').textContent = text || '';
+    $('connLogin').style.display = showLogin ? '' : 'none';
+  }
+
   function findUserBalance(telegramId) {
     for (var i = 0; i < users.length; i++) {
       if (String(users[i].telegramId) === String(telegramId)) {
@@ -562,6 +597,9 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
 
     if (!isDetails) lastMain = v;
     window.scrollTo(0, 0);
+
+    /* NEW: when entering live, force refresh */
+    if (v === 'live') requestLiveData();
   }
 
   function calculatePool(list, st) {
@@ -572,6 +610,7 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
   }
 
   function renderLive() {
+    if (!Array.isArray(live)) live = [];
     var list = live.filter(function (p) { return String(p.stake) === String(stake); });
     SRC.live = list;
 
@@ -852,42 +891,40 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
   /* ---------- Live Control Handlers ---------- */
   function emitControl(event, payload) {
     if (!socket || !socket.connected) {
-      toast('Socket not connected', 'error');
-      return;
+      toast('Not connected — click ↻ to reconnect', 'error');
+      return false;
     }
     socket.emit(event, payload || {});
+    return true;
   }
 
   $('ctrlStart').addEventListener('click', function () {
     if (!confirm('Force START the ' + stake + ' ETB game now?')) return;
-    emitControl('admin:startGame', { stake: Number(stake) });
-    toast('Start command sent', 'success');
+    if (emitControl('admin:startGame', { stake: Number(stake) })) toast('Start command sent', 'success');
   });
 
   $('ctrlEnd').addEventListener('click', function () {
     if (!confirm('Force END the ' + stake + ' ETB game now?')) return;
-    emitControl('admin:endGame', { stake: Number(stake) });
-    toast('End command sent', 'success');
+    if (emitControl('admin:endGame', { stake: Number(stake) })) toast('End command sent', 'success');
   });
 
   $('ctrlReset').addEventListener('click', function () {
     if (!confirm('Reset ' + stake + ' ETB room to lobby?')) return;
-    emitControl('admin:resetGame', { stake: Number(stake) });
-    toast('Reset command sent', 'success');
+    if (emitControl('admin:resetGame', { stake: Number(stake) })) toast('Reset command sent', 'success');
   });
 
   $('ctrlDrawBtn').addEventListener('click', function () {
     var n = parseInt($('ctrlDrawNum').value, 10);
     if (isNaN(n) || n < 1 || n > 75) return toast('Enter a number 1–75', 'error');
-    emitControl('admin:forceDraw', { stake: Number(stake), number: n });
-    $('ctrlDrawNum').value = '';
-    toast('Forced draw: ' + n, 'success');
+    if (emitControl('admin:forceDraw', { stake: Number(stake), number: n })) {
+      $('ctrlDrawNum').value = '';
+      toast('Forced draw: ' + n, 'success');
+    }
   });
 
   $('ctrlForceBotWin').addEventListener('click', function () {
     if (!confirm('Force a random bot to win the current 20 ETB game?')) return;
-    emitControl('admin:forceBotWin', { stake: 20 });
-    toast('Force bot win sent', 'success');
+    if (emitControl('admin:forceBotWin', { stake: 20 })) toast('Force bot win sent', 'success');
   });
 
   $('ctrlResetBots').addEventListener('click', function () {
@@ -913,9 +950,34 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
   $('ctrlBroadcastBtn').addEventListener('click', function () {
     var msg = $('ctrlMsgInput').value.trim();
     if (!msg) return toast('Enter a message', 'error');
-    emitControl('admin:broadcast', { stake: Number(stake), message: msg });
-    $('ctrlMsgInput').value = '';
-    toast('Broadcast sent', 'success');
+    if (emitControl('admin:broadcast', { stake: Number(stake), message: msg })) {
+      $('ctrlMsgInput').value = '';
+      toast('Broadcast sent', 'success');
+    }
+  });
+
+  /* ---------- Refresh button + login button ---------- */
+  function requestLiveData() {
+    if (!socket || !socket.connected) return;
+    socket.emit('admin:requestPlayers');
+    socket.emit('admin:getAllRegisteredPlayers');
+    socket.emit('admin:getWinners', { limit: ROUND_LIMIT });
+    socket.emit('admin:getDeposits');
+    socket.emit('admin:getWithdrawals');
+  }
+
+  $('connRefresh').addEventListener('click', function () {
+    if (!socket || !socket.connected) {
+      setConnState('connecting', 'Reconnecting…');
+      if (socket) socket.connect();
+      return;
+    }
+    requestLiveData();
+    toast('Refreshed live data', 'success');
+  });
+
+  $('connLogin').addEventListener('click', function () {
+    window.location.href = '/admin-auth';
   });
 
   /* ---------- Events ---------- */
@@ -927,7 +989,7 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
     for (i = 0; i < kids.length; i++) kids[i].classList.toggle('on', kids[i] === b);
     $('room').textContent = stake + ' ETB Room';
     renderLive();
-    socket.emit('admin:requestPlayers');
+    if (socket && socket.connected) socket.emit('admin:requestPlayers');
   });
 
   $('balTabs').addEventListener('click', function(e) {
@@ -937,8 +999,10 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
     var kids = this.children, i;
     for (i = 0; i < kids.length; i++) kids[i].classList.toggle('on', kids[i] === b);
     renderBal();
-    if (balTab === 'deposits') socket.emit('admin:getDeposits');
-    else socket.emit('admin:getWithdrawals');
+    if (socket && socket.connected) {
+      if (balTab === 'deposits') socket.emit('admin:getDeposits');
+      else socket.emit('admin:getWithdrawals');
+    }
   });
 
   $('nav').addEventListener('click', function (e) {
@@ -946,6 +1010,7 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
     if (!b) return;
     var v = b.dataset.view;
     show(v);
+    if (!socket || !socket.connected) return;
     if (v === 'users') socket.emit('admin:getAllRegisteredPlayers');
     if (v === 'bal') {
       socket.emit('admin:getDeposits');
@@ -990,8 +1055,9 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
         .then(function (d) { toast(d.message || 'Bot forced to win', 'success'); })
         .catch(function (err) { toast(err.message, 'error'); });
       } else {
-        emitControl('admin:forceWin', { stake: wStake, telegramId: wId });
-        toast('Force win sent for ' + wId, 'success');
+        if (emitControl('admin:forceWin', { stake: wStake, telegramId: wId })) {
+          toast('Force win sent for ' + wId, 'success');
+        }
       }
       return;
     }
@@ -1004,8 +1070,9 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
       var kId = kickBtn.dataset.id;
       var kStake = Number(kickBtn.dataset.stake);
       if (!confirm('Kick player ' + kId + ' from ' + kStake + ' ETB room?')) return;
-      emitControl('admin:kickPlayer', { stake: kStake, telegramId: kId });
-      toast('Kick sent for ' + kId, 'success');
+      if (emitControl('admin:kickPlayer', { stake: kStake, telegramId: kId })) {
+        toast('Kick sent for ' + kId, 'success');
+      }
       return;
     }
 
@@ -1050,8 +1117,10 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
       .then(function (d) {
         if (d && d.success === false) throw new Error(d.error || 'Failed');
         toast('Transaction ' + action + 'd successfully.', 'success');
-        if (txType === 'deposits') socket.emit('admin:getDeposits');
-        else socket.emit('admin:getWithdrawals');
+        if (socket && socket.connected) {
+          if (txType === 'deposits') socket.emit('admin:getDeposits');
+          else socket.emit('admin:getWithdrawals');
+        }
       })
       .catch(function (err) { alert('Error: ' + err.message); });
       return;
@@ -1075,28 +1144,41 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
 
   /* ---------- Socket (session cookie auth) ---------- */
   var socket = io('/admin', {
-    transports: ['websocket', 'polling']
+    transports: ['websocket', 'polling'],
+    reconnection: true,
+    reconnectionDelay: 1500,
+    reconnectionDelayMax: 5000,
+    reconnectionAttempts: Infinity
   });
 
   socket.on('connect', function () {
-    socket.emit('admin:getAllRegisteredPlayers');
-    socket.emit('admin:requestPlayers');
-    socket.emit('admin:getWinners', { limit: ROUND_LIMIT });
-    socket.emit('admin:getDeposits');
-    socket.emit('admin:getWithdrawals');
+    setConnState('connected', 'Connected');
+    requestLiveData();
+  });
+
+  socket.on('disconnect', function (reason) {
+    var msg = 'Disconnected';
+    if (reason === 'io server disconnect') msg = 'Server disconnected';
+    else if (reason === 'transport close') msg = 'Connection lost';
+    setConnState('disconnected', msg + ' — reconnecting…', false);
   });
 
   socket.on('connect_error', function (err) {
-    $('liveList').innerHTML =
-      '<li class="empty" style="color:#f87171">Connection failed: ' + esc(err.message) + '</li>';
+    var m = (err && err.message) || 'unknown error';
+    if (/unauthorized|auth|not authori/i.test(m)) {
+      setConnState('disconnected', 'Admin session required — click Login', true);
+    } else {
+      setConnState('disconnected', 'Connection failed: ' + m, false);
+    }
   });
 
   socket.on('admin:playersList', function (data) {
+    if (!data) return;
     if (Array.isArray(data)) {
       live = data;
       status = {};
     } else {
-      live = data.players || [];
+      live = Array.isArray(data.players) ? data.players : [];
       status = data.gameStatus || {};
       if (data.gameInfo) {
         Object.keys(liveInfo).forEach(function (s) {
@@ -1136,22 +1218,26 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
   });
 
   socket.on('admin:allRegisteredPlayers', function (data) {
+    if (!data) return;
     users = Array.isArray(data) ? data : (data.users || []);
     renderUsers();
     renderLive();
   });
 
   socket.on('admin:depositsList', function(data) {
+    if (!data) return;
     deposits = Array.isArray(data) ? data : (data.deposits || []);
     if (balTab === 'deposits') renderBal();
   });
 
   socket.on('admin:withdrawalsList', function(data) {
+    if (!data) return;
     withdrawals = Array.isArray(data) ? data : (data.withdrawals || []);
     if (balTab === 'withdrawals') renderBal();
   });
 
   function onWinnerList(data) {
+    if (!data) return;
     var arr = Array.isArray(data)
       ? data
       : (data.winners || data.history || data.rounds || data.list || []);
@@ -1170,7 +1256,8 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
     });
   });
 
-  /* Fallback poll for 20 ETB called numbers */
+  /* Keep the 20 ETB poll as a silent fallback (server may reject it without
+     secret — we ignore that and rely on the socket for live updates). */
   setInterval(function () {
     if (!socket.connected) return;
     fetch('/admin/bots-status', { credentials: 'same-origin' })
@@ -1186,7 +1273,7 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
         if (String(stake) === '20') renderLive();
       })
       .catch(function () {});
-  }, 3000);
+  }, 5000);
 
   (async function start() {
     await requireSession();
