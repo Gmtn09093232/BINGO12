@@ -339,7 +339,8 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
 
   var $ = function (id) { return document.getElementById(id); };
 
-  /* No URL secret — admin session cookie is required */
+  /* No URL secret — admin session cookie is required.
+     Redirect removed: simply return null if not logged in. */
   async function requireSession() {
     try {
       var r = await fetch('/admin/session', { credentials: 'same-origin' });
@@ -348,8 +349,7 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
       if (!d.success) throw new Error('Not logged in');
       return d.admin;
     } catch (e) {
-      location.href = '/admin-auth';
-      throw e;
+      return null;
     }
   }
 
@@ -1189,11 +1189,7 @@ nav button.on{background:#1e3a8a;color:#3b82f6}
   }, 3000);
 
   (async function start() {
-    try {
-      await requireSession();
-    } catch {
-      return;
-    }
+    await requireSession();
     renderWinners();
     renderLive();
   })();
