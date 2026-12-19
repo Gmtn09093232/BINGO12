@@ -1,2817 +1,1203 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0" />
-<meta name="color-scheme" content="dark" />
-<title>WIN BINGO</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://telegram.org">
-
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="/socket.io/socket.io.js"></script>
-
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1017">
+<title>Telegram Bingo — Live Control</title>
 <style>
-/* ============================================================
-   MODERN STYLE — SVG Icons + Pool Ball Called Number
-   ============================================================ */
-:root {
-  --bg-deep: #071526;
-  --bg-base: #0B1F3A;
-  --bg-card: #122B4A;
-  --bg-elevated: #1A3A5C;
-  --bg-hover: #234B73;
-  --border: rgba(100, 160, 230, 0.18);
-  --border-strong: rgba(100, 160, 230, 0.35);
-  --primary: #3B82F6;
-  --primary-hover: #2563EB;
-  --primary-soft: rgba(59, 130, 246, 0.15);
-  --accent: #60A5FA;
-  --success: #22C55E;
-  --danger: #EF4444;
-  --text: #F1F5F9;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
-  --radius: 12px;
-  --radius-lg: 16px;
-  --shadow: 0 4px 16px rgba(0,0,0,0.3);
-  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-}
-
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0b1017;color:#f8fafc;font:14px/1.45 Arial,Helvetica,sans-serif;display:flex;justify-content:center;min-height:100vh}
+#app{width:100%;max-width:460px;background:#111827;display:flex;flex-direction:column;min-height:100vh;border:1px solid #1e293b}
+header{padding:16px 16px 10px}
+h1{font-size:1.05rem;font-weight:bold;letter-spacing:-.2px}
+header p{font-size:.72rem;color:#94a3b8;font-weight:500}
+.tabs{display:flex;gap:4px;background:#1e293b;margin:0 16px 16px;padding:4px;border:1px solid #1e293b}
+.tabs button{flex:1;padding:9px 0;border:0;background:none;color:#94a3b8;font:bold .78rem Arial,sans-serif;cursor:pointer}
+.tabs button.on{background:#1e3a8a;color:#60a5fa}
+main{flex:1;padding:0 16px 92px}
+.view{display:none}
+.view.on{display:block}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:10px}
+.head h2{font-size:1.2rem;font-weight:bold;letter-spacing:-.3px}
+.mut{font-size:.72rem;color:#94a3b8;font-weight:bold}
+.tag{display:inline-block;margin-top:5px;background:#1e293b;color:#4ade80;font-size:.62rem;font-weight:bold;padding:3px 9px;text-transform:uppercase;letter-spacing:.5px;border:1px solid #1e293b}
+.tag.gold{color:#facc15}
+.tag.red{color:#f87171}
+.tag.blue{color:#60a5fa}
+ul{list-style:none}
+.row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #1e293b;cursor:pointer}
+.row:last-child{border-bottom:0}
+.av{width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:1.05rem;flex:none;border:1px solid #1e293b}
+.rnd{flex:none;width:42px;height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1e293b;color:#facc15;font-weight:bold;line-height:1;border:1px solid #1e293b}
+.rnd small{font-size:.5rem;font-weight:bold;letter-spacing:.6px;opacity:.75;margin-bottom:1px}
+.rnd b{font-size:.85rem}
+.info{flex:1;min-width:0;display:flex;flex-direction:column}
+.info b{font-size:.9rem;font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info small{font-size:.72rem;color:#94a3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{flex:none;background:#1e293b;color:#60a5fa;font-size:.74rem;font-weight:bold;padding:5px 10px;border:1px solid #1e293b}
+.badge.g{color:#4ade80}
+.badge.z{color:#94a3b8}
+.badge.y{color:#facc15}
+.badge.bot{color:#c084fc;border-color:#581c87}
+.empty{padding:34px 0;text-align:center;color:#64748b;font-size:.82rem}
+.card{background:#1f2937;border:1px solid #1e293b;padding:18px;margin-bottom:18px}
+.card .v{display:block;font-size:1.6rem;font-weight:bold;letter-spacing:-.5px;margin:2px 0}
+.prof{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.prof .av{width:56px;height:56px;font-size:1.3rem}
+.dl div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #1e293b}
+.dl div:last-child{border-bottom:0}
+.dl span{font-size:.75rem;color:#94a3b8}
+.dl b{font-size:.9rem;font-weight:bold;text-align:right;word-break:break-word}
+.back{background:none;border:1px solid #1e293b;color:#94a3b8;font:bold .85rem Arial,sans-serif;padding:6px 12px;margin-bottom:10px;cursor:pointer}
+nav{position:fixed;bottom:0;left:0;right:0;margin:0 auto;max-width:460px;background:#111827;border-top:1px solid #1e293b;display:flex;padding:8px 8px 14px;z-index:100}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#94a3b8;font:bold .68rem Arial,sans-serif;padding:6px 0;cursor:pointer}
+nav button.on{background:#1e3a8a;color:#3b82f6}
+.hide{display:none!important}
 
-body{
-  background: var(--bg-deep);
-  color: var(--text);
-  font: 14px/1.5 var(--font);
-  min-height: 100vh;
-  padding: 12px;
-  display: block;
-  -webkit-font-smoothing: antialiased;
-}
+.search-wrap{margin-bottom:10px}
+.search-input{width:100%;padding:10px 12px;background:#0f1419;border:1px solid #1e293b;color:#f8fafc;font:14px Arial,sans-serif;outline:none}
+.search-input:focus{border-color:#3b82f6}
+.search-input::placeholder{color:#64748b}
 
-h2{font-size:1.15rem;font-weight:700;color:var(--text);font-family:var(--font);display:inline-flex;align-items:center;gap:8px}
-h3{font-size:1rem;font-weight:600;font-family:var(--font)}
+.adj-actions{display:flex;gap:4px;flex:none}
+.adj-btn{width:30px;height:30px;border:1px solid #1e293b;background:#1e293b;font:bold 16px Arial,sans-serif;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+.adj-btn.adj-add{color:#4ade80}
+.adj-btn.adj-add:hover{background:#064e3b;border-color:#4ade80}
+.adj-btn.adj-red{color:#f87171}
+.adj-btn.adj-red:hover{background:#7f1d1d;border-color:#f87171}
 
-button{
-  font-family: var(--font);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-elevated);
-  color: var(--text);
-  padding: 10px 16px;
-  border-radius: var(--radius);
-  transition: all 0.15s ease;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-}
-button:active{transform:scale(0.97);background:var(--bg-hover)}
+.sub-tabs{display:flex;gap:4px;background:#1e293b;margin:0 0 16px;padding:4px;border:1px solid #1e293b}
+.sub-tabs button{flex:1;padding:9px 0;border:0;background:none;color:#94a3b8;font:bold .78rem Arial,sans-serif;cursor:pointer}
+.sub-tabs button.on{background:#1e3a8a;color:#60a5fa}
+.tx-list{display:flex;flex-direction:column;gap:8px}
+.tx-row{background:#1f2937;border:1px solid #1e293b;padding:12px;display:flex;flex-direction:column;gap:8px}
+.tx-header{display:flex;justify-content:space-between;align-items:center}
+.tx-user{display:flex;align-items:center;gap:8px;font-weight:bold}
+.tx-amount{font-weight:bold}
+.tx-amount.deposit{color:#4ade80}
+.tx-amount.withdraw{color:#f87171}
+.tx-details{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:.75rem;color:#94a3b8}
+.tx-actions{display:flex;gap:8px;margin-top:4px}
+.btn-approve,.btn-reject{flex:1;padding:8px 0;border:0;font:bold .75rem Arial,sans-serif;cursor:pointer}
+.btn-approve{background:#10b981;color:#fff}
+.btn-approve:hover{background:#059669}
+.btn-reject{background:#ef4444;color:#fff}
+.btn-reject:hover{background:#dc2626}
 
-input,select{
-  font-family: var(--font);
-  width: 100%;
-  padding: 12px 14px;
-  background: var(--bg-base);
-  border: 1px solid var(--border);
-  color: var(--text);
-  font-size: 14px;
-  border-radius: var(--radius);
-  transition: border-color 0.15s;
-}
-input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+/* ---- Deposit proof photo ---- */
+.tx-proof{margin-top:6px;display:flex;flex-direction:column;gap:5px}
+.tx-proof img{width:100%;max-height:200px;object-fit:contain;background:#0f1419;
+  border:1px solid #1e293b;display:block;cursor:zoom-in}
+.proof-label{font-size:.68rem;color:#64748b;font-weight:bold}
+.proof-missing{font-size:.72rem;color:#f59e0b;font-weight:bold}
+.proof-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.92);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  z-index:2000;padding:16px}
+.proof-overlay img{max-width:100%;max-height:80vh;border:1px solid #1e293b;background:#0f1419}
+.proof-overlay button{padding:10px 22px;border:0;background:#1e293b;color:#f8fafc;
+  font:bold .8rem Arial,sans-serif;cursor:pointer}
+.proof-overlay button:hover{background:#334155}
 
-a{color:var(--accent);text-decoration:none}
-.hidden{display:none!important}
-.mono{font-variant-numeric:tabular-nums}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.modal-box{background:#1f2937;border:1px solid #1e293b;padding:20px;width:100%;max-width:350px;display:flex;flex-direction:column;gap:16px}
+.modal-box h3{font-size:1rem;font-weight:bold}
+.modal-box p{font-size:.8rem;color:#94a3b8;white-space:pre-line}
+.modal-actions{display:flex;gap:8px}
+.modal-actions button{flex:1;padding:10px;border:0;font:bold .8rem Arial,sans-serif;cursor:pointer}
+.btn-cancel{background:#1e293b;color:#94a3b8}
+.btn-cancel:hover{background:#334155;color:#fff}
+.btn-confirm{background:#3b82f6;color:#fff}
+.btn-confirm:hover{background:#2563eb}
 
-/* SVG ICON BASE */
-.ico{
-  width:16px;height:16px;flex-shrink:0;
-  stroke:currentColor;fill:none;
-  stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
-  vertical-align:-3px;
-}
-.ico-sm{width:14px;height:14px;stroke-width:2.2}
-.ico-lg{width:22px;height:22px}
-.ico-badge{
-  width:40px;height:40px;border-radius:12px;
-  background:var(--primary-soft);color:var(--accent);
-  display:flex;align-items:center;justify-content:center;
-  flex-shrink:0;
-}
-.ico-badge .ico{width:20px;height:20px}
+/* ---- Live Control ---- */
+.live-status-card{background:#1f2937;border:1px solid #1e293b;padding:14px;margin-bottom:12px}
+.live-status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.live-stat{background:#111827;border:1px solid #1e293b;padding:8px 10px}
+.live-stat span{display:block;font-size:.62rem;color:#94a3b8;font-weight:bold;text-transform:uppercase;letter-spacing:.4px}
+.live-stat b{display:block;font-size:.95rem;color:#f8fafc;margin-top:2px}
+.live-stat b.green{color:#4ade80}
+.live-stat b.gold{color:#facc15}
+.live-stat b.blue{color:#60a5fa}
 
-input[type="file"] {
-  padding: 10px;
-  background: var(--bg-base);
-  border: 1px solid var(--border);
-  color: var(--text);
-  font-size: 13px;
-  width: 100%;
-  margin-top: 4px;
-  border-radius: var(--radius);
-}
-input[type="file"]::file-selector-button {
-  background: var(--primary);
-  color: #fff;
-  border: none;
-  padding: 8px 14px;
-  font-weight: 600;
-  cursor: pointer;
-  margin-right: 12px;
-  font-family: var(--font);
-  border-radius: 6px;
-}
+.called-strip{display:flex;gap:5px;overflow-x:auto;padding:8px 0;margin-bottom:10px;min-height:42px;align-items:center}
+.called-chip{flex:none;width:32px;height:32px;border-radius:50%;background:#1e293b;border:1px solid #334155;display:flex;align-items:center;justify-content:center;font:bold .78rem Arial,sans-serif;color:#facc15}
+.called-chip.latest{background:#1e3a8a;border-color:#3b82f6;color:#fff;box-shadow:0 0 0 2px rgba(59,130,246,.35)}
+.called-empty{font-size:.75rem;color:#64748b;font-weight:bold}
 
-/* PAGE SHELL */
-.page{
-  max-width:600px;
-  margin:0 auto;
-  background:var(--bg-base);
-  border:1px solid var(--border);
-  padding:18px;
-  border-radius:var(--radius-lg);
-  box-shadow:var(--shadow);
-}
-.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.ctrl-panel{background:#1f2937;border:1px solid #1e293b;padding:12px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
+.ctrl-title{font-size:.72rem;font-weight:bold;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px}
+.ctrl-row{display:flex;gap:6px;flex-wrap:wrap}
+.ctrl-btn{flex:1;min-width:84px;padding:8px 6px;border:1px solid #334155;background:#111827;color:#f8fafc;font:bold .72rem Arial,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
+.ctrl-btn:hover{background:#1e293b}
+.ctrl-btn.green{border-color:#065f46;color:#4ade80}
+.ctrl-btn.green:hover{background:#064e3b}
+.ctrl-btn.red{border-color:#7f1d1d;color:#f87171}
+.ctrl-btn.red:hover{background:#7f1d1d}
+.ctrl-btn.blue{border-color:#1e40af;color:#60a5fa}
+.ctrl-btn.blue:hover{background:#1e3a8a}
+.ctrl-btn.gold{border-color:#713f12;color:#facc15}
+.ctrl-btn.gold:hover{background:#713f12}
+.ctrl-btn:disabled{opacity:.45;cursor:not-allowed}
 
-/* LANGUAGE TOGGLE */
-.lang-toggle{
-  position:fixed;top:10px;left:10px;
-  background:var(--bg-elevated);color:var(--text);
-  border:1px solid var(--border);
-  padding:7px 14px;font-size:12px;font-weight:600;
-  z-index:1000;border-radius:20px;
-  box-shadow:0 1px 3px rgba(0,0,0,0.25);
-  display:inline-flex;align-items:center;gap:6px;
-}
-.lang-toggle .ico{width:14px;height:14px}
+.ctrl-inline{display:flex;gap:6px;align-items:center}
+.ctrl-inline input{flex:1;padding:8px 10px;background:#0f1419;border:1px solid #1e293b;color:#f8fafc;font:13px Arial,sans-serif;outline:none;min-width:0}
+.ctrl-inline input:focus{border-color:#3b82f6}
 
-/* MODALS */
-.modal{
-  position:fixed;top:0;left:0;right:0;bottom:0;
-  background:rgba(7,21,38,0.92);
-  backdrop-filter:blur(8px);
-  display:none;overflow-y:auto;z-index:2000;
-}
-.modal.active{display:block}
+.live-player-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #1e293b;cursor:pointer}
+.live-player-row:last-child{border-bottom:0}
+.live-actions{display:flex;gap:4px;flex:none}
+.live-btn{padding:5px 7px;border:1px solid #1e293b;background:#1e293b;font:bold .66rem Arial,sans-serif;cursor:pointer;color:#94a3b8}
+.live-btn:hover{background:#334155;color:#fff}
+.live-btn.win{color:#facc15;border-color:#713f12}
+.live-btn.win:hover{background:#713f12}
+.live-btn.kick{color:#f87171;border-color:#7f1d1d}
+.live-btn.kick:hover{background:#7f1d1d}
+.live-btn:disabled{opacity:.4;cursor:not-allowed}
 
-.modal-content{
-  background:var(--bg-card);
-  border:1px solid var(--border);
-  padding:20px;max-width:480px;margin:24px auto;
-  color:var(--text);border-radius:var(--radius-lg);
-  box-shadow:0 8px 32px rgba(0,0,0,0.4);
-}
-
-.modal-header{
-  display:flex;align-items:center;gap:12px;
-  margin-bottom:18px;border-bottom:1px solid var(--border);padding-bottom:14px;
-}
-.modal-header .title{font-weight:700;font-size:1.05rem;color:var(--text);display:inline-flex;align-items:center;gap:7px}
-.modal-header .sub{font-size:12px;color:var(--text-secondary);margin-top:2px}
-
-.modal-buttons{display:flex;gap:10px;margin-top:18px}
-.modal-buttons button{flex:1;padding:13px;font-weight:600;font-size:14px}
-
-.btn-primary{background:var(--primary)!important;color:#fff!important;border-color:var(--primary)!important}
-.btn-primary:hover{background:var(--primary-hover)!important}
-.btn-secondary{background:var(--bg-elevated)!important;color:var(--text)!important;border-color:var(--border-strong)!important}
-
-.step-header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
-.step-header .back{
-  width:40px;padding:9px 0;text-align:center;
-  background:var(--bg-elevated);border:1px solid var(--border);
-  color:var(--text);font-size:14px;border-radius:var(--radius);
-}
-.step-header .title{flex:1;font-weight:700;font-size:1rem;display:inline-flex;align-items:center;gap:7px}
-.step-header .badge{
-  background:var(--bg-elevated);border:1px solid var(--border);
-  padding:4px 10px;font-size:11px;color:var(--text-secondary);border-radius:20px;
-}
-
-.field{margin:14px 0}
-.field label{
-  display:flex;align-items:center;gap:6px;
-  font-weight:600;font-size:12px;color:var(--text-secondary);margin-bottom:6px;
-}
-.field label .ico{width:14px;height:14px;color:var(--accent)}
-
-.notice{
-  background:var(--bg-base);border:1px solid var(--border);
-  padding:14px;font-size:12px;color:var(--text-secondary);
-  margin:14px 0;text-align:center;border-radius:var(--radius);line-height:1.6;
-  display:flex;align-items:center;justify-content:center;gap:8px;
-}
-.notice .ico{color:var(--accent)}
-
-.step{
-  background:var(--bg-base);border:1px solid var(--border);
-  padding:16px;margin:12px 0;border-radius:var(--radius);
-}
-.step .num{font-weight:700;color:var(--accent);font-size:13px}
-.step .head{font-weight:600;color:var(--text);margin-top:4px}
-.step .body{margin-top:8px}
-.step .hint,.step .hint-lg{font-size:12px;color:var(--text-secondary);margin-bottom:6px}
-.step .micro{font-size:11px;color:var(--text-muted);margin-top:8px}
-
-.recipient{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  background:var(--bg-base);border:1px solid var(--border);
-  padding:12px 14px;border-radius:var(--radius);
-}
-.recipient .number{font-weight:700;font-size:1.05rem}
-.copy-btn{
-  background:var(--primary);border:none;
-  padding:7px 14px;font-weight:600;font-size:12px;color:#fff;border-radius:6px;
-  display:inline-flex;align-items:center;gap:6px;
-}
-
-.amount-big{text-align:center;font-size:2rem;font-weight:800;color:var(--text);margin:12px 0 18px}
-.how-to-link{color:var(--accent);text-decoration:underline;cursor:pointer;font-size:12px}
-
-.method-list{max-height:380px;overflow-y:auto;padding:4px 0}
-.method-item{
-  display:flex;align-items:center;gap:12px;
-  background:var(--bg-base);border:1px solid var(--border);
-  padding:14px 16px;margin:10px 0;cursor:pointer;border-radius:var(--radius);
-  transition:all 0.15s;
-}
-.method-item:active,.method-item:hover{background:var(--bg-elevated);border-color:var(--border-strong)}
-.method-item .info{flex:1;text-align:left}
-.method-item .name{font-weight:600;font-size:1rem;color:var(--text);display:inline-flex;align-items:center;gap:8px}
-.method-item .num{font-size:12px;color:var(--text-secondary);margin-top:2px}
-.method-item .badge{background:var(--primary);color:#fff;padding:4px 12px;font-size:11px;font-weight:600;border-radius:20px}
-
-.cancel-btn{
-  width:100%;margin-top:12px;padding:13px;
-  background:var(--bg-elevated);font-weight:600;color:var(--text);
-  border:1px solid var(--border);border-radius:var(--radius);
-}
-.empty-state{text-align:center;padding:32px 16px;color:var(--text-secondary)}
-
-/* CARD & GRID */
-.card-container{
-  margin:16px 0 12px;display:block;
-  background:var(--bg-card);border:1px solid var(--border);
-  padding:14px 10px;overflow-x:auto;min-height:180px;border-radius:var(--radius-lg);
-}
-.card-container table{border-collapse:separate;border-spacing:6px;margin:0 auto}
-.card-container thead th{
-  font-family:var(--font);font-size:1.15rem;font-weight:800;
-  color:var(--accent);padding:6px 0;width:56px;letter-spacing:1px;
-}
-.card-container td{
-  width:56px;height:56px;background:var(--bg-elevated);
-  text-align:center;vertical-align:middle;
-  font-weight:700;font-size:1.2rem;font-family:var(--font);
-  color:var(--text);border:1px solid var(--border);
-  cursor:pointer;border-radius:10px;transition:all 0.12s;
-}
-.card-container td:active{transform:scale(0.94)}
-.card-container td.free{background:#fff;color:var(--bg-deep);font-size:1.3rem;border-color:#fff;font-weight:800}
-.card-container td.marked{background:#fff;color:var(--bg-deep);border-color:#fff;font-weight:800}
-
-/* Card ID picker */
-.grid-cards{
-  display:grid;grid-template-columns:repeat(15,1fr);gap:4px;
-  margin:16px 0;background:var(--bg-card);padding:12px;
-  border:1px solid var(--border);border-radius:var(--radius-lg);
-  max-height:480px;overflow-y:auto;
-}
-.grid-cell{
-  aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;
-  background:var(--bg-elevated);font-weight:600;font-size:.7rem;
-  color:var(--text);border:1px solid var(--border);
-  cursor:pointer;border-radius:6px;transition:all 0.12s;
-}
-.grid-cell:hover:not(.taken):not(.own-card){background:var(--bg-hover);border-color:var(--border-strong)}
-.grid-cell.taken{background:var(--danger);color:#fff;border-color:var(--danger);cursor:not-allowed;opacity:0.9}
-.grid-cell.own-card{background:#fff;color:var(--bg-deep);border-color:#fff;cursor:not-allowed;font-weight:700}
-
-/* BUTTONS & BADGES */
-@keyframes alarmFlash {
-  0% { background-color: var(--danger) !important; color: #fff !important; border-color: var(--danger) !important; transform: scale(1); }
-  50% { background-color: #fff !important; color: var(--bg-deep) !important; border-color: #fff !important; transform: scale(1.04); box-shadow: 0 0 24px rgba(255,255,255,0.5); }
-  100% { background-color: var(--danger) !important; color: #fff !important; border-color: var(--danger) !important; transform: scale(1); }
-}
-.bingo-alarm { animation: alarmFlash 0.4s ease-in-out 4; }
-
-#bingoBtn{
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  width:90%;max-width:340px;margin:18px auto;
-  background:#fff;color:var(--bg-deep);
-  font-size:1.25rem;font-weight:800;padding:16px 14px;
-  border:none;letter-spacing:0.5px;border-radius:var(--radius);
-  box-shadow:0 4px 20px rgba(255,255,255,0.15);transition:all 0.15s;
-}
-#bingoBtn .ico{width:20px;height:20px;stroke-width:2.5}
-#bingoBtn:active{background:#e2e8f0;transform:scale(0.98)}
-
-#autoBingoBtn{
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  width:90%;max-width:340px;margin:0 auto 16px auto;
-  background:var(--bg-elevated);color:var(--text);
-  font-size:0.95rem;font-weight:600;padding:12px;
-  border:1px solid var(--border);border-radius:var(--radius);
-}
-#autoBingoBtn.auto-on{background:#fff;color:var(--bg-deep);border-color:#fff;font-weight:700}
-#autoBingoBtn:active{opacity:0.9}
-
-.badge-pill{
-  background:var(--bg-elevated);border:1px solid var(--border);
-  padding:5px 14px;color:var(--text);font-weight:600;font-size:12px;border-radius:20px;
-  display:inline-flex;align-items:center;gap:6px;
-}
-.badge-pill .ico{width:13px;height:13px;color:var(--accent)}
-
-.timer-badge{
-  font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums;
-  color:var(--text);background:var(--bg-card);
-  padding:8px 18px;border:1px solid var(--border);
-  display:inline-flex;align-items:center;gap:7px;letter-spacing:1px;border-radius:var(--radius);
-}
-.timer-badge .ico{width:18px;height:18px;color:var(--accent)}
-
-.btn-ghost{
-  background:var(--bg-elevated);color:var(--text);
-  border:1px solid var(--border);padding:9px 16px;
-  font-weight:600;border-radius:var(--radius);
-}
-
-/* TABS */
-.tab-bar{
-  display:flex;background:var(--bg-card);border:1px solid var(--border);
-  margin-top:16px;padding:5px;gap:4px;border-radius:var(--radius);
-}
-.tab-btn{
-  flex:1;padding:8px 4px;font-weight:600;font-size:11px;
-  color:var(--text-secondary);background:none;
-  border:1px solid transparent;border-radius:8px;transition:all 0.15s;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-}
-.tab-btn .ico{width:16px;height:16px}
-.tab-btn.active{
-  background:var(--primary);color:#fff;border-color:var(--primary);
-  box-shadow:0 2px 8px rgba(59,130,246,0.3);
-}
-
-/* STAKE PAGE */
-.stake-buttons{display:flex;gap:12px;justify-content:center;margin:16px 0;flex-wrap:wrap}
-.stake-option{
-  background:var(--bg-elevated);border:2px solid var(--border);
-  padding:16px 20px;font-size:1.25rem;font-weight:700;
-  color:var(--text);width:120px;text-align:center;
-  border-radius:var(--radius-lg);transition:all 0.15s;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;gap:8px;
-}
-.stake-option .ico{width:18px;height:18px;color:var(--accent)}
-.stake-option:hover{border-color:var(--primary);background:var(--bg-hover)}
-.stake-option.selected{
-  border-color:var(--primary);background:var(--primary-soft);
-  color:var(--text);box-shadow:0 0 0 3px var(--primary-soft);
-}
-.player-count-badge{
-  display:flex;align-items:center;justify-content:center;gap:5px;
-  font-size:11px;font-weight:600;color:var(--text-secondary);
-  margin-top:6px;background:var(--bg-base);border:1px solid var(--border);
-  padding:3px 8px;border-radius:6px;
-}
-.player-count-badge .ico{width:12px;height:12px;color:var(--accent)}
-
-.stake-table-wrap{
-  background:var(--bg-card);border:1px solid var(--border);
-  padding:14px 12px 16px;margin:10px 0 16px;border-radius:var(--radius-lg);
-}
-.stake-table-wrap .table-title{
-  font-weight:600;font-size:12px;color:var(--text-secondary);
-  text-align:center;margin-bottom:12px;letter-spacing:0.03em;
-  display:flex;align-items:center;justify-content:center;gap:7px;
-}
-.stake-table-wrap .table-title .ico{color:var(--accent)}
-.stake-table{width:100%;border-collapse:separate;border-spacing:5px;font-size:13px}
-.stake-table th{
-  background:var(--bg-elevated);color:var(--text-secondary);font-weight:600;
-  padding:10px 6px;text-align:center;font-size:11px;
-  border:1px solid var(--border);border-radius:8px;
-}
-.stake-table th .th-inner{display:inline-flex;align-items:center;justify-content:center;gap:5px}
-.stake-table th .ico{width:13px;height:13px;color:var(--accent)}
-.stake-table td{
-  padding:10px 6px;text-align:center;background:var(--bg-base);
-  border:1px solid var(--border);font-weight:600;color:var(--text);border-radius:8px;
-}
-.stake-table .stake-amount{font-weight:700}
-.stake-table .count-num{
-  display:inline-flex;align-items:center;justify-content:center;gap:5px;
-  background:var(--bg-elevated);border:1px solid var(--border);
-  padding:3px 12px;font-size:12px;border-radius:20px;
-}
-.stake-table .count-num .ico{width:12px;height:12px;color:var(--success)}
-.stake-bar-wrap{
-  width:100%;max-width:100px;height:6px;margin:0 auto;
-  background:var(--bg-elevated);border:1px solid var(--border);
-  overflow:hidden;border-radius:3px;
-}
-.stake-bar{
-  height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));
-  transform-origin:left center;transform:scaleX(0);border-radius:3px;
-}
-
-.rules-text{
-  background:var(--bg-card);border:1px solid var(--border);
-  padding:18px;margin-top:16px;font-size:13px;line-height:1.7;
-  color:var(--text-secondary);border-radius:var(--radius-lg);
-}
-.rules-text p{margin-bottom:8px}
-.rules-text h3{
-  font-size:1rem;margin-top:16px;color:var(--text);font-weight:700;
-  display:flex;align-items:center;gap:8px;
-}
-.rules-text h3 .ico{color:var(--accent);width:17px;height:17px}
-.rules-text h3:first-child{margin-top:0}
-.rules-text a{color:var(--accent)}
-.rule-line{display:flex;align-items:flex-start;gap:9px;margin-bottom:9px}
-.rule-line .ico{margin-top:3px;color:var(--accent);width:16px;height:16px}
-.rule-line strong{color:var(--text)}
-
-/* BALANCE / LOBBY HEADER */
-.balance-top{
-  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;
-  background:var(--bg-card);border:1px solid var(--border);
-  padding:12px 16px;margin-bottom:16px;border-radius:var(--radius-lg);
-}
-.balance-top > div{font-weight:600;font-size:13px;color:var(--text)}
-.bal-line{display:inline-flex;align-items:center;gap:6px}
-.bal-line .ico{color:var(--accent);width:16px;height:16px}
-
-/* LOBBY SUMMARY (Players + Prize Pool) */
-.lobby-summary{
-  display:grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 0 0 16px 0;
-}
-.lobby-summary-card{
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 12px 14px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.lobby-summary-icon{
-  width: 36px; height: 36px;
-  border-radius: 10px;
-  background: var(--primary-soft);
-  color: var(--accent);
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-}
-.lobby-summary-icon.gold{
-  background: rgba(251, 191, 36, 0.15);
-  color: #fbbf24;
-}
-.lobby-summary-icon .ico{ width: 18px; height: 18px; }
-.lobby-summary-info{ min-width: 0; }
-.lobby-summary-info .lbl{
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: var(--text-secondary);
-  display: block;
-}
-.lobby-summary-info .val{
-  font-size: 1.05rem;
-  font-weight: 800;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* GAME PAGE */
-.last-call{
-  background:var(--bg-card);border:1px solid var(--border);
-  padding:16px 14px;margin:12px 0 14px;text-align:center;border-radius:var(--radius-lg);
-}
-.last-call-label{
-  font-size:11px;letter-spacing:2px;font-weight:700;color:var(--text-secondary);
-  text-transform:uppercase;background:var(--bg-elevated);border:1px solid var(--border);
-  display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:20px;
-}
-.last-call-label .ico{width:13px;height:13px;color:var(--accent)}
-
-/* ============================================================
-   POOL BALL CALLED NUMBER — REDUCED SIZE
-   ============================================================ */
-.last-call-number{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  min-height:64px;
-  margin:4px 0 2px;
-}
-
-.pool-call-wrap{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  animation: poolPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes poolPop {
-  0% { transform: scale(0.6) rotate(-12deg); opacity: 0; }
-  100% { transform: scale(1) rotate(0deg); opacity: 1; }
-}
-
-.pool-letter-badge{
-  width:28px;
-  height:28px;
-  border-radius:50%;
-  background:linear-gradient(145deg, var(--bg-elevated), var(--bg-base));
-  border:1.2px solid var(--border-strong);
-  color:#fff;
-  font-size:0.9rem;
-  font-weight:900;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  box-shadow: 0 3px 7px rgba(0,0,0,0.35), inset 0 1.5px 3px rgba(255,255,255,0.12);
-}
-
-.pool-ball{
-  position:relative;
-  width:50px;
-  height:50px;
-  border-radius:50%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  overflow:hidden;
-  border:1px solid rgba(255,255,255,0.2);
-  box-shadow:
-    0 5px 12px rgba(0,0,0,0.55),
-    inset -5px -6px 10px rgba(0,0,0,0.5),
-    inset 3px 5px 8px rgba(255,255,255,0.22);
-}
-
-/* Solid 1–8 (for both big and mini balls) */
-.pool-ball.solid-1, .mini-ball.solid-1 { background: radial-gradient(circle at 32% 28%, #fef08a 0%, #eab308 42%, #854d0e 100%); }
-.pool-ball.solid-2, .mini-ball.solid-2 { background: radial-gradient(circle at 32% 28%, #93c5fd 0%, #1d4ed8 42%, #1e3a8a 100%); }
-.pool-ball.solid-3, .mini-ball.solid-3 { background: radial-gradient(circle at 32% 28%, #fca5a5 0%, #dc2626 42%, #7f1d1d 100%); }
-.pool-ball.solid-4, .mini-ball.solid-4 { background: radial-gradient(circle at 32% 28%, #d8b4fe 0%, #6b21a8 42%, #3b0764 100%); }
-.pool-ball.solid-5, .mini-ball.solid-5 { background: radial-gradient(circle at 32% 28%, #fdba74 0%, #ea580c 42%, #7c2d12 100%); }
-.pool-ball.solid-6, .mini-ball.solid-6 { background: radial-gradient(circle at 32% 28%, #86efac 0%, #15803d 42%, #052e16 100%); }
-.pool-ball.solid-7, .mini-ball.solid-7 { background: radial-gradient(circle at 32% 28%, #fca5a5 0%, #7f1d1d 42%, #450a0a 100%); }
-.pool-ball.solid-8, .mini-ball.solid-8 { background: radial-gradient(circle at 32% 28%, #9ca3af 0%, #111827 42%, #000000 100%); }
-
-/* Striped 9–15 */
-.pool-ball.stripe, .mini-ball.stripe {
-  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #e2e8f0 58%, #94a3b8 100%);
-}
-.pool-ball.stripe::before, .mini-ball.stripe::before {
-  content: "";
-  position: absolute;
-  left: -3px;
-  right: -3px;
-  top: 18%;
-  height: 64%;
-  z-index: 1;
-}
-.pool-ball.stripe-9::before, .mini-ball.stripe-9::before   { background: linear-gradient(180deg, #fde047 0%, #eab308 55%, #a16207 100%); }
-.pool-ball.stripe-10::before, .mini-ball.stripe-10::before { background: linear-gradient(180deg, #60a5fa 0%, #1d4ed8 55%, #1e3a8a 100%); }
-.pool-ball.stripe-11::before, .mini-ball.stripe-11::before { background: linear-gradient(180deg, #f87171 0%, #dc2626 55%, #7f1d1d 100%); }
-.pool-ball.stripe-12::before, .mini-ball.stripe-12::before { background: linear-gradient(180deg, #c084fc 0%, #6b21a8 55%, #3b0764 100%); }
-.pool-ball.stripe-13::before, .mini-ball.stripe-13::before { background: linear-gradient(180deg, #fb923c 0%, #ea580c 55%, #7c2d12 100%); }
-.pool-ball.stripe-14::before, .mini-ball.stripe-14::before { background: linear-gradient(180deg, #4ade80 0%, #15803d 55%, #052e16 100%); }
-.pool-ball.stripe-15::before, .mini-ball.stripe-15::before { background: linear-gradient(180deg, #e11d48 0%, #881337 55%, #4c0519 100%); }
-
-/* Glossy highlight */
-.pool-ball::after, .mini-ball::after {
-  content: "";
-  position: absolute;
-  top: 8%;
-  left: 16%;
-  width: 38%;
-  height: 24%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 72%);
-  pointer-events: none;
-  z-index: 2;
-}
-
-/* Big ball center circle */
-.pool-ball-circle {
-  position: relative;
-  z-index: 3;
-  width: 25px;
-  height: 25px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f8fafc 65%, #cbd5e1 100%);
-  border: 1px solid rgba(0,0,0,0.38);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.25), 0 1px 1.5px rgba(0,0,0,0.35);
-}
-.pool-ball-circle span {
-  font-size: 0.85rem;
-  font-weight: 900;
-  color: #0f172a;
-  line-height: 1;
-  letter-spacing: -0.5px;
-}
-.pool-ball-circle.wide span {
-  font-size: 0.7rem;
-}
-
-/* ============================================================
-   MINI POOL BALLS IN CALLED HISTORY LIST
-   ============================================================ */
-.called-row{
-  display:flex;align-items:center;gap:8px;margin-top:10px;
-  background:var(--bg-base);border:1px solid var(--border);
-  padding:8px 12px;border-radius:var(--radius);
-}
-.called-row > .ico{color:var(--accent);width:15px;height:15px;flex-shrink:0}
-.called-history{
-  background:transparent;
-  border:none;
-  display:flex;
-  align-items:center;
-  gap:6px;
-  overflow-x:auto;
-  flex:1;
-  padding:2px 0;
-  font-variant-numeric:tabular-nums;
-}
-.called-empty{
-  font-size:12px;
-  color:var(--text-secondary);
-}
-.mini-ball{
-  position:relative;
-  width:24px;
-  height:24px;
-  border-radius:50%;
-  flex-shrink:0;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  overflow:hidden;
-  border:1px solid rgba(255,255,255,0.22);
-  box-shadow:
-    0 2px 5px rgba(0,0,0,0.45),
-    inset -3px -3px 5px rgba(0,0,0,0.5),
-    inset 2px 2px 4px rgba(255,255,255,0.22);
-}
-.mini-ball-circle{
-  position:relative;
-  z-index:3;
-  width:14px;
-  height:14px;
-  border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, #ffffff 0%, #f1f5f9 70%, #cbd5e1 100%);
-  border:1px solid rgba(0,0,0,0.4);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-.mini-ball-circle span{
-  font-size:0.55rem;
-  font-weight:900;
-  color:#0f172a;
-  line-height:1;
-  letter-spacing:-0.4px;
-}
-.mini-ball-circle.wide span{
-  font-size:0.48rem;
-}
-
-.prize-pool{
-  background:var(--bg-card);border:1px solid var(--border);
-  text-align:center;padding:14px 16px;margin:8px 0 14px;border-radius:var(--radius-lg);
-}
-.prize-pool .label{
-  font-size:11px;font-weight:600;color:var(--text-secondary);
-  letter-spacing:0.5px;display:inline-flex;align-items:center;gap:6px;
-  text-transform:uppercase;
-}
-.prize-pool .label .ico{width:14px;height:14px;color:var(--accent)}
-.prize-pool .value{font-size:1.5rem;font-weight:800;color:var(--text);line-height:1.4;margin-top:2px}
-
-/* WINNER OVERLAY */
-.winner-modal{
-  position:fixed;top:0;left:0;right:0;bottom:0;
-  background:rgba(7,21,38,0.94);backdrop-filter:blur(10px);
-  display:none;align-items:center;justify-content:center;z-index:3000;
-}
-.winner-modal.active{display:flex}
-.winner-card{
-  background:var(--bg-card);border:1px solid var(--border-strong);
-  padding:28px 24px;text-align:center;width:90%;max-width:360px;
-  border-radius:20px;box-shadow:0 8px 32px rgba(0,0,0,0.4);
-}
-.winner-title{font-size:1.7rem;font-weight:800;color:var(--text);margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:10px}
-.winners-avatars{
-  display:flex;flex-wrap:wrap;justify-content:center;gap:8px;
-  margin:16px 0;max-height:120px;overflow-y:auto;padding:10px;
-  background:var(--bg-base);border:1px solid var(--border);border-radius:var(--radius);
-}
-.winner-badge{background:#fff;color:var(--bg-deep);padding:7px 14px;font-size:12px;font-weight:700;border-radius:20px}
-.prize-amount{
-  background:var(--bg-base);border:1px solid var(--border);
-  padding:16px;margin:16px 0 14px;border-radius:var(--radius);
-}
-.prize-amount .label{
-  font-size:11px;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;
-  display:inline-flex;align-items:center;gap:6px;
-}
-.prize-amount .label .ico{width:14px;height:14px;color:var(--accent)}
-.prize-number{font-size:1.9rem;font-weight:800;color:var(--text);margin-top:4px}
-.celebrate-btn{
-  width:100%;padding:15px;background:#fff;color:var(--bg-deep);
-  font-weight:700;font-size:1.1rem;margin-top:8px;border:none;border-radius:var(--radius);
-  display:flex;align-items:center;justify-content:center;gap:8px;
-}
-
-/* TOAST / MISC */
-.toast{
-  position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
-  padding:13px 24px;color:#fff;font-weight:600;font-size:13px;
-  background:var(--primary);z-index:999;max-width:90%;text-align:center;
-  display:none;border-radius:var(--radius);box-shadow:var(--shadow);
-}
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#1e3a8a;color:#fff;padding:9px 16px;font:bold .78rem Arial,sans-serif;border:1px solid #3b82f6;z-index:3000;display:none;max-width:90%;text-align:center}
 .toast.show{display:block}
-.toast.success{background:var(--success)}
-.toast.error{background:var(--danger)}
-.toast.info{background:var(--primary)}
-
-.history-card{
-  background:var(--bg-card);border:1px solid var(--border);
-  border-left:3px solid var(--primary);padding:16px;margin-bottom:10px;border-radius:var(--radius);
-}
-.history-card strong{color:var(--text)}
-
-.profile-stat{
-  background:var(--bg-card);border:1px solid var(--border);
-  padding:18px;text-align:center;margin:12px 0;border-radius:var(--radius-lg);
-}
-.profile-stat .label{
-  color:var(--text-secondary);font-size:12px;font-weight:500;
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-}
-.profile-stat .label .ico{width:14px;height:14px;color:var(--accent)}
-.profile-stat .value{font-weight:800;font-size:1.4rem;color:var(--text);margin-top:4px}
-.profile-user-row{
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;margin-top:4px;
-}
-.profile-user-row .ico{color:var(--accent);width:16px;height:16px}
-
-.invite-info{
-  background:var(--bg-card);border:1px solid var(--border);
-  padding:14px 16px;margin:8px 0;font-size:12px;color:var(--text-secondary);border-radius:var(--radius);
-  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-}
-.invite-info .ico{color:var(--accent);width:16px;height:16px}
-.invite-info strong{color:var(--text)}
-.invite-code{
-  background:var(--bg-elevated);color:var(--text);padding:5px 12px;
-  font-weight:700;font-size:13px;display:inline-block;
-  border:1px solid var(--border);border-radius:6px;letter-spacing:0.05em;
-}
-
-.telegram-links{
-  text-align:center;margin-top:20px;font-size:11px;color:var(--text-muted);
-  display:flex;flex-direction:column;align-items:center;gap:6px;
-}
-.telegram-links .links-row{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
-.telegram-links a{color:var(--accent);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:5px}
-.telegram-links a .ico{width:13px;height:13px}
-
-#inviteRequiredOverlay{
-  position:fixed;top:0;left:0;right:0;bottom:0;
-  background:var(--bg-deep);display:flex;flex-direction:column;
-  align-items:center;justify-content:center;z-index:9999;
-  padding:24px;text-align:center;color:#fff;
-}
-#inviteRequiredOverlay .ico-badge{width:56px;height:56px;border-radius:16px;margin-bottom:14px}
-#inviteRequiredOverlay .ico-badge .ico{width:28px;height:28px}
-#inviteRequiredOverlay h2{font-size:1.6rem;margin-bottom:12px;font-weight:800}
-#inviteRequiredOverlay p{font-size:14px;max-width:400px;margin-bottom:20px;color:var(--text-secondary)}
-#inviteRequiredOverlay .btn-bot{
-  background:#fff;color:var(--bg-deep);padding:14px 32px;
-  font-weight:700;font-size:1rem;border:none;border-radius:var(--radius);
-  display:inline-flex;align-items:center;gap:8px;
-}
+.toast.error{background:#7f1d1d;border-color:#ef4444}
+.toast.success{background:#064e3b;border-color:#10b981}
 </style>
 </head>
 <body>
+<div id="app">
+  <header id="hdr">
+    <h1>Telegram Bingo <span style="color:#60a5fa">Control</span></h1>
+    <p>Live Monitor & Game Control</p>
+  </header>
 
-<!-- ============ INVITE REQUIRED ============ -->
-<div id="inviteRequiredOverlay" class="hidden">
-    <div class="ico-badge">
-        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-    </div>
-    <h2>Invite Required</h2>
-    <p>Please use an invite link <a href="https://t.me/winbingo1212_bot?start=GIZ5GG8" target="_blank">open</a></p>
-    <button class="btn-bot" id="goToBotBtn">
-        <svg class="ico" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-        Go to Bot
-    </button>
+  <div class="tabs" id="tabs">
+    <button class="on" data-stake="10">10 ETB</button>
+    <button data-stake="20">20 ETB</button>
+    <button data-stake="30">30 ETB</button>
+    <button data-stake="50">50 ETB</button>
+  </div>
+
+  <main>
+    <!-- ============ LIVE CONTROL ============ -->
+    <section id="live" class="view on">
+      <div class="head">
+        <div>
+          <h2 id="room">10 ETB Room</h2>
+          <span class="tag" id="st">LOBBY</span>
+        </div>
+        <span class="mut" id="count">0 players</span>
+      </div>
+
+      <div class="live-status-card">
+        <div class="live-status-grid">
+          <div class="live-stat">
+            <span>Called</span>
+            <b id="liveCalledCount">0 / 75</b>
+          </div>
+          <div class="live-stat">
+            <span>Last Call</span>
+            <b id="liveLastCall" class="gold">—</b>
+          </div>
+          <div class="live-stat">
+            <span>Prize Pool</span>
+            <b id="livePrizePool" class="green">0 ETB</b>
+          </div>
+          <div class="live-stat">
+            <span>Bots / Humans</span>
+            <b id="liveBotsHumans" class="blue">0 / 0</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="called-strip" id="calledStrip">
+        <span class="called-empty">No numbers called yet</span>
+      </div>
+
+      <div class="ctrl-panel">
+        <div class="ctrl-title">Live Game Controls</div>
+
+        <div class="ctrl-row">
+          <button class="ctrl-btn green" id="ctrlStart" title="Force start lobby now">▶ Start Now</button>
+          <button class="ctrl-btn red" id="ctrlEnd" title="Force end running game">⏹ End Game</button>
+          <button class="ctrl-btn" id="ctrlReset" title="Reset room to lobby">↺ Reset Lobby</button>
+        </div>
+
+        <div class="ctrl-inline">
+          <input type="number" id="ctrlDrawNum" min="1" max="75" placeholder="Force draw number (1–75)">
+          <button class="ctrl-btn gold" id="ctrlDrawBtn" style="flex:none;min-width:74px">🎯 Draw</button>
+        </div>
+
+        <div class="ctrl-row">
+          <button class="ctrl-btn gold" id="ctrlForceBotWin" title="Force a random bot to win">🤖 Force Bot Win</button>
+          <button class="ctrl-btn" id="ctrlResetBots" title="Reset all bot balances to 1000">♻ Reset Bots</button>
+        </div>
+
+        <div class="ctrl-inline">
+          <input type="text" id="ctrlMsgInput" placeholder="Broadcast message to this room...">
+          <button class="ctrl-btn blue" id="ctrlBroadcastBtn" style="flex:none;min-width:74px">📢 Send</button>
+        </div>
+      </div>
+
+      <div class="head" style="margin-top:4px">
+        <h2 style="font-size:.95rem">Players in Room</h2>
+        <span class="mut" id="liveRoomCount">0</span>
+      </div>
+      <ul id="liveList"></ul>
+    </section>
+
+    <!-- ============ REGISTERED USERS ============ -->
+    <section id="users" class="view">
+      <div class="card">
+        <span class="mut">Total balance (All Players)</span>
+        <span class="v" id="uTotalBal">0 ETB</span>
+        <small class="mut" id="uTotalCount">0 registered</small>
+      </div>
+      <div class="head">
+        <h2>Registered Users</h2>
+        <span class="mut" id="uCount">0 users</span>
+      </div>
+      <div class="search-wrap">
+        <input type="text" id="uSearch" class="search-input" placeholder="Search username or Telegram ID...">
+      </div>
+      <ul id="uList"></ul>
+    </section>
+
+    <!-- ============ FINANCE ============ -->
+    <section id="bal" class="view">
+      <div class="sub-tabs" id="balTabs">
+        <button class="on" data-tab="deposits">Deposits</button>
+        <button data-tab="withdrawals">Withdrawals</button>
+      </div>
+      <div class="head">
+        <h2 id="balTitle">Deposits</h2>
+        <span class="mut" id="balCount">0 pending</span>
+      </div>
+      <div id="balList" class="tx-list"></div>
+    </section>
+
+    <!-- ============ WINNERS ============ -->
+    <section id="winners" class="view">
+      <div class="head">
+        <div>
+          <h2>Round Winners</h2>
+          <span class="tag gold" id="wTag">Last 10 rounds</span>
+        </div>
+        <span class="mut" id="wCount">0 winners</span>
+      </div>
+      <ul id="wList"></ul>
+    </section>
+
+    <!-- ============ PLAYER DETAILS ============ -->
+    <section id="details" class="view">
+      <button class="back" id="back">&lt; Back</button>
+      <div class="prof">
+        <span class="av" id="d-av">?</span>
+        <div class="info">
+          <b id="d-name"></b>
+          <small id="d-handle"></small>
+        </div>
+      </div>
+      <div class="dl">
+        <div><span>Telegram ID</span><b id="d-id"></b></div>
+        <div><span>Username</span><b id="d-user"></b></div>
+        <div><span>Stake</span><b id="d-stake"></b></div>
+        <div><span>Card</span><b id="d-card"></b></div>
+        <div><span>Balance</span><b id="d-bal"></b></div>
+      </div>
+    </section>
+  </main>
+
+  <nav id="nav">
+    <button data-view="bal"><span>Finance</span></button>
+    <button data-view="users"><span>Players</span></button>
+    <button class="on" data-view="live"><span>Live</span></button>
+    <button data-view="winners"><span>Winners</span></button>
+  </nav>
 </div>
 
-<button id="langToggleBtn" class="lang-toggle">
-    <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-    <span>English</span>
-</button>
-
-<!-- ============ MODALS ============ -->
-
-<!-- Method picker (Withdraw only) -->
-<div id="methodListModal" class="modal">
-    <div class="modal-content" style="max-width:400px;">
-        <div class="step-header">
-            <button class="back" id="methodListBackBtn">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-            </button>
-            <svg class="ico" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
-            <span class="title" id="methodListTitle" data-key="selectWithdraw">Select Withdrawal Method</span>
-            <span class="badge" id="methodListStepLabel"></span>
-        </div>
-        <div id="methodListContainer" class="method-list">
-            <div class="empty-state"><div>Loading payment methods...</div></div>
-        </div>
-        <button id="methodListCancelBtn" class="cancel-btn">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-            <span data-key="cancel">Cancel</span>
-        </button>
+<div id="modal" class="modal-overlay hide">
+  <div class="modal-box">
+    <h3 id="modalTitle">Adjust Balance</h3>
+    <p id="modalMsg"></p>
+    <input type="number" id="modalInput" class="search-input" placeholder="Enter amount" min="1">
+    <div class="modal-actions">
+      <button id="modalCancel" class="btn-cancel">Cancel</button>
+      <button id="modalConfirm" class="btn-confirm">Confirm</button>
     </div>
+  </div>
 </div>
 
-<!-- Deposit details -->
-<div id="depositDetailsModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <div class="ico-badge">
-                <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-            </div>
-            <div>
-                <div class="title"><span data-key="deposit">Deposit</span></div>
-                <div class="sub" data-key="sendPayment">Send payment to the selected method</div>
-            </div>
-        </div>
-        
-        <div class="field">
-            <label>
-                <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h2"/><path d="M7 13h6"/><path d="M15 15h2"/></svg>
-                <span data-key="selectMethod">Select Deposit Method</span>
-            </label>
-            <div id="depositMethodListContainer" class="method-list" style="max-height:180px; margin-top:4px;"></div>
-        </div>
-        
-        <div class="field">
-            <label>
-                <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                Send to this number
-            </label>
-            <div class="recipient">
-                <span class="number mono" id="depositRecipientDisplay">—</span>
-                <button class="copy-btn" id="depositCopyBtn">
-                    <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                    <span data-key="copy">Copy</span>
-                </button>
-            </div>
-        </div>
-
-        <div class="field">
-            <label>
-                <svg class="ico" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                <span data-key="yourPhone">Your Phone Number (for verification)</span>
-            </label>
-            <input type="tel" id="depositPhone" placeholder="09xxxxxxxx" autocomplete="off">
-        </div>
-        <div class="field">
-            <label>
-                <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
-                <span data-key="amountLabel">Amount (ETB)</span>
-            </label>
-            <input type="number" id="depositAmount" placeholder="Min 100 ETB" min="100" step="any" autocomplete="off">
-        </div>
-        
-        <div class="field">
-            <label>
-                <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                <span data-key="uploadReceipt">Upload Payment Screenshot / Photo</span>
-            </label>
-            <input type="file" id="depositPhoto" name="photo" accept="image/*" autocomplete="off">
-        </div>
-
-        <div class="notice">
-            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            <span data-key="depositHint">After sending payment, admin will verify your deposit using your screenshot.</span>
-        </div>
-        
-        <div class="modal-buttons">
-            <button id="requestDepositBtn" class="btn-primary">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-                <span data-key="requestDeposit">Request Deposit</span>
-            </button>
-            <button id="depositDetailsBackBtn" class="btn-secondary">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-                <span data-key="back">Back</span>
-            </button>
-        </div>
-    </div>
+<div id="proofModal" class="proof-overlay hide">
+  <img id="proofModalImg" src="" alt="Payment proof">
+  <button id="proofModalClose">Close</button>
 </div>
 
-<!-- Withdraw details -->
-<div id="withdrawModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <div class="ico-badge">
-                <svg class="ico" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
-            </div>
-            <div>
-                <div class="title" id="withdrawTitle">Withdraw via Telebirr</div>
-                <div class="sub" data-key="yourDetails">Your account details</div>
-            </div>
-        </div>
-        <div class="field">
-            <label>
-                <svg class="ico" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                <span data-key="fullName">Full Name (as per bank/mobile money)</span>
-            </label>
-            <input type="text" id="withdrawName" placeholder="Full name" autocomplete="off">
-        </div>
-        <div class="field">
-            <label>
-                <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
-                <span data-key="accountNumber">Account / Phone Number</span>
-            </label>
-            <input type="text" id="withdrawPhone" autocomplete="off">
-        </div>
-        <div class="field">
-            <label>
-                <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
-                <span data-key="amountWithdraw">Amount (ETB) - Min 200 ETB</span>
-            </label>
-            <input type="number" id="withdrawAmount" min="200" step="any" autocomplete="off">
-        </div>
-        <div class="notice">
-            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            <span data-key="withdrawHint">Withdrawals processed within moment.</span>
-        </div>
-        <div class="modal-buttons">
-            <button id="submitWithdrawBtn" class="btn-primary">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-                <span data-key="requestWithdrawal">Request Withdrawal</span>
-            </button>
-            <button id="withdrawBackBtn" class="btn-secondary">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-                <span data-key="back">Back</span>
-            </button>
-        </div>
-    </div>
-</div>
+<div id="toast" class="toast"></div>
 
-<!-- Rules -->
-<div id="rulesModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <div class="ico-badge">
-                <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
-            </div>
-            <div>
-                <div class="title"><span data-key="rulesTitle">የቢንጎ ሕጎች</span></div>
-                <div class="sub" data-key="rulesSub">75-ኳስ ክላሲክ</div>
-            </div>
-        </div>
-        <div class="rules-text" style="max-height:400px; overflow-y:auto; padding-right:8px;">
-            <h3>
-                <svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                <span data-key="rulesHowToPlayTitle">እንዴት እንደሚጫወቱ</span>
-            </h3>
-            <p data-key="rulesHowToPlay">1. የመጫወቻ ክፍያ (10 ወይም 20 ብር) ይምረጡ።<br>2. ከ1–300 ውስጥ አንድ የBINGO ካርድ ይምረጡ።<br>3. ጨዋታው ሲጀመር ቁጥሮች በየጥቂት ሰከንዶች ይጠራሉ።<br>4. በካርድዎ ላይ ያለ ቁጥር ሲጠራ mark ያድርጉ።<br>5. ከሚከተሉት የማሸነፊያ ሁኔታዎች አንዱን ካሟሉ <strong>ቢንጎ!</strong> የሚለውን ይጫኑ።</p>
-            <h3>
-                <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                <span data-key="rulesWinningPatternsTitle">የማሸነፊያ ሁኔታዎች</span>
-            </h3>
-            <p data-key="rulesWinningPatterns">1 አግድም መስመር (Row)<br>1 ቁመት መስመር (Column)<br>1 ሰያፍ መስመር (Diagonal)<br>4ቱ ማዕዘኖች (4 Corners)<br><br><strong>ማስታወሻ:</strong> መካከለኛው FREE ቦታ በራስ-ሰር እንደተሞላ ይቆጠራል።</p>
-            <h3>
-                <svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-                <span data-key="rulesPrizeTitle">የሽልማት ህግ</span>
-            </h3>
-            <p data-key="rulesPrize">• 2 ወይም ከዚያ በላይ ተጫዋቾች ካሉ፣ 80% የገባው ገንዘብ ለአሸናፊ(ዎች) ይሰጣል።<br>• 1 ተጫዋች ብቻ ከሆነ፣ ቢንጎ ካሳወቁ የገቡት 100% ገንዘብ ይመለስልዎታል።<br>• ብዙ አሸናፊዎች ካሉ ሽልማቱ በእኩል ይከፈላል።</p>
-            <h3>
-                <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-                <span data-key="rulesDepositTitle">ገንዘብ ማስገባት</span>
-            </h3>
-            <p data-key="rulesDeposit">1. <strong>Deposit</strong> ይጫኑ።<br>2. የሚፈልጉትን የክፍያ ዘዴ ይምረጡ (Telebirr፣ CBE Birr ወይም M-Pesa)።<br>3. ገንዘብ ይላኩ።<br>4. <strong>Deposit ይጠይቁ</strong>።<br>5. አድሚኑ ካፀደቀ በኋላ ቀሪ ሂሳብዎ ይጨምራል።<br><br><strong>ዝቅተኛ መጠን፦ 100 ብር</strong></p>
-            <h3>
-                <svg class="ico" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
-                <span data-key="rulesWithdrawTitle">ገንዘብ ማውጣት</span>
-            </h3>
-            <p data-key="rulesWithdraw">1. <strong>Withdraw</strong> ይጫኑ።<br>2. የመቀበያ ዘዴ ይምረጡ (አድሚኑ ከሚቀበላቸው ዘዴዎች መካከል)።<br>3. ሙሉ ስምዎን ያስገቡ።<br>4. ስልክ ወይም የመለያ ቁጥር ያስገቡ።<br>5. የሚያወጡትን መጠን ያስገቡ።<br>6. <strong>Withdrawal ይጠይቁ</strong>።<br>7. አድሚኑ ካፀደቀ በኋላ ገንዘቡ ይላካል።<br><br><strong>ዝቅተኛ መጠን፦ 200 ብር</strong></p>
-            <h3>
-                <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <span data-key="rulesGameRulesTitle">የጨዋታ ህጎች</span>
-            </h3>
-            <p data-key="rulesGameRules">ሁሉም ቁጥሮች በሰርቨሩ በፍትሃዊነት ይመረጣሉ።<br>ጨዋታው ከጀመረ በኋላ ካርድ መቀየር አይቻልም።<br>ቢንጎ ሲሞሉ ቀጣዩ ቁጥር ከመጠራቱ በፊት <strong>ቢንጎ!</strong> መጫን አለብዎት።<br>ሰርቨሩ የቢንጎ ጥያቄዎን ያረጋግጣል።<br>ትክክለኛ ቢንጎ ካልሆነ ጥያቄው ውድቅ ይሆናል።<br>ማጭበርበር፣ ብዙ አካውንት መጠቀም ወይም የሲስተሙን ክፍተት ለመጠቀም መሞከር ክልክል ነው።</p>
-            <h3>
-                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                <span data-key="rulesHelpTitle">እርዳታ</span>
-            </h3>
-            <p data-key="rulesHelp">ጥያቄ ካለዎት የ <a href="https://t.me/Dotbingogame" target="_blank">Dot Bingo help</a> ወይም <a href="https://t.me/dotbingo" target="_blank">Dot Bingo channel</a> ይቀላቀሉ።</p>
-            <p style="margin-top:12px; font-weight:bold; text-align:center; color:#ffffff;" data-key="rulesGoodLuck">መልካም ዕድል!<br><span style="font-weight:normal; color:#cbd5e1;">WIN BINGO ይጫወቱ፣ ያሸንፉ፣ ይደሰቱ!</span></p>
-        </div>
-        <button id="closeRulesBtn" class="btn-primary" style="width:100%; margin-top:16px;">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-            <span data-key="gotIt">ገባኝ</span>
-        </button>
-    </div>
-</div>
-
-<!-- Winner overlay -->
-<div id="winnerOverlay" class="winner-modal">
-    <div class="winner-card">
-        <div class="ico-badge" style="margin:0 auto 10px auto">
-            <svg class="ico" viewBox="0 0 24 24"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
-        </div>
-        <div class="winner-title" id="winTitle">BINGO!</div>
-        <div style="color:#cbd5e1; font-size:14px;" data-key="congrats">Congratulations</div>
-        <div class="winners-avatars" id="winListContainer"></div>
-        <div class="prize-amount">
-            <div class="label">
-                <svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-                <span data-key="winningPrize">WINNING PRIZE</span>
-            </div>
-            <div class="prize-number" id="winPrize">0 <small>ETB</small></div>
-        </div>
-        <button class="celebrate-btn">
-            <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            <span data-key="amazing">Amazing!</span>
-        </button>
-    </div>
-</div>
-
-<!-- ============ STAKE PAGE ============ -->
-<div id="stakePage" class="page">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h2>
-            <svg class="ico ico-lg" viewBox="0 0 24 24" style="color:var(--accent)"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-            WIN BINGO
-        </h2>
-        <div class="badge-pill">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
-            LOBBY
-        </div>
-    </div>
-
-    <div id="inviteInfoContainer" class="invite-info hidden">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
-        <strong data-key="inviteCodeLabel">Invite Code:</strong>
-        <span class="invite-code mono" id="userInviteCode">—</span>
-    </div>
-
-    <div class="stake-table-wrap">
-        <div class="table-title">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            ተጫዋቾች በውርርድ / Players by Stake
-        </div>
-        <table class="stake-table">
-            <thead>
-                <tr>
-                    <th><span class="th-inner"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>Stake (ETB)</span></th>
-                    <th><span class="th-inner"><svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Players</span></th>
-                    <th><span class="th-inner"><svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="8" rx="1"/><rect x="12" y="6" width="3" height="12" rx="1"/><rect x="17" y="13" width="3" height="5" rx="1"/></svg>Popularity</span></th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td class="stake-amount">10</td>
-                    <td><span class="count-num" id="t10"><svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>Playing</span></td>
-                    <td><div class="stake-bar-wrap"><div class="stake-bar" id="b10"></div></div></td>
-                </tr>
-                <tr>
-                    <td class="stake-amount">20</td>
-                    <td><span class="count-num" id="t20"><svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>Playing</span></td>
-                    <td><div class="stake-bar-wrap"><div class="stake-bar" id="b20"></div></div></td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-
-    <h3 style="text-align:center; margin:10px 0 6px; font-size:14px; color:#cbd5e1; display:flex; align-items:center; justify-content:center; gap:7px;">
-        <svg class="ico" viewBox="0 0 24 24" style="color:var(--accent)"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
-        <span data-key="chooseStake">Choose Your Stake</span>
-    </h3>
-    <div class="stake-buttons">
-        <div style="text-align:center;">
-            <button class="stake-option" data-stake="10">
-                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M9 9.5c0-1.4 1.3-2.5 3-2.5s3 1.1 3 2.5-1.3 2.5-3 2.5-3 1.1-3 2.5 1.3 2.5 3 2.5 3-1.1 3-2.5"/></svg>
-                10 ETB
-            </button>
-            <div class="player-count-badge" id="c10">
-                <svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                Playing
-            </div>
-        </div>
-        <div style="text-align:center;">
-            <button class="stake-option" data-stake="20">
-                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M9 9.5c0-1.4 1.3-2.5 3-2.5s3 1.1 3 2.5-1.3 2.5-3 2.5-3 1.1-3 2.5 1.3 2.5 3 2.5 3-1.1 3-2.5"/></svg>
-                20 ETB
-            </button>
-            <div class="player-count-badge" id="c20">
-                <svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                Playing
-            </div>
-        </div>
-    </div>
-
-    <div class="rules-text">
-        <div class="rule-line">
-            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
-            <div><strong data-key="entryFeeLabelShort">የመግቢያ ክፍያ፦</strong> <span data-key="entryFeeValues">10/20 ብር (እንደ ምርጫዎ)</span></div>
-        </div>
-        <div class="rule-line">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-            <div><strong data-key="prizeLabelShort">የሽልማት ገንዘብ፦</strong> <span data-key="prizeValueShort">80% (1 ተጫዋች ከሆነ 100%)</span></div>
-        </div>
-        <div class="rule-line">
-            <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            <div><strong data-key="winLabelShort">ማሸነፍ፦</strong> <span data-key="winValueShort">ረድፍ፣ ዓምድ፣ ዲያግናል ወይም 4 ማዕዘኖች</span></div>
-        </div>
-        <div class="rule-line">
-            <svg class="ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            <div><strong data-key="claimLabelShort">የይገባኛል ጥያቄ፦</strong> <span data-key="claimValueShort">ወዲያው "CLAIM BINGO!"</span></div>
-        </div>
-    </div>
-</div>
-
-<!-- ============ LOBBY PAGE ============ -->
-<div id="lobbyPage" class="page hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <div style="font-weight:bold; font-size:1rem; display:inline-flex; align-items:center; gap:7px;" id="lobbyUserName">
-            <svg class="ico" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            Hi, Player
-        </div>
-        <div class="badge-pill">
-            <svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-            <span id="playersCount">0</span>
-        </div>
-    </div>
-
-    <!-- LOBBY PLAYERS COUNT & PRIZE POOL -->
-    <div class="lobby-summary">
-        <div class="lobby-summary-card">
-            <div class="lobby-summary-icon">
-                <svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </div>
-            <div class="lobby-summary-info">
-                <span class="lbl" data-key="playersLabel">Players</span>
-                <span class="val" id="lobbyPlayersNum">0</span>
-            </div>
-        </div>
-        <div class="lobby-summary-card">
-            <div class="lobby-summary-icon gold">
-                <svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-            </div>
-            <div class="lobby-summary-info">
-                <span class="lbl" data-key="winPrizePoolLabel">Win Prize Pool</span>
-                <span class="val" id="lobbyPrizePool">0 ETB</span>
-            </div>
-        </div>
-    </div>
-
-    <div class="balance-top" style="flex-direction:column; align-items:stretch; gap:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div class="bal-line">
-                <svg class="ico" viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
-                <span data-key="bal">BAL</span>
-                <span id="lobbyBalance" style="color:#ffffff; font-weight:bold;">0</span> ETB
-            </div>
-            <div class="timer-badge" id="lobbyTimerWrap">
-                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-                <span id="lobbyTimer">45s</span>
-            </div>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn-primary" style="flex:1; padding:8px;" data-action="deposit">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-                <span data-key="deposit">+Deposit</span>
-            </button>
-            <button class="btn-secondary" style="flex:1; padding:8px;" data-action="withdraw">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
-                <span data-key="withdraw">-Withdraw</span>
-            </button>
-            <button class="btn-ghost" style="flex:1;" data-action="goStake">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-                <span data-key="stakeBtn">Back ↩️</span>
-            </button>
-        </div>
-    </div>
-
-    <div style="display:flex; justify-content:space-between; align-items:center; margin:14px 0 8px;">
-        <span style="font-weight:bold; color:#cbd5e1; font-size:12px; display:inline-flex; align-items:center; gap:5px;">
-            <svg class="ico" viewBox="0 0 24 24" style="color:var(--accent)"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h2"/><path d="M7 13h6"/><path d="M15 15h2"/></svg>
-            <span data-key="pickCard">Pick card ID:</span>
-        </span>
-        <span style="font-weight:bold; color:#ffffff; font-size:13px; display:inline-flex; align-items:center; gap:5px;">
-            <svg class="ico" viewBox="0 0 24 24" style="color:var(--success)"><polyline points="20 6 9 17 4 12"/></svg>
-            <span data-key="selected">Selected:</span> <span id="selectedNumber">-</span>
-        </span>
-        <button id="randomCardBtn" class="btn-ghost" style="padding:6px 12px; color:#ffffff; font-size:12px;">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="16" cy="8" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8" cy="16" r="1.2" fill="currentColor"/><circle cx="16" cy="16" r="1.2" fill="currentColor"/></svg>
-            <span data-key="randomCard">Random Card</span>
-        </button>
-    </div>
-    <div id="numberGrid" class="grid-cards"></div>
-
-    <div style="font-weight:bold; color:#cbd5e1; font-size:12px; margin:14px 0 8px; display:flex; align-items:center; gap:6px;">
-        <svg class="ico" viewBox="0 0 24 24" style="color:var(--accent)"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
-        <span data-key="yourCardPreview">Your Bingo Card Preview</span>
-    </div>
-    <div id="lobbyCardPreview" class="card-container"></div>
-
-    <button id="rulesBtn" class="btn-ghost" style="width:100%; margin-top:12px;">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
-        <span data-key="rulesBtn">Game Rules</span>
-    </button>
-
-    <div class="tab-bar">
-        <button class="tab-btn active" data-page="lobby">
-            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/></svg>
-            <span data-key="gameTab">Game</span>
-        </button>
-        <button class="tab-btn" data-page="history">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
-            <span data-key="historyTab">History</span>
-        </button>
-        <button class="tab-btn" data-page="wallet">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
-            <span data-key="walletTab">Wallet</span>
-        </button>
-        <button class="tab-btn" data-page="profile">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <span data-key="profileTab">Profile</span>
-        </button>
-    </div>
-
-    <div class="telegram-links">
-        Join our community:
-        <div class="links-row">
-            <a href="https://t.me/Dotbingogame" target="_blank">
-                <svg class="ico" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-                Dot Bingo help
-            </a>
-            |
-            <a href="https://t.me/dotbingo" target="_blank">
-                <svg class="ico" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-                Dot Bingo channel
-            </a>
-        </div>
-    </div>
-</div>
-
-<!-- ============ HISTORY PAGE ============ -->
-<div id="historyPage" class="page hidden">
-    <div class="page-header">
-        <h2>
-            <svg class="ico ico-lg" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
-            <span data-key="gameHistory">Game History</span>
-        </h2>
-        <button class="btn-ghost" data-back>
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-            <span data-key="back">Back</span>
-        </button>
-    </div>
-    <div style="font-weight:bold; display:flex; align-items:center; gap:6px;">
-        <svg class="ico" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="8" rx="1"/><rect x="12" y="6" width="3" height="12" rx="1"/><rect x="17" y="13" width="3" height="5" rx="1"/></svg>
-        <span data-key="totalGamesLabel">Total Games:</span> <span id="totalGamesCount" style="color:#ffffff;">0</span>
-    </div>
-    <div id="recentGamesList" style="margin-top:14px;"></div>
-</div>
-
-<!-- ============ WALLET PAGE ============ -->
-<div id="walletPage" class="page hidden">
-    <div class="page-header">
-        <h2>
-            <svg class="ico ico-lg" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
-            <span data-key="myWallet">My Wallet</span>
-        </h2>
-        <button class="btn-ghost" data-back>
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-            <span data-key="back">Back</span>
-        </button>
-    </div>
-    <div class="profile-stat">
-        <div class="label">
-            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
-            <span data-key="currentBalance">Current Balance</span>
-        </div>
-        <div class="value" id="walletBalance">0</div>
-        <div style="margin-top:8px;">
-            <button class="btn-primary" style="padding:10px 20px; margin:4px;" data-action="deposit">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-                <span data-key="deposit">+ Deposit</span>
-            </button>
-            <button class="btn-secondary" style="padding:10px 20px; margin:4px;" data-action="withdraw">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
-                <span data-key="withdraw">- Withdraw</span>
-            </button>
-        </div>
-    </div>
-</div>
-
-<!-- ============ PROFILE PAGE ============ -->
-<div id="profilePage" class="page hidden">
-    <div class="page-header">
-        <h2>
-            <svg class="ico ico-lg" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <span data-key="myProfile">My Profile</span>
-        </h2>
-        <button class="btn-ghost" data-back>
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-            <span data-key="back">Back</span>
-        </button>
-    </div>
-    <div class="profile-stat">
-        <div class="label">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <span data-key="usernameLabel">Username</span>
-        </div>
-        <div class="profile-user-row">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <span style="font-weight:bold; font-size:1rem;" id="profileUsername">Player</span>
-        </div>
-    </div>
-    <div class="profile-stat">
-        <div class="label">
-            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
-            <span data-key="balanceLabel">Balance</span>
-        </div>
-        <div class="value" id="profileBalance">0</div>
-    </div>
-    <div class="profile-stat">
-        <div class="label">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
-            <span data-key="inviteCodeLabel">Invite Code</span>
-        </div>
-        <div style="margin-top:6px; color:#ffffff; font-weight:bold; font-size:1rem;" id="profileInviteCode">—</div>
-    </div>
-</div>
-
-<!-- ============ GAME PAGE ============ -->
-<div id="gamePage" class="page hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <div style="font-weight:bold; font-size:12px; color:#cbd5e1; display:inline-flex; align-items:center; gap:6px;">
-            <svg class="ico" viewBox="0 0 24 24" style="color:var(--accent)"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/></svg>
-            Game #<span id="gameIdDisplay">...</span>
-        </div>
-        <div class="badge-pill">
-            <svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-            <span id="gamePlayersCount">0</span>
-        </div>
-    </div>
-
-    <div class="balance-top" style="flex-wrap:wrap; gap:8px; padding:8px 12px;">
-        <div class="bal-line" style="font-size:13px;">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
-            <span id="gameBalance" style="color:#ffffff; font-weight:bold;">0</span> ETB
-        </div>
-        <div style="display:flex; gap:6px;">
-            <button class="btn-ghost" style="padding:4px 10px; color:#ffffff; font-size:11px;" data-action="deposit">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-                <span data-key="deposit">+Deposit</span>
-            </button>
-            <button class="btn-ghost" style="padding:4px 10px; font-size:11px;" data-action="withdraw">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
-                <span data-key="withdraw">-Withdraw</span>
-            </button>
-        </div>
-        <button id="rulesBtnGame" class="btn-ghost" style="padding:4px 10px; font-size:11px;">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
-            <span data-key="rulesBtn">Rules</span>
-        </button>
-    </div>
-
-    <div class="prize-pool">
-        <span class="label">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-            <span data-key="prizePoolLabel">PRIZE POOL</span>
-        </span>
-        <div class="value" id="winningBalance">0 ETB</div>
-    </div>
-
-    <div id="backToLobbyContainer" class="hidden" style="text-align:center; margin:10px 0;">
-        <button class="btn-secondary" style="padding:10px 20px; font-weight:bold;" data-action="goStake">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-            <span data-key="backToLobby">Back to Lobby</span>
-        </button>
-    </div>
-
-    <div class="last-call">
-        <div class="last-call-label">
-            <svg class="ico" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
-            <span data-key="lastCall">LAST CALL</span>
-        </div>
-        <div class="last-call-number" id="currentCall"></div>
-        <div class="called-row">
-            <svg class="ico" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-            <div class="called-history" id="calledList"><span class="called-empty">—</span></div>
-        </div>
-    </div>
-
-    <div id="gameCard" class="card-container"></div>
-
-    <button id="bingoBtn">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-        <span data-key="claimBingo">BINGO!</span>
-    </button>
-    <button id="autoBingoBtn" type="button">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        <span id="autoBingoText">Auto Claim Bingo: OFF</span>
-    </button>
-
-    <div class="tab-bar">
-        <button class="tab-btn" data-page="lobby">
-            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/></svg>
-            <span data-key="gameTab">Game</span>
-        </button>
-        <button class="tab-btn" data-page="history">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
-            <span data-key="historyTab">History</span>
-        </button>
-        <button class="tab-btn" data-page="wallet">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
-            <span data-key="walletTab">Wallet</span>
-        </button>
-        <button class="tab-btn" data-page="profile">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <span data-key="profileTab">Profile</span>
-        </button>
-    </div>
-</div>
-
+<script src="/socket.io/socket.io.js"></script>
 <script>
-/* ============================================================
-   0. HELPERS
-   ============================================================ */
-const _els = new Map();
-const $ = id => {
-    let el = _els.get(id);
-    if (!el || !el.isConnected) {
-        el = document.getElementById(id);
-        if (el) _els.set(id, el);
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* No URL secret — admin session cookie is required */
+  async function requireSession() {
+    try {
+      var r = await fetch('/admin/session', { credentials: 'same-origin' });
+      if (!r.ok) throw new Error('Not logged in');
+      var d = await r.json();
+      if (!d.success) throw new Error('Not logged in');
+      return d.admin;
+    } catch (e) {
+      location.href = '/admin-auth';
+      throw e;
     }
-    return el;
-};
+  }
 
-let toastEl = null;
-const toast = (msg, type = 'info') => {
-    if (!toastEl) {
-        toastEl = document.createElement('div');
-        toastEl.className = 'toast';
-        document.body.appendChild(toastEl);
-    }
-    toastEl.textContent = msg;
-    toastEl.className = `toast ${type}`;
-    void toastEl.offsetWidth;
-    toastEl.classList.add('show');
-    clearTimeout(toastEl._t);
-    toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 3500);
-};
+  var ROUND_LIMIT = 10;
+  var stake = 10;
+  var live = [];
+  var users = [];
+  var status = {};
+  var winners = [];
+  var lastMain = 'live';
+  var SRC = { live: [], reg: [], bal: [], win: [] };
 
-const copyText = t => t
-    ? navigator.clipboard.writeText(t)
-        .then(() => toast('Copied!', 'success'))
-        .catch(() => toast('Failed', 'error'))
-    : null;
+  var balTab = 'deposits';
+  var deposits = [];
+  var withdrawals = [];
 
-/* ============================================================
-   1. TRANSLATIONS
-   ============================================================ */
-const I18N = {
-    am: {
-        deposit:"+ዲፖዚት", withdraw:"-ማውጣት", requestDeposit:"ዲፖዚት ጠይቅ", back:"ተመለስ", cancel:"ይቅር",
-        yourPhone:"የስልክ ቁጥርዎ (ለማረጋገጫ)", amountLabel:"መጠን (ETB)",
-        depositHint:"ክፍያ ከላኩ በኋላ አስተዳዳሪ በስክሪንሾትዎ ተቀማጭዎን ያረጋግጣል።",
-        sendPayment:"ክፍያ ወደ ታችኛው ቁጥር ይላኩ", selectMethod:"የክፍያ ዘዴ ይምረጡ",
-        confirmPayment:"Confirm Payment", copy:"Copy", howToPay:"How to pay?", howToPayTitle:"How to Pay",
-        uploadReceipt:"Upload Payment Screenshot / Photo",
-        invoiceHint:"After completing the transfer, paste your Invoice Number or the full SMS confirmation below — we'll extract the code automatically.",
-        invoicePlaceholder:"e.g. CKU3JPX6M3", chooseStake:"የመግቢያ ክፍያ ይምረጡ", bal:"ቀሪ ሂሳብ", stakeBtn:"ተመለስ ↩️",
-        pickCard:"የካርድ መለያ ይምረጡ:", selected:"የተመረጠው:", randomCard:"በዘፈቀደ ካርድ",
-        yourCardPreview:"የእርስዎ ቢንጎ ካርድ ቅድመ ዕይታ",
-        playersLabel:"ተጫዋቾች", winPrizePoolLabel:"የሽልማት ገንዘብ",
-        gameTab:"ጨዋታ", historyTab:"ታሪክ", walletTab:"ቦርሳ", profileTab:"መገለጫ",
-        rulesBtn:"የጨዋታ ሕጎች", gameHistory:"የጨዋታ ታሪክ", totalGamesLabel:"ጠቅላላ ጨዋታዎች:",
-        myWallet:"ቦርሳዬ", currentBalance:"አሁን ያለው ቀሪ ሂሳብ", myProfile:"መገለጫዬ",
-        usernameLabel:"የተጠቃሚ ስም", balanceLabel:"ቀሪ ሂሳብ",
-        prizePoolLabel:"የሽልማት ገንዘብ", lastCall:"የመጨረሻ ጥሪ", calledPrefix:"የተጠሩ:",
-        claimBingo:"ቢንጎ ጠይቅ!",
-        entryFeeLabelShort:"የመግቢያ ክፍያ፦", entryFeeValues:"10/20 ብር (እንደ ምርጫዎ)",
-        prizeLabelShort:"የሽልማት ገንዘብ፦", prizeValueShort:"80% (1 ተጫዋች ከሆነ 100%)",
-        winLabelShort:"ማሸነፍ፦", winValueShort:"ረድፍ፣ ዓምድ፣ ዲያግናል ወይም 4 ማዕዘኖች",
-        claimLabelShort:"የይገባኛል ጥያቄ፦", claimValueShort:"ወዲያው “CLAIM BINGO!”",
-        rulesTitle:"የቢንጎ ሕጎች", rulesSub:"75-ኳስ ክላሲክ",
-        rulesHowToPlayTitle:"እንዴት እንደሚጫወቱ",
-        rulesHowToPlay:"1. የመጫወቻ ክፍያ (10 ወይም 20 ብር) ይምረጡ።\n2. ከ1–300 ውስጥ አንድ የBINGO ካርድ ይምረጡ።\n3. ጨዋታው ሲጀመር ቁጥሮች በየጥቂት ሰከንዶች ይጠራሉ።\n4. በካርድዎ ላይ ያለ ቁጥር ሲጠራ mark ያድርጉ።\n5. ከሚከተሉት የማሸነፊያ ሁኔታዎች አንዱን ካሟሉ **ቢንጎ!** የሚለውን ይጫኑ።",
-        rulesWinningPatternsTitle:"የማሸነፊያ ሁኔታዎች",
-        rulesWinningPatterns:"1 አግድም መስመር (Row)\n1 ቁመት መስመር (Column)\n1 ሰያፍ መስመር (Diagonal)\n4ቱ ማዕዘኖች (4 Corners)\n\n**ማስታወሻ:** መካከለኛው FREE ቦታ በራስ-ሰር እንደተሞላ ይቆጠራል።",
-        rulesPrizeTitle:"የሽልማት ህግ",
-        rulesPrize:"• 2 ወይም ከዚያ በላይ ተጫዋቾች ካሉ፣ 80% የገባው ገንዘብ ለአሸናፊ(ዎች) ይሰጣል።\n• 1 ተጫዋች ብቻ ከሆነ፣ ቢንጎ ካሳወቁ የገቡት 100% ገንዘብ ይመለስልዎታል።\n• ብዙ አሸናፊዎች ካሉ ሽልማቱ በእኩል ይከፈላል።",
-        rulesDepositTitle:"ገንዘብ ማስገባት",
-        rulesDeposit:"1. **Deposit** ይጫኑ።\n2. የሚፈልጉትን የክፍያ ዘዴ ይምረጡ (Telebirr፣ CBE Birr ወይም M-Pesa)።\n3. ገንዘብ ይላኩ።\n4. **Deposit ይጠይቁ**።\n5. አድሚኑ ካፀደቀ በኋላ ቀሪ ሂሳብዎ ይጨምራል።\n\n**ዝቅተኛ መጠን፦ 100 ብር**",
-        rulesWithdrawTitle:"ገንዘብ ማውጣት",
-        rulesWithdraw:"1. **Withdraw** ይጫኑ።\n2. የመቀበያ ዘዴ ይምረጡ (አድሚኑ ከሚቀበላቸው ዘዴዎች መካከል)።\n3. ሙሉ ስምዎን ያስገቡ።\n4. ስልክ ወይም የመለያ ቁጥር ያስገቡ።\n5. የሚያወጡትን መጠን ያስገቡ።\n6. **Withdrawal ይጠይቁ**።\n7. አድሚኑ ካፀደቀ በኋላ ገንዘቡ ይላካል።\n\n**ዝቅተኛ መጠን፦ 200 ብር**",
-        rulesGameRulesTitle:"የጨዋታ ህጎች",
-        rulesGameRules:"ሁሉም ቁጥሮች በሰርቨሩ በፍትሃዊነት ይመረጣሉ።\nጨዋታው ከጀመረ በኋላ ካርድ መቀየር አይቻልም።\nቢንጎ ሲሞሉ ቀጣዩ ቁጥር ከመጠራቱ በፊት **ቢንጎ!** መጫን አለብዎት።\nሰርቨሩ የቢንጎ ጥያቄዎን ያረጋግጣል።\nትክክለኛ ቢንጎ ካልሆነ ጥያቄው ውድቅ ይሆናል።\nማጭበርበር፣ ብዙ አካውንት መጠቀም ወይም የሲስተሙን ክፍተት ለመጠቀም መሞከር ክልክል ነው።",
-        rulesHelpTitle:"እርዳታ",
-        rulesHelp:"ጥያቄ ካለዎት የ @Dotbingogame ወይም @dotbingo ይቀላቀሉ።",
-        rulesGoodLuck:"መልካም ዕድል!\nWIN BINGO ይጫወቱ፣ ያሸንፉ፣ ይደሰቱ!",
-        selectWithdraw:"የማውጫ ዘዴ ይምረጡ", yourDetails:"የአካውንትዎ ዝርዝሮች",
-        fullName:"ሙሉ ስም (እንደ ባንክ/ሞባይል ገንዘብ)", accountNumber:"አካውንት / ስልክ ቁጥር",
-        amountWithdraw:"መጠን (ETB) - ዝቅተኛ 200 ETB",
-        withdrawHint:"ከመጀመሪያ ዲፖዚት በኋላ ብቻ ገንዘብ ማውጣት ይቻላል። ዝቅተኛ 200 ETB።።",
-        requestWithdrawal:"ገንዘብ ማውጣት ጠይቅ", gotIt:"ገባኝ", congrats:"እንኳን ደስ ያለዎት!",
-        winningPrize:"የሽልማት ገንዘብ", amazing:"ደስ ያለኝ!",
-        sendTo:"Send {amount} ETB to this number",
-        inviteCodeLabel:"Invite Code", backToLobby:"Back to Lobby",
-        lastCalledLabel:"የመጨረሻ ጥሪ",
-    },
-    en: {
-        deposit:"+Deposit", withdraw:"-Withdraw", requestDeposit:"Request Deposit", back:"Back", cancel:"Cancel",
-        yourPhone:"Your Phone Number (for verification)", amountLabel:"Amount (ETB)",
-        depositHint:"After sending payment, admin will verify your deposit using your screenshot.",
-        sendPayment:"Send payment to the selected method", selectMethod:"Select Deposit Method",
-        confirmPayment:"Confirm Payment", copy:"Copy", howToPay:"How to pay?", howToPayTitle:"How to Pay",
-        uploadReceipt:"Upload Payment Screenshot / Photo",
-        invoiceHint:"After completing the transfer, paste your Invoice Number or the full SMS confirmation below — we'll extract the code automatically.",
-        invoicePlaceholder:"e.g. CKU3JPX6M3", chooseStake:"Choose Your Stake", bal:"BAL", stakeBtn:"Back ↩️",
-        pickCard:"Pick card ID:", selected:"Selected:", randomCard:"Random Card",
-        yourCardPreview:"Your Bingo Card Preview",
-        playersLabel:"Players", winPrizePoolLabel:"Win Prize Pool",
-        gameTab:"Game", historyTab:"History", walletTab:"Wallet", profileTab:"Profile",
-        rulesBtn:"Game Rules", gameHistory:"Game History", totalGamesLabel:"Total Games:",
-        myWallet:"My Wallet", currentBalance:"Current Balance", myProfile:"My Profile",
-        usernameLabel:"Username", balanceLabel:"Balance",
-        prizePoolLabel:"PRIZE POOL", lastCall:"LAST CALL", calledPrefix:"Called:",
-        claimBingo:"CLAIM BINGO!",
-        entryFeeLabelShort:"Entry Fee:", entryFeeValues:"10/20 Birr (as per your choice)",
-        prizeLabelShort:"Prize Money:", prizeValueShort:"80% (100% if 1 player)",
-        winLabelShort:"Winning:", winValueShort:"Row, Column, Diagonal or 4 Corners",
-        claimLabelShort:"Claim:", claimValueShort:"Immediately 'CLAIM BINGO!'",
-        rulesTitle:"Bingo Rules", rulesSub:"75-ball Classic",
-        rulesHowToPlayTitle:"How to Play",
-        rulesHowToPlay:"1. Choose your stake (10 or 20 Birr).\n2. Pick a BINGO card number from 1–300.\n3. When the game starts, numbers are called every few seconds.\n4. Mark the number on your card when it is called.\n5. If you complete one of the winning patterns, tap **BINGO!** immediately.",
-        rulesWinningPatternsTitle:"Winning Patterns",
-        rulesWinningPatterns:"1 Row\n1 Column\n1 Diagonal\n4 Corners\n\n**Note:** The centre FREE space counts as automatically marked.",
-        rulesPrizeTitle:"Prize Rules",
-        rulesPrize:"• If 2 or more players, 80% of the total entry fees goes to the winner(s).\n• If only 1 player, you get 100% of your entry fee back if you call BINGO.\n• If multiple winners, the prize is shared equally.",
-        rulesDepositTitle:"Deposit",
-        rulesDeposit:"1. Tap **Deposit**.\n2. Select a payment method (Telebirr, CBE Birr, or M-Pesa).\n3. Send payment.\n4. Tap **Request Deposit**.\n5. Your balance updates after admin approval.\n\n**Minimum amount:** 100 Birr",
-        rulesWithdrawTitle:"Withdraw",
-        rulesWithdraw:"1. Tap **Withdraw**.\n2. Select a withdrawal method (from the methods the admin accepts).\n3. Enter your full name.\n4. Enter your phone/account number.\n5. Enter the amount to withdraw.\n6. Tap **Request Withdrawal**.\n7. Funds are sent after admin approval.\n\n**Minimum amount:** 200 Birr",
-        rulesGameRulesTitle:"Game Rules",
-        rulesGameRules:"All numbers are drawn fairly by the server.\nYou cannot change your card after the game starts.\nYou must tap **BINGO!** before the next number is called.\nThe server validates your BINGO claim.\nInvalid claims are rejected.\nCheating, multi-accounting, or exploiting bugs is prohibited.",
-        rulesHelpTitle:"Help",
-        rulesHelp:"Join @Dotbingogame or @dotbingo for support.",
-        rulesGoodLuck:"Good luck!\nPlay WIN BINGO, win, and have fun!",
-        selectWithdraw:"Select Withdrawal Method", yourDetails:"Your account details",
-        fullName:"Full Name (as per bank/mobile money)", accountNumber:"Account / Phone Number",
-        amountWithdraw:"Amount (ETB) - Min 200 ETB",
-        withdrawHint:"Withdrawals processed within moment.",
-        requestWithdrawal:"Request Withdrawal", gotIt:"Got it", congrats:"Congratulations!",
-        winningPrize:"WINNING PRIZE", amazing:"Amazing!",
-        sendTo:"Send {amount} ETB to this number",
-        inviteCodeLabel:"Invite Code", backToLobby:"Back to Lobby",
-        lastCalledLabel:"Last Called",
-    }
-};
+  var liveInfo = {
+    10: { status: 'lobby', calledNumbers: [], prizePool: 0, playersCount: 0, calledCount: 0, lastCall: null },
+    20: { status: 'lobby', calledNumbers: [], prizePool: 0, playersCount: 0, calledCount: 0, lastCall: null },
+    30: { status: 'lobby', calledNumbers: [], prizePool: 0, playersCount: 0, calledCount: 0, lastCall: null },
+    50: { status: 'lobby', calledNumbers: [], prizePool: 0, playersCount: 0, calledCount: 0, lastCall: null }
+  };
 
-let lang = localStorage.getItem('dot_bingo_lang') === 'am' ? 'am' : 'en';
-const t = k => I18N[lang][k] || I18N.en[k] || k;
+  var COLORS = [
+    ['#1e3a8a', '#bfdbfe'], ['#134e4a', '#99f6e4'], ['#7c2d12', '#fdba74'],
+    ['#4c1d95', '#ddd6fe'], ['#713f12', '#fef08a'], ['#831843', '#fbcfe8']
+  ];
 
-function applyLang() {
-    document.querySelectorAll('[data-key]').forEach(el => {
-        const k = el.dataset.key;
-        el.innerText = t(k);
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
-    $('langToggleBtn').innerHTML = `
-      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-      <span>${lang === 'am' ? 'English' : 'አማርኛ'}</span>
-    `;
-}
+  }
+  function colorFor(s) {
+    var h = 0, i;
+    for (i = 0; i < s.length; i++) h = s.charCodeAt(i) + ((h << 5) - h);
+    return COLORS[Math.abs(h) % COLORS.length];
+  }
+  function handle(p) {
+    return p.telegram_handle ? '@' + p.telegram_handle : (p.username || 'Anonymous');
+  }
+  function cardOf(p) {
+    if (p.cardNumber != null) return p.cardNumber;
+    if (p.card != null) return p.card;
+    return 'N/A';
+  }
+  function initialOf(h) {
+    return (h.charAt(0) === '@' ? h.charAt(1) : h.charAt(0) || '?').toUpperCase();
+  }
+  function num(n) { return Number(n || 0); }
 
-/* ============================================================
-   2. STATE
-   ============================================================ */
-const state = {
-    stake: null,
-    userCard: [],
-    markedNumbers: new Set(),
-    serverTaken: new Set(),
-    displayTaken: new Set(),
-    selectedCard: null,
-    isGameActive: false,
-    balance: 0,
-    totalGames: 0,
-    recentGames: [],
-    currentGameId: null,
-    timerSeconds: 45,
-    depositAdmins: [],
-    methodMode: null,
-    selectedMethod: null,
-    pendingAmount: 0,
-    savedPhone: '',
-    savedAmount: '',
-    submitting: false,
-    currentPage: 'lobby',
-    autoClaimBingo: false,
-    hasClaimedThisGame: false,
-    calledNumbers: [],
-    playersCount: 0
-};
+  function timeAgo(t) {
+    if (t == null) return '';
+    var d = (t instanceof Date) ? t
+          : new Date(typeof t === 'number' && t < 1e12 ? t * 1000 : t);
+    if (isNaN(d.getTime())) return String(t);
+    var s = Math.floor((Date.now() - d.getTime()) / 1000);
+    if (s < 60) return 'just now';
+    if (s < 3600) return Math.floor(s / 60) + 'm ago';
+    if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+    return Math.floor(s / 86400) + 'd ago';
+  }
 
-let socket = null;
-let stakeSocket = null;
-let lobbyTimer = null;
+  function formatCall(n) {
+    if (n == null || isNaN(Number(n))) return '—';
+    var v = Number(n);
+    var L = v <= 15 ? 'B' : v <= 30 ? 'I' : v <= 45 ? 'N' : v <= 60 ? 'G' : 'O';
+    return L + '-' + v;
+  }
 
-/* ============================================================
-   2b. CARD LOCAL CACHE (per stake)
-   ============================================================ */
-function saveCardLocal(stake, card) {
-    if (!stake || !Array.isArray(card) || card.length !== 5) return;
-    try { localStorage.setItem('dot_bingo_card_' + stake, JSON.stringify(card)); } catch {}
-}
-function loadCardLocal(stake) {
-    if (!stake) return null;
-    try {
-        const raw = localStorage.getItem('dot_bingo_card_' + stake);
-        if (!raw) return null;
-        const c = JSON.parse(raw);
-        return Array.isArray(c) && c.length === 5 ? c : null;
-    } catch { return null; }
-}
-function clearCardLocal(stake) {
-    if (!stake) return;
-    try { localStorage.removeItem('dot_bingo_card_' + stake); } catch {}
-}
+  function toast(msg, type) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (type ? ' ' + type : '');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove('show'); }, 3000);
+  }
 
-/* ============================================================
-   3. TELEGRAM
-   ============================================================ */
-const tg = window.Telegram?.WebApp;
-tg?.ready();
-tg?.expand();
-
-/* ============================================================
-   4. PAGE / MODAL TRANSITIONS
-   ============================================================ */
-function switchPage(id) {
-    const current = document.querySelector('.page:not(.hidden)');
-    const next = document.getElementById(id);
-    if (!next || current === next) return;
-    current?.classList.add('hidden');
-    next.classList.remove('hidden');
-}
-
-let modalZ = 2000;
-
-function transitionModal(closeId, openId) {
-    if (closeId) {
-        const closeEl = $(closeId);
-        if (closeEl) closeEl.classList.remove('active');
+  function findUserBalance(telegramId) {
+    for (var i = 0; i < users.length; i++) {
+      if (String(users[i].telegramId) === String(telegramId)) {
+        return num(users[i].balance);
+      }
     }
-    if (!openId) return;
-    const openEl = $(openId);
-    if (!openEl) return;
-    modalZ++;
-    openEl.style.zIndex = String(modalZ);
-    openEl.classList.add('active');
-}
+    return null;
+  }
 
-/* ============================================================
-   5. AUTH / INVITE
-   ============================================================ */
-let userInvite = { code: null };
+  function rowHtml(p, badge, cls, i, src) {
+    var h = handle(p);
+    var c = colorFor(h);
+    return '<li class="row" data-src="' + src + '" data-i="' + i + '">' +
+      '<span class="av" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(initialOf(h)) + '</span>' +
+      '<span class="info"><b>' + esc(h) + '</b><small>' + esc(p.telegramId || '') + '</small></span>' +
+      '<span class="badge ' + (cls || '') + '">' + esc(badge) + '</span></li>';
+  }
 
-async function authenticate() {
-    const initData = tg?.initData;
-    if (!initData) return null;
-    try {
-        const r = await fetch('/api/telegram-miniapp-auth', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ initData })
-        });
-        const d = await r.json();
-        if (d.success) {
-            $('profileUsername').innerText = d.username || 'Player';
-            setInviteCode(d.invite_code);
-        }
-        return d;
-    } catch (e) { console.error('Auth error:', e); return null; }
-}
+  function livePlayerRowHtml(p, i) {
+    var h = handle(p);
+    var c = colorFor(h);
+    var id = String(p.telegramId || '');
+    var bal = findUserBalance(id);
+    var card = cardOf(p);
+    var isBot = !!p.isBot;
+    var balStr = isBot ? 'BOT' : (bal != null ? bal.toLocaleString() + ' ETB' : '—');
+    var balCls = isBot ? 'bot' : (bal === 0 ? 'z' : 'g');
 
-async function fetchInvite() {
-    try {
-        const r = await fetch('/api/user/invite-code');
-        const d = await r.json();
-        if (d.success) setInviteCode(d.invite_code);
-    } catch (e) { console.error(e); }
-}
+    return '<li class="live-player-row" data-src="live" data-i="' + i + '">' +
+      '<span class="av" style="width:36px;height:36px;font-size:.9rem;background:' + c[0] + ';color:' + c[1] + '">' + esc(initialOf(h)) + '</span>' +
+      '<span class="info">' +
+        '<b>' + esc(h) + (isBot ? ' <span class="badge bot" style="padding:1px 5px;font-size:.55rem">BOT</span>' : '') + '</b>' +
+        '<small>' + esc(id) + ' · Card #' + esc(card) + '</small>' +
+      '</span>' +
+      '<span class="badge ' + balCls + '">' + esc(balStr) + '</span>' +
+      '<span class="live-actions">' +
+        '<button class="live-btn win" data-live-win="1" data-stake="' + esc(stake) + '" data-id="' + esc(id) + '" data-isbot="' + (isBot ? '1' : '0') + '" title="Force win this player/bot">⚡ Win</button>' +
+        '<button class="live-btn kick" data-live-kick="1" data-stake="' + esc(stake) + '" data-id="' + esc(id) + '" title="Remove from room">✕</button>' +
+      '</span>' +
+    '</li>';
+  }
 
-function setInviteCode(code) {
-    userInvite.code = code || null;
-    const container = $('inviteInfoContainer');
-    const codeEl = $('userInviteCode');
-    const profileCode = $('profileInviteCode');
-    if (code) {
-        container?.classList.remove('hidden');
-        if (codeEl) codeEl.textContent = code;
-        if (profileCode) profileCode.textContent = code;
-    } else {
-        container?.classList.add('hidden');
-        if (profileCode) profileCode.textContent = '—';
-    }
-}
+  function userRowHtml(p, i) {
+    var h = handle(p);
+    var c = colorFor(h);
+    var id = String(p.telegramId || '');
+    var bal = num(p.balance);
+    var balStr = bal.toLocaleString() + ' ETB';
+    var balCls = bal === 0 ? 'z' : 'g';
+    return '<li class="row" data-src="reg" data-i="' + i + '">' +
+      '<span class="av" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(initialOf(h)) + '</span>' +
+      '<span class="info"><b>' + esc(h) + '</b><small>' + esc(id) + '</small></span>' +
+      '<span class="badge ' + balCls + '" data-balance-for="' + esc(id) + '">' + esc(balStr) + '</span>' +
+      '<span class="adj-actions">' +
+        '<button class="adj-btn adj-add" data-act="add" data-id="' + esc(id) + '" data-name="' + esc(h) + '" data-bal="' + bal + '" title="Add funds">+</button>' +
+        '<button class="adj-btn adj-red" data-act="reduce" data-id="' + esc(id) + '" data-name="' + esc(h) + '" data-bal="' + bal + '" title="Reduce funds">&minus;</button>' +
+      '</span>' +
+    '</li>';
+  }
 
-function checkInviteRequired() {
-    let startParam = new URLSearchParams(location.search).get('start_param');
-    if (!startParam) startParam = tg?.initDataUnsafe?.start_param;
-    if (!startParam && tg?.initData) {
-        try { startParam = new URLSearchParams(tg.initData).get('start_param'); } catch (e) {}
-    }
-    const overlay = $('inviteRequiredOverlay');
-    if (!startParam) { overlay.classList.remove('hidden'); return false; }
-    overlay.classList.add('hidden');
-    return true;
-}
-
-/* ============================================================
-   6. STAKE SOCKET
-   ============================================================ */
-const stakeCounts = { 10: 0, 20: 0 };
-
-function updateStakeTable(stake, count) {
-    if (![10, 20].includes(stake)) return;
-    stakeCounts[stake] = count;
-    const el = $(`t${stake}`);
-    if (el) el.innerHTML = `<svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>Playing`;
-    const max = Math.max(stakeCounts[10], stakeCounts[20], 1);
-    for (const s of [10, 20]) {
-        const bar = $(`b${s}`);
-        if (bar) bar.style.transform = `scaleX(${stakeCounts[s] / max})`;
-    }
-    const badge = $(`c${stake}`);
-    if (badge) badge.innerHTML = `<svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>Playing`;
-}
-
-function connectStakeSocket() {
-    if (stakeSocket) return;
-    stakeSocket = io('/public');
-    stakeSocket.on('playersCount', d => updateStakeTable(d.stake, d.count));
-    stakeSocket.on('lobbyState',  s => updateStakeTable(s.stake, s.playersCount));
-}
-function disconnectStakeSocket() {
-    if (!stakeSocket) return;
-    stakeSocket.removeAllListeners();
-    stakeSocket.disconnect();
-    stakeSocket = null;
-}
-
-/* ============================================================
-   7. DEPOSIT / WITHDRAW
-   ============================================================ */
-const METHOD_LABELS = { telebirr: 'Telebirr', cbebirr: 'CBE Birr', mpesa: 'M-Pesa' };
-
-function safeNumber(n) {
-    if (!n) return 'Contact admin';
-    const d = String(n).replace(/\D/g, '');
-    return (d.length === 10 && (d.startsWith('09') || d.startsWith('07'))) ? n : 'Contact admin';
-}
-
-function renderMethodList(methods, mode) {
-    if (mode !== 'withdraw') return;
-    const container = $('methodListContainer');
-    const title = $('methodListTitle');
-    const step = $('methodListStepLabel');
-    const backBtn = $('methodListBackBtn');
-    if (!container) return;
-
-    title.innerHTML = t('selectWithdraw');
-    step.textContent = '';
-    backBtn.style.display = '';
-
-    if (!methods.length) {
-        container.innerHTML = `<div class="empty-state"><div>No methods available</div></div>`;
-        return;
-    }
-
-    container.innerHTML = methods.map(m => {
-        const label = METHOD_LABELS[m.type] || m.type;
-        return `<div class="method-item" data-method="${m.type}" data-admin="${m.adminId}" data-number="${m.number}">
-                    <div class="info">
-                        <div class="name">
-                            <svg class="ico" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
-                            ${label}
-                        </div>
-                    </div>
-                    <div class="badge">Select</div>
-                </div>`;
-    }).join('');
-
-    container.onclick = e => {
-        const el = e.target.closest('.method-item');
-        if (!el) return;
-        const method = el.dataset.method;
-        const adminId = parseInt(el.dataset.admin, 10);
-        const number = el.dataset.number;
-        const admin = state.depositAdmins.find(a => a.id === adminId);
-        if (!admin) return toast('Admin not found', 'error');
-
-        state.selectedMethod = { type: method, adminId, number };
-        openWithdrawDetails(method, number);
-        transitionModal('methodListModal', 'withdrawModal');
+  function normWinner(raw) {
+    var w = raw || {};
+    var p = w.player || w.user || w.winner || w;
+    var name = p.telegram_handle ? '@' + p.telegram_handle
+             : (p.username || w.username || w.name || w.playerName || 'Anonymous');
+    var round = w.round != null ? w.round
+              : (w.roundNumber != null ? w.roundNumber
+              : (w.roundId != null ? w.roundId : '?'));
+    var stakeV = w.stake != null ? w.stake : p.stake;
+    var card = w.cardNumber != null ? w.cardNumber
+             : (w.card != null ? w.card
+             : (p.cardNumber != null ? p.cardNumber : p.card));
+    if (card == null) card = 'N/A';
+    var prize = w.prize != null ? w.prize
+              : (w.amount != null ? w.amount
+              : (w.payout != null ? w.payout : w.winnings));
+    var time = w.time || w.timestamp || w.finishedAt || w.endedAt ||
+               w.createdAt || w.date || null;
+    return {
+      round: round, name: name, stake: stakeV, card: card, prize: prize, time: time,
+      _p: {
+        username: p.username || w.username || name,
+        telegram_handle: p.telegram_handle || (name.charAt(0) === '@' ? name.slice(1) : null),
+        telegramId: p.telegramId || w.telegramId || null,
+        stake: stakeV, cardNumber: card, balance: p.balance
+      }
     };
-}
+  }
 
-function resetDepositState() {
-    state.selectedMethod = null;
-    state.pendingAmount = 0;
-    state.savedPhone = '';
-    state.savedAmount = '';
-    state.submitting = false;
-    state.methodMode = null;
-
-    ['depositPhone', 'depositAmount', 'withdrawName', 'withdrawPhone', 'withdrawAmount']
-        .forEach(id => { const el = $(id); if (el) el.value = ''; });
-    
-    const fileInput = $('depositPhoto');
-    if (fileInput) fileInput.value = '';
-
-    const rec = $('depositRecipientDisplay');
-    if (rec) rec.textContent = '—';
-    const container = $('depositMethodListContainer');
-    if (container) container.innerHTML = '<div class="empty-state">Loading...</div>';
-
-    ['depositDetailsModal', 'methodListModal', 'withdrawModal']
-        .forEach(id => $(id)?.classList.remove('active'));
-}
-
-function closeMethodList() {
-    $('methodListModal')?.classList.remove('active');
-    resetDepositState();
-}
-
-async function loadAdmins() {
-    try {
-        const r = await fetch('/api/deposit-accounts');
-        const d = await r.json();
-        state.depositAdmins = d.success ? (d.admins || []) : [];
-    } catch { state.depositAdmins = []; }
-    return state.depositAdmins;
-}
-
-async function openDeposit() {
-    resetDepositState();
-    state.methodMode = 'deposit';
-    const admins = await loadAdmins();
-    const methods = [];
-    admins.forEach(a => {
-        if (a.telebirr) methods.push({ type: 'telebirr', number: a.telebirr, adminId: a.id });
-        if (a.cbebirr)  methods.push({ type: 'cbebirr',  number: a.cbebirr,  adminId: a.id });
-        if (a.mpesa)    methods.push({ type: 'mpesa',    number: a.mpesa,    adminId: a.id });
+  function sortWinners() {
+    var allNum = winners.length > 0 && winners.every(function (w) {
+      return !isNaN(parseInt(w.round, 10));
     });
+    if (allNum) {
+      winners.sort(function (a, b) {
+        return parseInt(b.round, 10) - parseInt(a.round, 10);
+      });
+    }
+  }
 
-    const container = $('depositMethodListContainer');
-    if (container) {
-        if (!methods.length) {
-            container.innerHTML = '<div class="empty-state">No methods available</div>';
-        } else {
-            container.innerHTML = methods.map((m, i) => {
-                const label = METHOD_LABELS[m.type] || m.type;
-                return `<div class="method-item" data-index="${i}">
-                    <div class="info"><div class="name">
-                        <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-                        ${label}
-                    </div></div>
-                    <div class="badge">Select</div>
-                </div>`;
-            }).join('');
-            
-            container.onclick = e => {
-                const el = e.target.closest('.method-item');
-                if (!el) return;
-                const idx = el.dataset.index;
-                const m = methods[idx];
-                state.selectedMethod = m;
-                $('depositRecipientDisplay').textContent = safeNumber(m.number);
-                
-                container.querySelectorAll('.method-item').forEach(item => {
-                    item.style.borderColor = 'var(--border)';
-                    item.querySelector('.badge').style.background = 'var(--primary)';
-                    item.querySelector('.badge').style.color = '#fff';
-                });
-                el.style.borderColor = '#ffffff';
-                el.querySelector('.badge').style.background = '#ffffff';
-                el.querySelector('.badge').style.color = 'var(--bg-deep)';
-            };
-        }
+  function setWinners(list) {
+    winners = (list || []).map(normWinner);
+    sortWinners();
+    winners = winners.slice(0, ROUND_LIMIT);
+    renderWinners();
+  }
+
+  function addWinner(raw) {
+    var w = normWinner(raw);
+    for (var i = 0; i < winners.length; i++) {
+      if (String(winners[i].round) === String(w.round) &&
+          String(winners[i]._p.telegramId) === String(w._p.telegramId)) {
+        return;
+      }
+    }
+    winners.unshift(w);
+    sortWinners();
+    winners = winners.slice(0, ROUND_LIMIT);
+    renderWinners();
+  }
+
+  function show(v) {
+    var views = document.querySelectorAll('.view'), i;
+    for (i = 0; i < views.length; i++) views[i].classList.toggle('on', views[i].id === v);
+
+    var isDetails = (v === 'details');
+    $('hdr').classList.toggle('hide', isDetails);
+    $('tabs').classList.toggle('hide', v !== 'live');
+
+    var btns = $('nav').children;
+    for (i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].dataset.view === v);
+
+    if (!isDetails) lastMain = v;
+    window.scrollTo(0, 0);
+  }
+
+  function calculatePool(list, st) {
+    var n = list.length;
+    var s = num(st);
+    if (!n) return 0;
+    return n === 1 ? n * s : Math.floor(n * s * 0.8);
+  }
+
+  function renderLive() {
+    var list = live.filter(function (p) { return String(p.stake) === String(stake); });
+    SRC.live = list;
+
+    var bots = list.filter(function (p) { return p.isBot; }).length;
+    var humans = list.length - bots;
+
+    $('count').textContent = list.length + ' players';
+    $('liveRoomCount').textContent = list.length + ' in room';
+
+    var info = liveInfo[stake] || {};
+    var st = info.status || status[stake] || status[String(stake)] || 'lobby';
+    var stEl = $('st');
+    stEl.textContent = String(st).toUpperCase();
+    stEl.className = 'tag ' + (st === 'running' ? '' : (st === 'ended' ? 'red' : 'blue'));
+
+    var called = info.calledNumbers || [];
+    var last = called.length ? called[called.length - 1] : info.lastCall;
+    $('liveCalledCount').textContent = called.length + ' / 75';
+    $('liveLastCall').textContent = formatCall(last);
+    $('livePrizePool').textContent = (num(info.prizePool) || calculatePool(list, stake)) + ' ETB';
+    $('liveBotsHumans').textContent = bots + ' / ' + humans;
+
+    var strip = $('calledStrip');
+    if (!called.length) {
+      strip.innerHTML = '<span class="called-empty">No numbers called yet</span>';
+    } else {
+      strip.innerHTML = called.map(function (n, idx) {
+        var isLast = idx === called.length - 1;
+        return '<span class="called-chip' + (isLast ? ' latest' : '') + '">' + esc(n) + '</span>';
+      }).join('');
+      strip.scrollLeft = strip.scrollWidth;
     }
 
-    modalZ++;
-    $('depositDetailsModal').style.zIndex = String(modalZ);
-    $('depositDetailsModal').classList.add('active');
-}
-
-async function openWithdraw() {
-    resetDepositState();
-    state.methodMode = 'withdraw';
-    const admins = await loadAdmins();
-    const map = {};
-    admins.forEach(a => {
-        if (a.telebirr && !map.telebirr) map.telebirr = a.id;
-        if (a.cbebirr  && !map.cbebirr)  map.cbebirr  = a.id;
-        if (a.mpesa    && !map.mpesa)    map.mpesa    = a.id;
-    });
-    const methods = Object.entries(map).map(([type, adminId]) => {
-        const admin = admins.find(a => a.id === adminId);
-        return { type, adminId, number: admin?.[type] || '' };
-    });
-    renderMethodList(methods, 'withdraw');
-    modalZ++;
-    $('methodListModal').style.zIndex = String(modalZ);
-    $('methodListModal').classList.add('active');
-}
-
-function openWithdrawDetails(method, number) {
-    $('withdrawTitle').innerHTML = `Withdraw via ${METHOD_LABELS[method] || method}`;
-    $('withdrawPhone').placeholder = method === 'mpesa' ? '07xxxxxxxx' : '09xxxxxxxx';
-}
-
-function requestDeposit() {
-    const phone  = $('depositPhone')?.value.trim()  || '';
-    const amount = $('depositAmount')?.value.trim() || '';
-    const photoFile = $('depositPhoto')?.files[0];
-
-    if (!phone.match(/^(09|07)\d{8}$/)) return toast('Invalid phone number', 'error');
-    if (!amount || Number(amount) < 100)  return toast('Minimum deposit is 100 ETB', 'error');
-    if (!state.selectedMethod) return toast('Please select a payment method', 'error');
-    if (!photoFile) return toast('Please upload a screenshot/photo of your payment', 'error');
-
-    state.savedPhone = phone;
-    state.savedAmount = amount;
-    state.pendingAmount = Number(amount);
-    submitDeposit(photoFile);
-}
-
-async function submitDeposit(photoFile) {
-    if (state.submitting) return;
-    state.submitting = true;
-    const btn = $('requestDepositBtn');
-    const orig = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = 'Uploading...';
-
-    try {
-        const formData = new FormData();
-        formData.append('photo', photoFile);
-        formData.append('phone', state.savedPhone);
-        formData.append('amount', state.pendingAmount);
-        formData.append('payment_type', state.selectedMethod.type);
-        formData.append('admin_id', state.selectedMethod.adminId);
-
-        const r = await fetch('/api/request-deposit', {
-            method: 'POST',
-            body: formData 
-        });
-        const d = await r.json();
-        if (d.success) {
-            toast(`Deposit request sent: ${state.pendingAmount} ETB`, 'success');
-            resetDepositState();
-        } else {
-            toast((d.error || 'Submission failed'), 'error');
-        }
-    } catch {
-        toast('Network error', 'error');
-    } finally {
-        state.submitting = false;
-        btn.disabled = false;
-        btn.innerHTML = orig;
+    if (!list.length) {
+      $('liveList').innerHTML = '<li class="empty">No players in ' + stake + ' ETB stake</li>';
+      return;
     }
-}
+    var html = '', i;
+    for (i = 0; i < list.length; i++) {
+      html += livePlayerRowHtml(list[i], i);
+    }
+    $('liveList').innerHTML = html;
+  }
 
-async function submitWithdraw() {
-    const name = $('withdrawName').value.trim();
-    const phone = $('withdrawPhone').value.trim();
-    const amount = $('withdrawAmount').value.trim();
+  function renderUsers() {
+    var q = ($('uSearch') && $('uSearch').value || '').toLowerCase().trim();
+    var filtered = users;
+    if (q) {
+      filtered = users.filter(function (u) {
+        var uname = (u.username || '').toLowerCase();
+        var hand  = (u.telegram_handle || '').toLowerCase();
+        var tid   = String(u.telegramId || '');
+        return uname.indexOf(q) !== -1 || hand.indexOf(q) !== -1 || tid.indexOf(q) !== -1;
+      });
+    }
+    SRC.reg = filtered;
 
-    if (!name) return toast('Full name required', 'error');
-    if (!amount || Number(amount) < 200) return toast('Minimum withdrawal is 200 ETB', 'error');
-    if (!phone.match(/^(09|07)\d{8}$/)) return toast('Invalid phone number', 'error');
+    $('uCount').textContent = q
+      ? (filtered.length + ' / ' + users.length + ' users')
+      : (users.length + ' users');
 
-    const btn = $('submitWithdrawBtn');
-    const orig = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = 'Processing...';
+    var totalBal = 0;
+    for (var i = 0; i < users.length; i++) totalBal += num(users[i].balance);
+    $('uTotalBal').textContent = totalBal.toLocaleString() + ' ETB';
+    $('uTotalCount').textContent = users.length + ' registered';
 
-    try {
-        const r = await fetch('/api/request-withdraw', {
+    if (!filtered.length) {
+      $('uList').innerHTML = '<li class="empty">' +
+        (users.length ? 'No matching users.' : 'No registered users found.') + '</li>';
+      return;
+    }
+    var html = '';
+    for (i = 0; i < filtered.length; i++) {
+      html += userRowHtml(filtered[i], i);
+    }
+    $('uList').innerHTML = html;
+  }
+
+  function renderBal() {
+    var list = balTab === 'deposits' ? deposits : withdrawals;
+    var title = balTab === 'deposits' ? 'Deposits' : 'Withdrawals';
+
+    $('balTitle').textContent = title;
+    $('balCount').textContent = list.length + ' records';
+
+    if (!list.length) {
+      $('balList').innerHTML = '<div class="empty">No ' + title.toLowerCase() + ' found.</div>';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var tx = list[i];
+      var isDeposit = balTab === 'deposits';
+      var amountClass = isDeposit ? 'deposit' : 'withdraw';
+      var amountSign = isDeposit ? '+' : '-';
+      var statusCls = tx.status === 'Pending' ? 'y' : (tx.status === 'Approved' ? 'g' : 'z');
+
+      var proofHtml = '';
+      if (isDeposit) {
+        if (tx.proof_photo_url) {
+          proofHtml =
+            '<div class="tx-proof">' +
+              '<img src="' + esc(tx.proof_photo_url) + '" alt="Payment proof" loading="lazy" ' +
+                   'data-proof="' + esc(tx.proof_photo_url) + '">' +
+              '<span class="proof-label">Payment proof — tap image to enlarge</span>' +
+            '</div>';
+        } else {
+          proofHtml =
+            '<div class="tx-proof">' +
+              '<span class="proof-missing">No payment proof photo attached</span>' +
+            '</div>';
+        }
+      }
+
+      html += '<div class="tx-row">' +
+        '<div class="tx-header">' +
+          '<span class="tx-user">' +
+            '<span class="av" style="width:24px;height:24px;font-size:0.7rem;background:#1e293b;color:#fff">' + esc(initialOf(tx.username || 'U')) + '</span>' +
+            esc(tx.username || 'Unknown') +
+          '</span>' +
+          '<span class="tx-amount ' + amountClass + '">' + amountSign + ' ' + num(tx.amount).toLocaleString() + ' ETB</span>' +
+        '</div>' +
+        '<div class="tx-details">' +
+          '<span>Phone: ' + esc(tx.phone || 'N/A') + '</span>' +
+          '<span>Name: ' + esc(tx.name || 'N/A') + '</span>' +
+          '<span>Type: ' + esc(tx.type || 'Telebirr') + '</span>' +
+          '<span class="badge ' + statusCls + '">' + esc(tx.status || 'Pending') + '</span>' +
+        '</div>' +
+        '<div class="tx-details" style="grid-column: 1 / -1;">' +
+          '<span>Date: ' + esc(tx.date || 'N/A') + '</span>' +
+        '</div>' +
+        proofHtml +
+        (tx.status === 'Pending' ?
+        '<div class="tx-actions">' +
+          '<button class="btn-approve" data-action="approve" data-id="' + esc(tx.id) + '" data-type="' + balTab + '">Approve</button>' +
+          '<button class="btn-reject" data-action="reject" data-id="' + esc(tx.id) + '" data-type="' + balTab + '">Reject</button>' +
+        '</div>' : '') +
+      '</div>';
+    }
+    $('balList').innerHTML = html;
+  }
+
+  function renderWinners() {
+    SRC.win = winners.map(function (w) { return w._p; });
+    $('wCount').textContent = winners.length + ' winner' + (winners.length === 1 ? '' : 's');
+
+    if (!winners.length) {
+      $('wList').innerHTML = '<li class="empty">No winners recorded yet.</li>';
+      return;
+    }
+
+    var html = '', i;
+    for (i = 0; i < winners.length; i++) {
+      var w = winners[i];
+      var c = colorFor(w.name);
+      var bits = [];
+      if (w.stake != null) bits.push(w.stake + ' ETB');
+      if (w.card !== 'N/A') bits.push('Card #' + w.card);
+      if (w.time) bits.push(timeAgo(w.time));
+      var prize = (w.prize != null) ? num(w.prize).toLocaleString() + ' ETB' : 'WINNER';
+
+      html += '<li class="row" data-src="win" data-i="' + i + '">' +
+        '<span class="rnd"><small>ROUND</small><b>' + esc(String(w.round)) + '</b></span>' +
+        '<span class="av" style="background:' + c[0] + ';color:' + c[1] + '">' +
+          esc(initialOf(w.name)) + '</span>' +
+        '<span class="info"><b>' + esc(w.name) + '</b>' +
+          '<small>' + esc(bits.join(' · ') || '—') + '</small></span>' +
+        '<span class="badge y">' + esc(prize) + '</span></li>';
+    }
+    $('wList').innerHTML = html;
+  }
+
+  function showDetails(p) {
+    var h = handle(p);
+    var c = colorFor(h);
+    var av = $('d-av');
+
+    av.textContent = initialOf(h);
+    av.style.background = c[0];
+    av.style.color = c[1];
+
+    $('d-name').textContent = p.username || 'Anonymous User';
+    $('d-handle').textContent = h;
+    $('d-id').textContent = p.telegramId || 'N/A';
+    $('d-user').textContent = p.telegram_handle || p.username || 'N/A';
+    $('d-stake').textContent = (p.stake || 0) + ' ETB';
+
+    var card = cardOf(p);
+    $('d-card').textContent = (card === 'N/A') ? 'N/A' : '#' + card;
+    var bal = p.balance != null ? p.balance : findUserBalance(p.telegramId);
+    $('d-bal').textContent = (bal != null ? num(bal).toLocaleString() : '—') + ' ETB';
+
+    show('details');
+  }
+
+  /* ---------- Balance adjustment modal ---------- */
+  var pendingAdjust = null;
+
+  function openModal(id, name, currentBal, mode) {
+    pendingAdjust = { id: id, name: name, currentBal: currentBal, mode: mode };
+    var isAdd = mode === 'add';
+    $('modalTitle').textContent = isAdd ? 'Add Funds' : 'Reduce Funds';
+    $('modalMsg').textContent = (isAdd ? 'Add to ' : 'Reduce from ') + name +
+      '\nCurrent balance: ' + currentBal + ' ETB';
+    $('modalInput').value = '';
+    $('modalInput').placeholder = 'Enter amount in ETB';
+    $('modal').classList.remove('hide');
+    setTimeout(function(){ $('modalInput').focus(); }, 50);
+  }
+
+  function closeModal() {
+    $('modal').classList.add('hide');
+    pendingAdjust = null;
+  }
+
+  $('modalCancel').addEventListener('click', closeModal);
+
+  $('modalConfirm').addEventListener('click', function () {
+    if (!pendingAdjust) return;
+    var amt = parseFloat($('modalInput').value);
+    if (isNaN(amt) || amt <= 0) { alert('Please enter a valid positive amount.'); return; }
+
+    var newBal = pendingAdjust.mode === 'add'
+      ? pendingAdjust.currentBal + amt
+      : pendingAdjust.currentBal - amt;
+    if (newBal < 0) { alert('Balance cannot go negative.'); return; }
+
+    var id = pendingAdjust.id;
+    var mode = pendingAdjust.mode;
+
+    closeModal();
+
+    fetch('/admin/set-balance', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        userId: id,
+        telegramId: id,
+        newBalance: newBal,
+        action: mode
+      })
+    })
+    .then(function (r) {
+      return r.json().then(function (d) {
+        if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+        return d;
+      });
+    })
+    .then(function (d) {
+      if (d && d.success === false) throw new Error(d.error || 'Failed');
+      var finalBal = d.newBalance != null ? d.newBalance : newBal;
+
+      for (var i = 0; i < users.length; i++) {
+        if (String(users[i].telegramId) === String(id)) {
+          users[i].balance = finalBal;
+          break;
+        }
+      }
+
+      var badge = document.querySelector('[data-balance-for="' + id + '"]');
+      if (badge) {
+        badge.textContent = Number(finalBal).toLocaleString() + ' ETB';
+        badge.className = 'badge ' + (Number(finalBal) === 0 ? 'z' : 'g');
+      }
+
+      var btns = document.querySelectorAll('.adj-btn[data-id="' + id + '"]');
+      for (var j = 0; j < btns.length; j++) btns[j].dataset.bal = finalBal;
+
+      renderUsers();
+      renderLive();
+      toast('Balance updated to ' + Number(finalBal).toLocaleString() + ' ETB', 'success');
+    })
+    .catch(function (err) { alert('Error: ' + err.message); });
+  });
+
+  /* ---------- Live Control Handlers ---------- */
+  function emitControl(event, payload) {
+    if (!socket || !socket.connected) {
+      toast('Socket not connected', 'error');
+      return;
+    }
+    socket.emit(event, payload || {});
+  }
+
+  $('ctrlStart').addEventListener('click', function () {
+    if (!confirm('Force START the ' + stake + ' ETB game now?')) return;
+    emitControl('admin:startGame', { stake: Number(stake) });
+    toast('Start command sent', 'success');
+  });
+
+  $('ctrlEnd').addEventListener('click', function () {
+    if (!confirm('Force END the ' + stake + ' ETB game now?')) return;
+    emitControl('admin:endGame', { stake: Number(stake) });
+    toast('End command sent', 'success');
+  });
+
+  $('ctrlReset').addEventListener('click', function () {
+    if (!confirm('Reset ' + stake + ' ETB room to lobby?')) return;
+    emitControl('admin:resetGame', { stake: Number(stake) });
+    toast('Reset command sent', 'success');
+  });
+
+  $('ctrlDrawBtn').addEventListener('click', function () {
+    var n = parseInt($('ctrlDrawNum').value, 10);
+    if (isNaN(n) || n < 1 || n > 75) return toast('Enter a number 1–75', 'error');
+    emitControl('admin:forceDraw', { stake: Number(stake), number: n });
+    $('ctrlDrawNum').value = '';
+    toast('Forced draw: ' + n, 'success');
+  });
+
+  $('ctrlForceBotWin').addEventListener('click', function () {
+    if (!confirm('Force a random bot to win the current 20 ETB game?')) return;
+    emitControl('admin:forceBotWin', { stake: 20 });
+    toast('Force bot win sent', 'success');
+  });
+
+  $('ctrlResetBots').addEventListener('click', function () {
+    if (!confirm('Reset ALL bot balances to 1000 ETB?')) return;
+    fetch('/admin/bots-status', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.success || !Array.isArray(d.bots)) throw new Error('Failed to load bots');
+        var ids = d.bots.map(function (b) { return b.id; });
+        return Promise.all(ids.map(function (id) {
+          return fetch('/admin/bot-reset-balance', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                amount: Number(amount),
-                phone,
-                withdrawal_type: state.selectedMethod.type,
-                name
-            })
+            credentials: 'same-origin',
+            body: JSON.stringify({ botId: id, newBalance: 1000 })
+          });
+        }));
+      })
+      .then(function () { toast('All bots reset to 1000 ETB', 'success'); })
+      .catch(function (e) { toast(e.message, 'error'); });
+  });
+
+  $('ctrlBroadcastBtn').addEventListener('click', function () {
+    var msg = $('ctrlMsgInput').value.trim();
+    if (!msg) return toast('Enter a message', 'error');
+    emitControl('admin:broadcast', { stake: Number(stake), message: msg });
+    $('ctrlMsgInput').value = '';
+    toast('Broadcast sent', 'success');
+  });
+
+  /* ---------- Events ---------- */
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    stake = parseInt(b.dataset.stake, 10);
+    var kids = this.children, i;
+    for (i = 0; i < kids.length; i++) kids[i].classList.toggle('on', kids[i] === b);
+    $('room').textContent = stake + ' ETB Room';
+    renderLive();
+    socket.emit('admin:requestPlayers');
+  });
+
+  $('balTabs').addEventListener('click', function(e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    balTab = b.dataset.tab;
+    var kids = this.children, i;
+    for (i = 0; i < kids.length; i++) kids[i].classList.toggle('on', kids[i] === b);
+    renderBal();
+    if (balTab === 'deposits') socket.emit('admin:getDeposits');
+    else socket.emit('admin:getWithdrawals');
+  });
+
+  $('nav').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var v = b.dataset.view;
+    show(v);
+    if (v === 'users') socket.emit('admin:getAllRegisteredPlayers');
+    if (v === 'bal') {
+      socket.emit('admin:getDeposits');
+      socket.emit('admin:getWithdrawals');
+    }
+    if (v === 'winners') socket.emit('admin:getWinners', { limit: ROUND_LIMIT });
+  });
+
+  document.addEventListener('click', function (e) {
+    /* Proof photo → enlarge */
+    var proof = e.target.closest('[data-proof]');
+    if (proof) {
+      e.preventDefault();
+      e.stopPropagation();
+      $('proofModalImg').src = proof.getAttribute('data-proof');
+      $('proofModal').classList.remove('hide');
+      return;
+    }
+    if (e.target.id === 'proofModal' || e.target.id === 'proofModalClose') {
+      $('proofModal').classList.add('hide');
+      $('proofModalImg').src = '';
+      return;
+    }
+
+    /* Live force win */
+    var winBtn = e.target.closest('[data-live-win]');
+    if (winBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      var wId = winBtn.dataset.id;
+      var wStake = Number(winBtn.dataset.stake);
+      var isBot = winBtn.dataset.isbot === '1';
+      if (!confirm('Force WIN for ' + wId + '?')) return;
+      if (isBot) {
+        fetch('/admin/bot-force-win', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ botId: wId })
+        })
+        .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status)); return d; }); })
+        .then(function (d) { toast(d.message || 'Bot forced to win', 'success'); })
+        .catch(function (err) { toast(err.message, 'error'); });
+      } else {
+        emitControl('admin:forceWin', { stake: wStake, telegramId: wId });
+        toast('Force win sent for ' + wId, 'success');
+      }
+      return;
+    }
+
+    /* Live kick */
+    var kickBtn = e.target.closest('[data-live-kick]');
+    if (kickBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      var kId = kickBtn.dataset.id;
+      var kStake = Number(kickBtn.dataset.stake);
+      if (!confirm('Kick player ' + kId + ' from ' + kStake + ' ETB room?')) return;
+      emitControl('admin:kickPlayer', { stake: kStake, telegramId: kId });
+      toast('Kick sent for ' + kId, 'success');
+      return;
+    }
+
+    /* Balance + / − */
+    var adj = e.target.closest('[data-act]');
+    if (adj) {
+      e.preventDefault();
+      e.stopPropagation();
+      openModal(
+        adj.dataset.id,
+        adj.dataset.name || 'player',
+        parseFloat(adj.dataset.bal) || 0,
+        adj.dataset.act
+      );
+      return;
+    }
+
+    /* Approve / Reject transaction */
+    var txBtn = e.target.closest('[data-action]');
+    if (txBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      var action = txBtn.dataset.action;
+      var txId   = txBtn.dataset.id;
+      var txType = txBtn.dataset.type;
+      var singular = txType.slice(0, -1);
+
+      if (!confirm('Are you sure you want to ' + action + ' this ' + singular + '?')) return;
+
+      fetch('/admin/process-' + singular, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ requestId: txId, action: action })
+      })
+      .then(function (r) {
+        return r.json().then(function (d) {
+          if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+          return d;
         });
-        const d = await r.json();
-        if (d.success) {
-            toast('Withdrawal request submitted!', 'success');
-            $('withdrawModal').classList.remove('active');
-            resetDepositState();
-        } else {
-            toast((d.error || 'Submission failed'), 'error');
-        }
-    } catch {
-        toast('Network error', 'error');
-    } finally {
-        btn.disabled = false;
-        btn.innerHTML = orig;
-    }
-}
-
-/* ============================================================
-   8. CARD & GRID RENDERING
-   ============================================================ */
-const cardCache = new Map();
-
-function renderCard(card, containerId, clickable) {
-    const cont = $(containerId);
-    if (!cont) return;
-
-    if (!card?.length) {
-        if (cont.dataset.empty !== '1') {
-            cont.innerHTML = '<div style="text-align:center;padding:20px;color:#cbd5e1;">Select a card number to see your Bingo card</div>';
-            cont.dataset.empty = '1';
-            cardCache.delete(cont);
-        }
-        return;
-    }
-    cont.dataset.empty = '0';
-
-    const key = card.flat().join(',');
-    let entry = cardCache.get(cont);
-
-    if (!entry || entry.key !== key) {
-        const tbl = document.createElement('table');
-        const thead = document.createElement('thead');
-        const hr = document.createElement('tr');
-        for (const l of ['B','I','N','G','O']) {
-            const th = document.createElement('th');
-            th.textContent = l;
-            hr.appendChild(th);
-        }
-        thead.appendChild(hr);
-        tbl.appendChild(thead);
-
-        const tb = document.createElement('tbody');
-        const cells = new Map();
-        for (let r = 0; r < 5; r++) {
-            const tr = document.createElement('tr');
-            for (let c = 0; c < 5; c++) {
-                const v = card[r][c];
-                const td = document.createElement('td');
-                td.textContent = v === 'FREE' ? '*' : v;
-                if (v === 'FREE') td.classList.add('free');
-                else cells.set(v, td);
-                tr.appendChild(td);
-            }
-            tb.appendChild(tr);
-        }
-        tbl.appendChild(tb);
-
-        cont.textContent = '';
-        cont.appendChild(tbl);
-
-        entry = { key, cells };
-        cardCache.set(cont, entry);
-
-        if (!cont.dataset.delegated) {
-            cont.dataset.delegated = '1';
-            cont.addEventListener('click', ev => {
-                if (cont.dataset.clickable !== '1') return;
-                if (!state.isGameActive || !socket) return;
-                const td = ev.target.closest('td');
-                if (!td) return;
-                const n = Number(td.textContent);
-                if (Number.isFinite(n)) socket.emit('markNumber', n);
-            }, { passive: true });
-        }
+      })
+      .then(function (d) {
+        if (d && d.success === false) throw new Error(d.error || 'Failed');
+        toast('Transaction ' + action + 'd successfully.', 'success');
+        if (txType === 'deposits') socket.emit('admin:getDeposits');
+        else socket.emit('admin:getWithdrawals');
+      })
+      .catch(function (err) { alert('Error: ' + err.message); });
+      return;
     }
 
-    cont.dataset.clickable = clickable ? '1' : '0';
-    for (const [num, td] of entry.cells) {
-        const on = state.markedNumbers.has(num);
-        if (td.classList.contains('marked') !== on) td.classList.toggle('marked', on);
+    /* Row click -> details */
+    var li = e.target.closest('.row, .live-player-row');
+    if (!li) return;
+    var arr = SRC[li.dataset.src] || [];
+    var p = arr[parseInt(li.dataset.i, 10)];
+    if (p) showDetails(p);
+  });
+
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'uSearch') {
+      renderUsers();
     }
-}
-
-/* ============================================================
-   CARD ID GRID — 300 cards
-   ============================================================ */
-const CARD_POOL_SIZE = 300;
-const gridCells = new Array(CARD_POOL_SIZE + 1);
-let gridBuilt = false;
-let gridPaintQueued = false;
-
-function buildGridOnce() {
-    if (gridBuilt || !$('numberGrid')) return;
-    const frag = document.createDocumentFragment();
-    for (let i = 1; i <= CARD_POOL_SIZE; i++) {
-        const cell = document.createElement('div');
-        cell.className = 'grid-cell';
-        cell.dataset.number = i;
-        cell.textContent = i;
-        gridCells[i] = cell;
-        frag.appendChild(cell);
-    }
-    $('numberGrid').appendChild(frag);
-    gridBuilt = true;
-}
-
-function paintGrid() {
-    if (!gridBuilt) return;
-    const own = state.selectedCard;
-    for (let i = 1; i <= CARD_POOL_SIZE; i++) {
-        const cell = gridCells[i];
-        const cls = own === i ? 'grid-cell own-card'
-                 : state.displayTaken.has(i) ? 'grid-cell taken'
-                 : 'grid-cell';
-        if (cell.className !== cls) cell.className = cls;
-    }
-}
-
-function scheduleGridPaint() {
-    if (gridPaintQueued) return;
-    gridPaintQueued = true;
-    requestAnimationFrame(() => {
-        gridPaintQueued = false;
-        paintGrid();
-    });
-}
-
-/* ============================================================
-   9. GAME LOGIC
-   ============================================================ */
-function formatCall(n) {
-    const letter = n <= 15 ? 'B' : n <= 30 ? 'I' : n <= 45 ? 'N' : n <= 60 ? 'G' : 'O';
-    return `${letter}-${n}`;
-}
-
-/* Render called number as 3D Pool Ball */
-function renderPoolBall(num) {
-    const el = $('currentCall');
-    if (!el) return;
-    if (!num || isNaN(Number(num))) {
-        el.innerHTML = `
-          <div class="pool-call-wrap">
-            <div class="pool-ball solid-8">
-              <div class="pool-ball-circle"><span>--</span></div>
-            </div>
-          </div>`;
-        return;
-    }
-    const n = Number(num);
-    const letter = n <= 15 ? 'B' : n <= 30 ? 'I' : n <= 45 ? 'N' : n <= 60 ? 'G' : 'O';
-    const poolNum = ((n - 1) % 15) + 1;
-    const isStripe = poolNum >= 9;
-    const ballClass = isStripe ? `stripe stripe-${poolNum}` : `solid-${poolNum}`;
-    const isWide = n >= 10;
-    el.innerHTML = `
-      <div class="pool-call-wrap">
-        <div class="pool-letter-badge">${letter}</div>
-        <div class="pool-ball ${ballClass}">
-          <div class="pool-ball-circle ${isWide ? 'wide' : ''}"><span>${n}</span></div>
-        </div>
-      </div>`;
-}
-
-/* Render called numbers history as mini pool balls */
-function miniPoolBallHTML(n) {
-    const poolNum = ((Number(n) - 1) % 15) + 1;
-    const isStripe = poolNum >= 9;
-    const cls = isStripe ? `stripe stripe-${poolNum}` : `solid-${poolNum}`;
-    const isWide = Number(n) >= 10;
-    return `<div class="mini-ball ${cls}"><div class="mini-ball-circle ${isWide ? 'wide' : ''}"><span>${n}</span></div></div>`;
-}
-
-function renderCalledBallList(nums) {
-    const el = $('calledList');
-    if (!el) return;
-    if (!nums || !nums.length) {
-        el.innerHTML = '<span class="called-empty">—</span>';
-        return;
-    }
-    el.innerHTML = nums.map(n => miniPoolBallHTML(n)).join('');
-}
-
-function updateLobbyPrizePool(count) {
-    const n = Number(count) || 0;
-    const stake = Number(state.stake) || 0;
-    const pool = n <= 1 ? (n * stake) : Math.floor(n * stake * 0.8);
-    if ($('lobbyPrizePool')) $('lobbyPrizePool').innerText = pool + ' ETB';
-    if ($('winningBalance') && !state.isGameActive) $('winningBalance').innerText = pool + ' ETB';
-}
-
-function updateCount(c) {
-    const v = (c !== undefined && c !== null) ? Number(c) : (state.playersCount || 0);
-    state.playersCount = v;
-    if ($('playersCount')) $('playersCount').innerText = v;
-    if ($('lobbyPlayersNum')) $('lobbyPlayersNum').innerText = v;
-    if ($('gamePlayersCount')) $('gamePlayersCount').innerText = v;
-    updateLobbyPrizePool(v);
-}
-
-function updateBackToLobbyVisibility() {
-    $('backToLobbyContainer')?.classList.toggle('hidden', state.selectedCard !== null);
-}
-
-function showLobby(sec) {
-    state.currentPage = 'lobby';
-    state.timerSeconds = sec;
-    state.isGameActive = false;
-    state.markedNumbers = new Set();
-    switchPage('lobbyPage');
-    socket?.emit('getBalance');
-    startTimer(sec);
-    renderCard(state.userCard, 'lobbyCardPreview', false); 
-    updateStats();
-    updateCount(state.playersCount);
-    updateLobbyPrizePool(state.playersCount);
-    $('backToLobbyContainer')?.classList.add('hidden');
-}
-
-function showGame() {
-    state.currentPage = 'game';
-    state.isGameActive = true;
-    switchPage('gamePage');
-    clearInterval(lobbyTimer);
-    socket?.emit('getBalance');
-    renderCard(state.userCard, 'gameCard', true); 
-    updateBackToLobbyVisibility();
-}
-
-function startTimer(sec) {
-    let left = sec;
-    $('lobbyTimer').textContent = left + 's';
-    clearInterval(lobbyTimer);
-    lobbyTimer = setInterval(() => {
-        left--;
-        state.timerSeconds = left;
-        if (left <= 0) {
-            clearInterval(lobbyTimer);
-            showGame();
-        } else {
-            $('lobbyTimer').textContent = left + 's';
-        }
-    }, 1000);
-}
-
-function goStake() {
-    resetDepositState();
-    socket?.disconnect(); socket = null;
-    state.stake = null;
-    state.userCard = [];
-    state.markedNumbers = new Set();
-    state.selectedCard = null;
-    state.serverTaken = new Set();
-    state.displayTaken = new Set();
-    state.isGameActive = false;
-    state.currentGameId = null;
-    state.hasClaimedThisGame = false;
-    state.calledNumbers = [];
-    state.playersCount = 0;
-    localStorage.removeItem('dot_bingo_stake');
-    clearInterval(lobbyTimer);
-    switchPage('stakePage');
-    $('selectedNumber').textContent = '-';
-    $('backToLobbyContainer')?.classList.add('hidden');
-    scheduleGridPaint();
-    connectStakeSocket();
-}
-
-function showWinner(d) {
-    if (d.noWinner) {
-        if (state.currentGameId) addRecord(false, 0, 0, null, null);
-        toast('No winner this round.', 'info');
-        return;
-    }
-    
-    const winningCards = d.winningCards || (state.selectedCard ? [state.selectedCard] : ['Unknown']);
-    const winningNumber = d.winningNumber || null;
-    const each = d.prizeEach || 0;
-
-    $('winTitle').innerHTML = winningCards.length > 1 ? `${winningCards.length} WINNERS!` : 'BINGO!';
-    $('winListContainer').innerHTML = winningCards.map(c => `<span class="winner-badge">Card ${c}</span>`).join('');
-    $('winPrize').innerHTML = each + ' <small>ETB</small>';
-    $('winnerOverlay').classList.add('active');
-    
-    setTimeout(() => {
-        $('winnerOverlay').classList.remove('active');
-    }, 6000);
-
-    if (state.currentGameId) addRecord(true, each, d.totalPrize || 0, winningCards.join(', '), winningNumber);
-}
-
-function addRecord(win, prize, totalPrize, winningCard, winningNumber) {
-    state.totalGames++;
-    state.recentGames.unshift({
-        gameId: state.currentGameId,
-        date: new Date().toLocaleString(),
-        winningCard: winningCard || '—',
-        winningNumber: winningNumber || '—',
-        stake: state.stake,
-        playerPrize: prize,
-        totalPrize
-    });
-    if (state.recentGames.length > 10) state.recentGames.pop();
-    saveStats();
-    updateStats();
-}
-
-function saveStats() {
-    localStorage.setItem('dot_bingo_total_games', state.totalGames);
-    localStorage.setItem('dot_bingo_recent_games', JSON.stringify(state.recentGames.slice(0, 10)));
-}
-
-function loadStats() {
-    state.totalGames = parseInt(localStorage.getItem('dot_bingo_total_games') || '0', 10);
-    try {
-        state.recentGames = JSON.parse(localStorage.getItem('dot_bingo_recent_games') || '[]');
-    } catch { state.recentGames = []; }
-    updateStats();
-}
-
-let statsDirty = true;
-function updateStats() {
-    const totalEl = $('totalGamesCount');
-    if (totalEl) totalEl.innerText = state.totalGames;
-
-    const historyPage = $('historyPage');
-    if (!historyPage || historyPage.classList.contains('hidden')) { statsDirty = true; return; }
-    statsDirty = false;
-
-    const div = $('recentGamesList');
-    if (!div) return;
-
-    if (!state.recentGames.length) {
-        div.innerHTML = '<div class="history-card" style="text-align:center; color:#cbd5e1;">No games played yet. Join a round!</div>';
-        return;
-    }
-    
-    div.innerHTML = state.recentGames.map(g => {
-        const prize = g.playerPrize > 0 || g.totalPrize > 0 ? `${g.totalPrize || g.playerPrize} ETB` : '—';
-        return `<div class="history-card">
-            <div><strong>Game ID:</strong> <span style="color:#ffffff;">${g.gameId || '—'}</span></div>
-            <div><strong>Winning Card:</strong> <span style="color:#ffffff; font-weight:bold;">${g.winningCard || '—'}</span></div>
-            <div><strong>Last Called:</strong> <span style="color:#ffffff; font-weight:bold;">${g.winningNumber || '—'}</span></div>
-            <div><strong>Prize:</strong> <span style="color:#ffffff; font-weight:bold;">${prize}</span></div>
-            <div style="font-size:11px;color:#cbd5e1; margin-top:4px;">${g.date} | Stake: ${g.stake} ETB</div>
-        </div>`;
-    }).join('');
-}
-
-function syncBalance(v) {
-    state.balance = v;
-    const set = (id, val) => { const el = $(id); if (el) el.innerText = val; };
-    set('lobbyBalance', v);
-    set('walletBalance', v);
-    set('profileBalance', v);
-    set('gameBalance', v);
-}
-
-/* ============================================================
-   10. AUTO CLAIM BINGO
-   ============================================================ */
-function getCardLines(card) {
-    const lines = [];
-    for (let r = 0; r < 5; r++) lines.push([card[r][0], card[r][1], card[r][2], card[r][3], card[r][4]]);
-    for (let c = 0; c < 5; c++) lines.push([card[0][c], card[1][c], card[2][c], card[3][c], card[4][c]]);
-    lines.push([card[0][0], card[1][1], card[2][2], card[3][3], card[4][4]]);
-    lines.push([card[0][4], card[1][3], card[2][2], card[3][1], card[4][0]]);
-    lines.push([card[0][0], card[0][4], card[4][0], card[4][4]]);
-    return lines;
-}
-
-function isClientLineComplete(line, markedSet) {
-    return line.every(val => val === 'FREE' || markedSet.has(val) || markedSet.has(String(val)));
-}
-
-function isClientBingoValidOnLastCall(card, markedSet, lastCalled) {
-    if (lastCalled === null || lastCalled === undefined) return false;
-    const lines = getCardLines(card);
-    for (const line of lines) {
-        if (!isClientLineComplete(line, markedSet)) continue;
-        if (!line.includes(lastCalled)) continue;
-        return true;
-    }
-    return false;
-}
-
-function updateAutoBingoUI() {
-    const btn = $('autoBingoBtn');
-    if (!btn) return;
-    const label = state.autoClaimBingo ? 'Auto Claim Bingo: ON' : 'Auto Claim Bingo: OFF';
-    const span = $('autoBingoText');
-    if (span) span.textContent = label;
-    else btn.textContent = label;
-    btn.classList.toggle('auto-on', state.autoClaimBingo);
-}
-
-function autoMarkAndClaim(lastCalledNumber) {
-    if (!state.autoClaimBingo || !state.isGameActive || !socket || !state.userCard.length) return;
-
-    const flat = state.userCard.flat();
-    const called = state.calledNumbers && state.calledNumbers.length
-        ? state.calledNumbers
-        : (lastCalledNumber !== undefined ? [lastCalledNumber] : []);
-
-    for (const num of called) {
-        if (flat.includes(num) && !state.markedNumbers.has(num)) {
-            state.markedNumbers.add(num);
-            socket.emit('markNumber', num);
-        }
-    }
-
-    if (state.markedNumbers.size) {
-        renderCard(state.userCard, 'gameCard', true);
-    }
-
-    const last = lastCalledNumber !== undefined
-        ? lastCalledNumber
-        : (state.calledNumbers.length ? state.calledNumbers[state.calledNumbers.length - 1] : null);
-
-    if (last !== null && !state.hasClaimedThisGame &&
-        isClientBingoValidOnLastCall(state.userCard, state.markedNumbers, last)) {
-        state.hasClaimedThisGame = true;
-        socket.emit('claimBingo');
-    }
-}
-
-/* ============================================================
-   11. GAME SOCKET
-   ============================================================ */
-async function connectToGame(stake) {
-    if (!tg?.initData) return toast('Open inside Telegram', 'error');
-
-    state.stake = stake;
-    state.selectedCard = null;
-    state.markedNumbers = new Set();
-    state.hasClaimedThisGame = false;
-    state.calledNumbers = [];
-    state.playersCount = 0;
-
-    state.userCard = loadCardLocal(stake) || [];
-    if (state.userCard.length) {
-        renderCard(state.userCard, 'lobbyCardPreview', false);
-    }
-
-    localStorage.setItem('dot_bingo_stake', stake);
-    disconnectStakeSocket();
-
-    socket?.disconnect();
-    socket = io();
-
-    socket.on('connect', () => socket.emit('joinLobby', { stake }));
-    socket.on('balanceUpdate', syncBalance);
-
-    socket.on('lobbyState', s => {
-        if (s.stake !== stake) return;
-        state.selectedCard = null;
-        state.markedNumbers = new Set();
-        state.userCard = [];
-        state.hasClaimedThisGame = false;
-        state.calledNumbers = [];
-        clearCardLocal(stake);
-        $('selectedNumber').textContent = '-';
-        showLobby(s.startsIn);
-        if (s.takenNumbers) updateGrid(s.takenNumbers);
-        updateCount(s.playersCount);
-    });
-
-    socket.on('yourCard', card => {
-        state.userCard = card;
-        saveCardLocal(stake, card); 
-        renderCard(card, state.isGameActive ? 'gameCard' : 'lobbyCardPreview', state.isGameActive);
-    });
-
-    socket.on('cardTaken', d => {
-        if (d.stake !== stake) return;
-        state.serverTaken = new Set(d.takenNumbers);
-        const disp = new Set(d.takenNumbers);
-        if (state.selectedCard !== null) disp.delete(state.selectedCard);
-        state.displayTaken = disp;
-        scheduleGridPaint();
-        updateCount(state.serverTaken.size);
-        if (d.number === state.selectedCard) {
-            scheduleGridPaint();
-            updateBackToLobbyVisibility();
-        }
-    });
-
-    socket.on('playersCount', d => {
-        if (d.stake === state.stake) {
-            updateCount(d.count);
-            updateLobbyPrizePool(d.count);
-        }
-        updateStakeTable(d.stake, d.count);
-    });
-
-    socket.on('gameStarted', d => {
-        if (d.stake !== state.stake) return;
-        if (d.prizePool) $('winningBalance').innerText = d.prizePool;
-        if (d.playersCount) updateCount(d.playersCount);
-        state.hasClaimedThisGame = false;
-        state.calledNumbers = [];
-        renderPoolBall(null);
-        renderCalledBallList([]);
-        showGame();
-        state.currentGameId = 'GAME_' + Date.now().toString(36).toUpperCase();
-        $('gameIdDisplay').textContent = state.currentGameId.replace('GAME_', '');
-    });
-
-    socket.on('calledNumbers', nums => {
-        if (!Array.isArray(nums)) return;
-        state.calledNumbers = nums;
-        const last = nums.length ? nums[nums.length - 1] : null;
-        if (last !== null) renderPoolBall(last);
-        const hist = nums.slice(0, -1);
-        renderCalledBallList(hist);
-    });
-
-    socket.on('numberCalled', d => {
-        if (d.stake !== state.stake) return;
-        state.calledNumbers = d.calledNumbers || state.calledNumbers;
-        renderPoolBall(d.number);
-        const hist = (d.calledNumbers || []).slice(0, -1);
-        renderCalledBallList(hist);
-        requestAnimationFrame(() => {
-            const el = $('calledList');
-            if (el) el.scrollLeft = el.scrollWidth;
-        });
-        autoMarkAndClaim(d.number);
-    });
-
-    socket.on('markedNumbers', nums => {
-        state.markedNumbers = new Set(nums);
-        if (state.userCard.length) {
-            renderCard(state.userCard, state.isGameActive ? 'gameCard' : 'lobbyCardPreview', state.isGameActive);
-        }
-        if (state.autoClaimBingo && state.isGameActive && state.calledNumbers.length) {
-            const last = state.calledNumbers[state.calledNumbers.length - 1];
-            if (!state.hasClaimedThisGame && isClientBingoValidOnLastCall(state.userCard, state.markedNumbers, last)) {
-                state.hasClaimedThisGame = true;
-                socket.emit('claimBingo');
-            }
-        }
-    });
-
-    socket.on('gameEnded', d => {
-        if (d.stake !== state.stake) return;
-        if (d.winningNumber) renderPoolBall(d.winningNumber);
-        showWinner(d);
-        state.currentGameId = null;
-        state.markedNumbers = new Set();
-        state.userCard = [];
-        state.selectedCard = null;
-        state.hasClaimedThisGame = false;
-        state.calledNumbers = [];
-        clearCardLocal(state.stake);
-        renderCard(state.userCard, 'lobbyCardPreview', false); 
-        updateBackToLobbyVisibility();
-    });
-
-    socket.on('invalidBingo', () => {
-        state.hasClaimedThisGame = false;
-        toast('Bingo not completed! Check your lines.', 'error');
-        const btn = $('bingoBtn');
-        if (btn) {
-            btn.classList.add('bingo-alarm');
-            if (tg?.HapticFeedback) {
-                tg.HapticFeedback.notificationOccurred('error');
-            }
-            setTimeout(() => btn.classList.remove('bingo-alarm'), 1200);
-        }
-    });
-
-    socket.on('depositStatus',  d => toast(d.status === 'approved' ? `Deposit +${d.amount} ETB approved!` : 'Deposit rejected.', d.status === 'approved' ? 'success' : 'error'));
-    socket.on('withdrawStatus', d => toast(d.status === 'approved' ? `Withdrawal -${d.amount} ETB processed.` : 'Withdrawal rejected.', d.status === 'approved' ? 'success' : 'error'));
-}
-
-function updateGrid(takenArr) {
-    state.serverTaken = new Set(takenArr);
-    const disp = new Set(takenArr);
-    if (state.selectedCard !== null) disp.delete(state.selectedCard);
-    state.displayTaken = disp;
-    scheduleGridPaint();
-    updateCount(state.serverTaken.size);
-}
-
-/* ============================================================
-   12. PAGE NAVIGATION HELPERS
-   ============================================================ */
-function goBack() {
-    if (state.currentPage === 'lobby') showLobby(state.timerSeconds || 45);
-    else if (state.currentPage === 'game') showGame();
-    else showLobby(45);
-}
-
-/* ============================================================
-   13. EVENT BINDINGS
-   ============================================================ */
-
-$('langToggleBtn').addEventListener('click', () => {
-    lang = lang === 'am' ? 'en' : 'am';
-    localStorage.setItem('dot_bingo_lang', lang);
-    applyLang();
-});
-
-document.querySelectorAll('.stake-option').forEach(btn => {
-    btn.addEventListener('click', () => {
-        loadStats();
-        const stake = parseInt(btn.dataset.stake, 10);
-        if (![10, 20].includes(stake)) return;
-        connectToGame(stake);
-        showLobby(45);
-    });
-});
-
-$('randomCardBtn').addEventListener('click', () => {
-    if (state.isGameActive || !socket) return;
-    
-    if (state.balance < state.stake) {
-        toast(`Insufficient balance. You need ${state.stake} ETB to play.`, 'error');
-        return;
-    }
-
-    socket.emit('newCardNumber');
-    state.selectedCard = null;
-    $('selectedNumber').textContent = '...';
-    scheduleGridPaint();
-    updateBackToLobbyVisibility();
-});
-
-$('numberGrid').addEventListener('click', e => {
-    const cell = e.target.closest('.grid-cell');
-    if (!cell || state.isGameActive || !socket) return;
-    
-    if (state.balance < state.stake) {
-        toast(`Insufficient balance. You need ${state.stake} ETB to play.`, 'error');
-        return;
-    }
-
-    const i = Number(cell.dataset.number);
-    if (state.displayTaken.has(i) || state.serverTaken.has(i)) return;
-    
-    if (state.selectedCard !== null && state.selectedCard !== i) {
-        state.serverTaken.delete(state.selectedCard);
-        state.displayTaken.delete(state.selectedCard);
-    }
-    state.selectedCard = i;
-    $('selectedNumber').textContent = i;
-    scheduleGridPaint();
-    socket.emit('selectCardNumber', i);
-    updateBackToLobbyVisibility();
-}, { passive: true });
-
-$('bingoBtn').addEventListener('click', () => {
-    if (socket && state.isGameActive) {
-        state.hasClaimedThisGame = true;
-        socket.emit('claimBingo');
-    }
-});
-
-$('autoBingoBtn').addEventListener('click', () => {
-    state.autoClaimBingo = !state.autoClaimBingo;
-    updateAutoBingoUI();
-    if (state.autoClaimBingo) {
-        autoMarkAndClaim();
-        toast('Auto Claim Bingo: ON', 'success');
+  });
+
+  $('back').addEventListener('click', function () { show(lastMain); });
+
+  /* ---------- Socket (session cookie auth) ---------- */
+  var socket = io('/admin', {
+    transports: ['websocket', 'polling']
+  });
+
+  socket.on('connect', function () {
+    socket.emit('admin:getAllRegisteredPlayers');
+    socket.emit('admin:requestPlayers');
+    socket.emit('admin:getWinners', { limit: ROUND_LIMIT });
+    socket.emit('admin:getDeposits');
+    socket.emit('admin:getWithdrawals');
+  });
+
+  socket.on('connect_error', function (err) {
+    $('liveList').innerHTML =
+      '<li class="empty" style="color:#f87171">Connection failed: ' + esc(err.message) + '</li>';
+  });
+
+  socket.on('admin:playersList', function (data) {
+    if (Array.isArray(data)) {
+      live = data;
+      status = {};
     } else {
-        toast('Auto Claim Bingo: OFF', 'info');
+      live = data.players || [];
+      status = data.gameStatus || {};
+      if (data.gameInfo) {
+        Object.keys(liveInfo).forEach(function (s) {
+          if (data.gameInfo[s]) {
+            liveInfo[s] = Object.assign(liveInfo[s], data.gameInfo[s]);
+          }
+        });
+      }
+      var w = data.winners || data.roundWinners || data.winnerHistory;
+      if (Array.isArray(w) && w.length) setWinners(w);
     }
-});
+    renderLive();
+  });
 
-document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        resetDepositState();
-        const page = btn.dataset.page;
-        clearInterval(lobbyTimer);
-        if (page === 'lobby') {
-            state.currentPage === 'lobby' ? showLobby(state.timerSeconds) : showGame();
-        } else {
-            $(state.currentPage === 'lobby' ? 'lobbyPage' : 'gamePage')?.classList.add('hidden');
-            if (page === 'history') { switchPage('historyPage'); if (statsDirty) updateStats(); }
-            else if (page === 'wallet') { switchPage('walletPage'); syncBalance(state.balance); }
-            else if (page === 'profile') { switchPage('profilePage'); syncBalance(state.balance); fetchInvite(); }
-        }
+  socket.on('admin:calledNumber', function (d) {
+    if (!d) return;
+    var s = d.stake;
+    if (s == null) s = 20;
+    if (!liveInfo[s]) liveInfo[s] = {};
+    liveInfo[s].calledNumbers = d.calledNumbers || liveInfo[s].calledNumbers;
+    liveInfo[s].calledCount = (liveInfo[s].calledNumbers || []).length;
+    liveInfo[s].lastCall = d.number;
+    if (String(s) === String(stake)) renderLive();
+  });
+
+  socket.on('admin:gameUpdate', function (d) {
+    if (!d) return;
+    var s = d.stake;
+    if (!s) return;
+    if (!liveInfo[s]) liveInfo[s] = {};
+    Object.assign(liveInfo[s], d);
+    if (String(s) === String(stake)) renderLive();
+  });
+
+  socket.on('admin:toast', function (d) {
+    if (d && d.message) toast(d.message, 'info');
+  });
+
+  socket.on('admin:allRegisteredPlayers', function (data) {
+    users = Array.isArray(data) ? data : (data.users || []);
+    renderUsers();
+    renderLive();
+  });
+
+  socket.on('admin:depositsList', function(data) {
+    deposits = Array.isArray(data) ? data : (data.deposits || []);
+    if (balTab === 'deposits') renderBal();
+  });
+
+  socket.on('admin:withdrawalsList', function(data) {
+    withdrawals = Array.isArray(data) ? data : (data.withdrawals || []);
+    if (balTab === 'withdrawals') renderBal();
+  });
+
+  function onWinnerList(data) {
+    var arr = Array.isArray(data)
+      ? data
+      : (data.winners || data.history || data.rounds || data.list || []);
+    if (!Array.isArray(arr)) return;
+    setWinners(arr.slice(-ROUND_LIMIT));
+  }
+  socket.on('admin:winnersList', onWinnerList);
+  socket.on('admin:winnerHistory', onWinnerList);
+  socket.on('admin:roundWinners', onWinnerList);
+
+  ['admin:winner', 'winner', 'game:winner', 'round:winner',
+   'roundWinner', 'bingo:winner'].forEach(function (ev) {
+    socket.on(ev, function (data) {
+      if (Array.isArray(data)) { data.forEach(addWinner); }
+      else if (data) { addWinner(data); }
     });
-});
+  });
 
-document.addEventListener('click', e => {
-    const backBtn = e.target.closest('[data-back]');
-    if (backBtn) { resetDepositState(); goBack(); return; }
+  /* Fallback poll for 20 ETB called numbers */
+  setInterval(function () {
+    if (!socket.connected) return;
+    fetch('/admin/bots-status', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.success) return;
+        liveInfo[20].status = d.status20 || liveInfo[20].status;
+        liveInfo[20].calledNumbers = d.calledNumbers || [];
+        liveInfo[20].calledCount = liveInfo[20].calledNumbers.length;
+        liveInfo[20].lastCall = liveInfo[20].calledNumbers.length
+          ? liveInfo[20].calledNumbers[liveInfo[20].calledNumbers.length - 1]
+          : null;
+        if (String(stake) === '20') renderLive();
+      })
+      .catch(function () {});
+  }, 3000);
 
-    const action = e.target.closest('[data-action]');
-    if (!action) return;
-    switch (action.dataset.action) {
-        case 'deposit':  openDeposit(); break;
-        case 'withdraw': openWithdraw(); break;
-        case 'goStake':  goStake(); break;
+  (async function start() {
+    try {
+      await requireSession();
+    } catch {
+      return;
     }
-});
-
-$('methodListCancelBtn').addEventListener('click', closeMethodList);
-$('methodListBackBtn').addEventListener('click', closeMethodList);
-$('depositDetailsBackBtn').addEventListener('click', () => {
-    $('depositDetailsModal').classList.remove('active');
-    resetDepositState();
-});
-$('withdrawBackBtn').addEventListener('click', () => {
-    transitionModal('withdrawModal', 'methodListModal');
-    openWithdraw();
-});
-
-$('requestDepositBtn').addEventListener('click', requestDeposit);
-$('depositCopyBtn').addEventListener('click', () => {
-    const raw = $('depositRecipientDisplay').textContent.trim();
-    if (raw && raw !== '—') copyText(raw);
-});
-
-$('submitWithdrawBtn').addEventListener('click', submitWithdraw);
-
-$('rulesBtn').addEventListener('click', () => {
-    modalZ++;
-    $('rulesModal').style.zIndex = String(modalZ);
-    $('rulesModal').classList.add('active');
-});
-$('rulesBtnGame').addEventListener('click', () => {
-    modalZ++;
-    $('rulesModal').style.zIndex = String(modalZ);
-    $('rulesModal').classList.add('active');
-});
-$('closeRulesBtn').addEventListener('click', () => $('rulesModal').classList.remove('active'));
-
-document.querySelector('.celebrate-btn').addEventListener('click', () => {
-    $('winnerOverlay').classList.remove('active');
-});
-
-$('goToBotBtn').addEventListener('click', () => {
-    const url = 'https://t.me/winbingo1212_bot';
-    tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, '_blank');
-});
-
-/* ============================================================
-   14. INIT
-   ============================================================ */
-async function init() {
-    if (!checkInviteRequired()) return;
-    buildGridOnce();
-    loadStats();
-    applyLang();
-    updateAutoBingoUI();
-    renderPoolBall(null);
-    renderCalledBallList([]);
-    switchPage('stakePage');
-    connectStakeSocket();
-    await authenticate();
-    await fetchInvite();
-
-    const saved = parseInt(localStorage.getItem('dot_bingo_stake'), 10);
-    if ([10, 20].includes(saved)) {
-        setTimeout(() => connectToGame(saved), 500);
-    }
-}
-
-init();
+    renderWinners();
+    renderLive();
+  })();
+})();
 </script>
 </body>
 </html>
