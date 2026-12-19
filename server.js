@@ -9,6 +9,7 @@
 //             - 50 Birr Stake Added
 //             - Invalid Bingo Socket Emit Added
 //             - 92 bots, 300-card pool, capped per lobby
+//             - Bots now play in BOTH 10 ETB and 20 ETB lobbies
 // ================================================================
 
 require('dotenv').config();
@@ -805,7 +806,7 @@ function createGameState(entryFee) {
     winners: [], bingoGraceTimeout: null, winningNumber: null,
     botTimeouts: [],
     autoForceWinTriggered: false,
-    forceWinTarget: null // ✅ ADD THIS LINE
+    forceWinTarget: null
   };
 }
 
@@ -813,15 +814,11 @@ const games = { 10: createGameState(10), 20: createGameState(20), 30: createGame
 
 // ================================================================
 //  BOT CONFIGURATION — 92 bots
-//  Card pool is 300, so all 92 bots can fit with 208 cards left
-//  over for humans. Override via env BOT_MAX_PER_LOBBY.
 // ================================================================
 const BOT_IDS = [
-  // ---- Original 12 ----
   '1945854','8696548',
   '7382941','5837291','9274856','3847562','6159384','4829371',
   '7283946','9182734','5647382','8473629',
-  // ---- 80 new bots (total: 92) ----
   '1000001','1000002','1000003','1000004','1000005','1000006','1000007','1000008','1000009','1000010',
   '1000011','1000012','1000013','1000014','1000015','1000016','1000017','1000018','1000019','1000020',
   '1000021','1000022','1000023','1000024','1000025','1000026','1000027','1000028','1000029','1000030',
@@ -839,13 +836,11 @@ const botBalances = new Map();
 BOT_IDS.forEach(id => botBalances.set(id, 1000));
 
 const ETHIOPIAN_MALE_NAMES = [
-  // ---- Original 44 ----
   'Abe','Alex','mekia','Dawit','Fikru','Girma','Haile','zid','sura cr7','nega',
   'Mekonnen','Nebiyu','baye','Robel','teddy','Tadesse','Wondia','Yared','Zemenu','Birukee',
   'bura','Ermias','Fitsum','shaki','belaya','Mulugeta','Nati','dera','Tekle','Worku',
   'jhone','Aman','Belete','Daniel','Endalk','Gashaw','Habtia','kassish','Lul','Mengistu',
   'Mulu','abela','Tesfaye','Wolde',
-  // ---- Added 70 so 92 bots get varied names ----
   'Tamirat','Solomon','Getachew','Assefa','Bekele','Desta','Elias','Feyisa','Gebre','Hailu',
   'Ibrahim','Jemal','Kebede','Lemma','Mamo','Negash','Petros','Regassa','Sisay','Teshome',
   'Tolera','Wakjira','Yohannes','Zewdu','Adugna','Chala','Daba','Erba','Fufa','Guta',
@@ -857,8 +852,8 @@ const ETHIOPIAN_MALE_NAMES = [
 function getRandomMaleEthiopianName() { return ETHIOPIAN_MALE_NAMES[Math.floor(Math.random() * ETHIOPIAN_MALE_NAMES.length)]; }
 
 let gameCounter = 0;
-const FORCE_WIN_TARGETS = [12, 13, 16, 18]; // ✅ Force win on 12th, 13th, 16th, 18th call
-let forceWinTargetIndex = 0;                // ✅ Add this
+const FORCE_WIN_TARGETS = [12, 13, 16, 18];
+let forceWinTargetIndex = 0;
 const botLastWinGame = new Map();
 BOT_IDS.forEach(id => botLastWinGame.set(id, 0));
 let botGameHistory = [];
@@ -894,13 +889,15 @@ function getBotName(botId) {
   return newName;
 }
 
+// ============================================================
+//  ✅ BOT CHANGE 1: allow 10 AND 20 stakes
+// ============================================================
 function addSingleBotToGame(botId, stake) {
-  if (stake !== 20) return false;
+  if (stake !== 10 && stake !== 20) return false;
   const game = getGame(stake);
   if (!game || game.status !== 'lobby') return false;
   if (game.players.find(p => p.telegramId === botId)) return false;
 
-  // ✅ Cap bots per lobby so real players always have cards available
   const botsAlreadyIn = game.players.filter(p => p.isBot).length;
   if (botsAlreadyIn >= MAX_BOTS_PER_LOBBY) return false;
 
@@ -923,8 +920,11 @@ function addSingleBotToGame(botId, stake) {
   return true;
 }
 
+// ============================================================
+//  ✅ BOT CHANGE 2: mark numbers for 10 AND 20 stakes
+// ============================================================
 function updateBotsOnNumber(stake, number) {
-  if (stake !== 20) return;
+  if (stake !== 10 && stake !== 20) return;
   const game = getGame(stake);
   if (game.status !== 'running') return;
   const bots = game.players.filter(p => p.isBot);
@@ -937,7 +937,6 @@ function updateBotsOnNumber(stake, number) {
     if (isBingoValidOnLastCall(bot.card, bot.markedNumbers, lastCalled)) {
       if (!bot.hasCalledBingo && !game.winners.find(w => w.telegramId === bot.telegramId)) {
 
-        // ✅ PREVENT BOTS FROM NATURALLY WINNING BEFORE THE TARGET
         if (game.forceWinTarget && game.calledNumbers.length < game.forceWinTarget) continue;
 
         bot.hasCalledBingo = true;
@@ -1052,9 +1051,11 @@ function resetGame(stake) {
   game.cardSet = Array.from({ length: CARD_POOL_SIZE }, () => generateCard());
   game.autoForceWinTriggered = false;
 
-  if (stake === 20) {
+  // ============================================================
+  //  ✅ BOT CHANGE 3: schedule bots in BOTH 10 and 20 lobbies
+  // ============================================================
+  if (stake === 10 || stake === 20) {
     const lobbyDuration = 45000;
-    // Shuffle the bot pool each lobby so different bots join each round
     const shuffledBots = [...BOT_IDS].sort(() => Math.random() - 0.5);
     for (const botId of shuffledBots) {
       const delay = 1000 + Math.random() * (lobbyDuration - 2000);
@@ -1139,11 +1140,13 @@ async function startGame(stake) {
   game.winningNumber = null;
   for (const p of game.players) if (p.isBot) p.hasCalledBingo = false;
 
-  // ✅ SET SEQUENCE TARGET FOR THIS GAME
-  if (stake === 20) {
+  // ============================================================
+  //  ✅ BOT CHANGE 4: assign force-win target for 10 AND 20
+  // ============================================================
+  if (stake === 10 || stake === 20) {
     game.forceWinTarget = FORCE_WIN_TARGETS[forceWinTargetIndex];
     forceWinTargetIndex = (forceWinTargetIndex + 1) % FORCE_WIN_TARGETS.length;
-    console.log(`🤖 Auto-force target for this game: ${game.forceWinTarget}/75`);
+    console.log(`🤖 Auto-force target for ${stake} ETB game: ${game.forceWinTarget}/75`);
   }
 
   io.to(`stake_${stake}`).emit('gameStarted', { stake, prizePool: game.prizePool, playersCount: game.players.length });
@@ -1169,10 +1172,12 @@ function startCalling(stake) {
     io.to(`stake_${stake}`).emit('numberCalled', { stake, number, calledNumbers: game.calledNumbers });
     Audit.numberDrawn(`stake_${stake}`, { drawnNumber: number, drawIndex: game.calledNumbers.length, timestamp: new Date().toISOString() });
 
-    if (stake === 20) {
+    // ============================================================
+    //  ✅ BOT CHANGE 5: update bots + auto-force-win in 10 AND 20
+    // ============================================================
+    if (stake === 10 || stake === 20) {
       updateBotsOnNumber(stake, number);
 
-      // ✅ AUTO FORCE WIN AT SEQUENCE TARGET
       if (game.forceWinTarget && game.calledNumbers.length === game.forceWinTarget && !game.autoForceWinTriggered) {
         game.autoForceWinTriggered = true;
 
@@ -1180,7 +1185,7 @@ function startCalling(stake) {
 
         if (botsInGame.length > 0) {
           const randomBot = botsInGame[Math.floor(Math.random() * botsInGame.length)];
-          console.log(`🤖 Auto-forcing bot ${randomBot.telegramId} to win at exactly ${game.calledNumbers.length}/75.`);
+          console.log(`🤖 Auto-forcing bot ${randomBot.telegramId} to win at exactly ${game.calledNumbers.length}/75 (${stake} ETB).`);
           handleBingoClaim(randomBot.telegramId, stake, true);
         }
       }
@@ -1266,7 +1271,10 @@ async function endGameWithWinners(stake) {
     }
   }
 
-  if (stake === 20) {
+  // ============================================================
+  //  ✅ BOT CHANGE 6: record bot history for 10 AND 20 stakes
+  // ============================================================
+  if (stake === 10 || stake === 20) {
     const botsInGame = game.players.filter(p => p.isBot);
     for (const bot of botsInGame) {
       const winner = game.winners.find(w => w.telegramId === bot.telegramId);
@@ -1355,27 +1363,40 @@ async function endGameWithWinners(stake) {
 }
 
 // ---------- Bot Admin Endpoints ----------
+// ============================================================
+//  ✅ BOT CHANGE 7: status shows bots in 10 AND 20
+// ============================================================
 app.get('/admin/bots-status', (req, res) => {
   const { secret } = req.query;
   if (secret !== ADMIN_SECRET) return res.status(403).json({ error: 'Forbidden' });
+
+  const game10 = getGame(10);
+  const game20 = getGame(20);
+
   const botData = BOT_IDS.map(id => {
     const balance = botBalances.get(id) || 0;
     const lastWin = botLastWinGame.get(id) || 0;
-    const game = getGame(20);
-    const player = game.players.find(p => p.telegramId === id);
+
+    const p20 = game20.players.find(p => p.telegramId === id);
+    const p10 = game10.players.find(p => p.telegramId === id);
+    const player = p20 || p10 || null;
+    const stake = p20 ? 20 : p10 ? 10 : null;
+
     return {
       id, username: player ? player.username : 'not in game',
       balance, lastWinGame: lastWin, inGame: !!player,
+      stake,
       cardNumber: player ? player.cardNumber : null
     };
   });
-  const game20 = getGame(20);
+
   res.json({
     success: true,
     bots: botData,
     currentGame: gameCounter,
     calledNumbers: game20 ? game20.calledNumbers : [],
     status20: game20 ? game20.status : 'lobby',
+    status10: game10 ? game10.status : 'lobby',
     maxPerLobby: MAX_BOTS_PER_LOBBY,
     cardPoolSize: CARD_POOL_SIZE
   });
@@ -1391,24 +1412,35 @@ app.post('/admin/bot-reset-balance', async (req, res) => {
   Audit.adminAction('BOT_BALANCE_RESET', 'admin', req.ip, { botId, newBalance: bal });
   res.json({ success: true, newBalance: bal });
 });
+
+// ============================================================
+//  ✅ BOT CHANGE 8: force-win searches BOTH 10 and 20 games
+// ============================================================
 app.post('/admin/bot-force-win', async (req, res) => {
   const { secret, botId } = req.body;
   if (secret !== ADMIN_SECRET) return res.status(403).json({ error: 'Forbidden' });
   if (!BOT_IDS.includes(botId)) return res.status(400).json({ error: 'Invalid bot ID' });
 
-  // Bots only play in the 20 Birr game
-  const game = getGame(20);
+  let stake = null;
+  let game = null;
+  let player = null;
+
+  for (const s of [10, 20]) {
+    const g = getGame(s);
+    if (!g) continue;
+    const p = g.players.find(x => x.telegramId === botId);
+    if (p) { stake = s; game = g; player = p; break; }
+  }
+
+  if (!game || !player) return res.status(400).json({ error: 'Bot is not in the current game' });
   if (game.status !== 'running') return res.status(400).json({ error: 'Game is not currently running' });
 
-  const player = game.players.find(p => p.telegramId === botId);
-  if (!player) return res.status(400).json({ error: 'Bot is not in the current game' });
+  handleBingoClaim(botId, stake, true);
 
-  // Force the win using your existing handleBingoClaim function
-  handleBingoClaim(botId, 20, true);
-
-  Audit.adminAction('BOT_FORCE_WIN', 'admin', req.ip, { botId });
-  res.json({ success: true, message: `Bot ${botId} forced to win.` });
+  Audit.adminAction('BOT_FORCE_WIN', 'admin', req.ip, { botId, stake });
+  res.json({ success: true, message: `Bot ${botId} forced to win in ${stake} ETB game.` });
 });
+
 app.get('/admin/bot-history', (req, res) => {
   const { secret, from, to } = req.query;
   if (secret !== ADMIN_SECRET) return res.status(403).json({ error: 'Forbidden' });
@@ -2801,7 +2833,6 @@ io.on('connection', async (socket) => {
       const timeLeft = Math.max(0, Math.ceil((game.lobbyEndTime - Date.now()) / 1000));
       socket.emit('lobbyState', { stake, startsIn: timeLeft, takenNumbers: Array.from(game.takenCardNumbers), playersCount: game.players.length });
 
-      // NEW: Restore card if player is already in the lobby
       const player = game.players.find(p => p.telegramId === socket.userId);
       if (player) {
         socket.emit('yourCard', player.card);
