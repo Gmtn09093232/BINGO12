@@ -10,6 +10,8 @@
 //             - Invalid Bingo Socket Emit Added
 //             - 92 bots, 300-card pool, capped per lobby
 //             - Bots now play in BOTH 10 ETB and 20 ETB lobbies
+//             - Min deposit 100 ETB, min withdrawal 200 ETB
+//             - Withdrawal requires first deposit
 // ================================================================
 
 require('dotenv').config();
@@ -889,9 +891,6 @@ function getBotName(botId) {
   return newName;
 }
 
-// ============================================================
-//  ✅ BOT CHANGE 1: allow 10 AND 20 stakes
-// ============================================================
 function addSingleBotToGame(botId, stake) {
   if (stake !== 10 && stake !== 20) return false;
   const game = getGame(stake);
@@ -920,9 +919,6 @@ function addSingleBotToGame(botId, stake) {
   return true;
 }
 
-// ============================================================
-//  ✅ BOT CHANGE 2: mark numbers for 10 AND 20 stakes
-// ============================================================
 function updateBotsOnNumber(stake, number) {
   if (stake !== 10 && stake !== 20) return;
   const game = getGame(stake);
@@ -1051,9 +1047,6 @@ function resetGame(stake) {
   game.cardSet = Array.from({ length: CARD_POOL_SIZE }, () => generateCard());
   game.autoForceWinTriggered = false;
 
-  // ============================================================
-  //  ✅ BOT CHANGE 3: schedule bots in BOTH 10 and 20 lobbies
-  // ============================================================
   if (stake === 10 || stake === 20) {
     const lobbyDuration = 45000;
     const shuffledBots = [...BOT_IDS].sort(() => Math.random() - 0.5);
@@ -1140,9 +1133,6 @@ async function startGame(stake) {
   game.winningNumber = null;
   for (const p of game.players) if (p.isBot) p.hasCalledBingo = false;
 
-  // ============================================================
-  //  ✅ BOT CHANGE 4: assign force-win target for 10 AND 20
-  // ============================================================
   if (stake === 10 || stake === 20) {
     game.forceWinTarget = FORCE_WIN_TARGETS[forceWinTargetIndex];
     forceWinTargetIndex = (forceWinTargetIndex + 1) % FORCE_WIN_TARGETS.length;
@@ -1172,9 +1162,6 @@ function startCalling(stake) {
     io.to(`stake_${stake}`).emit('numberCalled', { stake, number, calledNumbers: game.calledNumbers });
     Audit.numberDrawn(`stake_${stake}`, { drawnNumber: number, drawIndex: game.calledNumbers.length, timestamp: new Date().toISOString() });
 
-    // ============================================================
-    //  ✅ BOT CHANGE 5: update bots + auto-force-win in 10 AND 20
-    // ============================================================
     if (stake === 10 || stake === 20) {
       updateBotsOnNumber(stake, number);
 
@@ -1271,9 +1258,6 @@ async function endGameWithWinners(stake) {
     }
   }
 
-  // ============================================================
-  //  ✅ BOT CHANGE 6: record bot history for 10 AND 20 stakes
-  // ============================================================
   if (stake === 10 || stake === 20) {
     const botsInGame = game.players.filter(p => p.isBot);
     for (const bot of botsInGame) {
@@ -1363,9 +1347,6 @@ async function endGameWithWinners(stake) {
 }
 
 // ---------- Bot Admin Endpoints ----------
-// ============================================================
-//  ✅ BOT CHANGE 7: status shows bots in 10 AND 20
-// ============================================================
 app.get('/admin/bots-status', (req, res) => {
   const { secret } = req.query;
   if (secret !== ADMIN_SECRET) return res.status(403).json({ error: 'Forbidden' });
@@ -1413,9 +1394,6 @@ app.post('/admin/bot-reset-balance', async (req, res) => {
   res.json({ success: true, newBalance: bal });
 });
 
-// ============================================================
-//  ✅ BOT CHANGE 8: force-win searches BOTH 10 and 20 games
-// ============================================================
 app.post('/admin/bot-force-win', async (req, res) => {
   const { secret, botId } = req.body;
   if (secret !== ADMIN_SECRET) return res.status(403).json({ error: 'Forbidden' });
@@ -1463,6 +1441,7 @@ const handleDepositRequest = async (req, res) => {
   const photoFile = req.file;
 
   if (isNaN(amt) || amt <= 0) return res.status(400).json({ error: 'Invalid amount' });
+  if (amt < 100) return res.status(400).json({ error: 'Minimum deposit is 100 ETB' });
   if (!['telebirr', 'cbebirr', 'mpesa'].includes(payment_type)) return res.status(400).json({ error: 'Invalid payment type' });
   if (!admin_id) return res.status(400).json({ error: 'Please select a deposit account' });
   if (!photoFile) return res.status(400).json({ error: 'Please provide a screenshot/photo of your payment.' });
@@ -1543,6 +1522,7 @@ app.post('/api/request-withdraw', async (req, res) => {
   const { amount, phone, withdrawal_type, name } = req.body;
   const amt = Number(amount);
   if (isNaN(amt) || amt <= 0) return res.status(400).json({ error: 'Invalid amount' });
+  if (amt < 200) return res.status(400).json({ error: 'Minimum withdrawal is 200 ETB' });
   if (!['telebirr', 'cbebirr', 'mpesa'].includes(withdrawal_type)) return res.status(400).json({ error: 'Invalid withdrawal type' });
   const receiver = (phone || '').trim();
   if (!receiver || receiver.length < 10) return res.status(400).json({ error: 'Valid receiver phone/account required' });
@@ -1550,8 +1530,12 @@ app.post('/api/request-withdraw', async (req, res) => {
   if (!receiverName) return res.status(400).json({ error: 'Account holder name is required' });
 
   try {
-    const user = await loadUser(userId, null, null, null, false);
-    if (!user || user.balance < amt) return res.status(400).json({ error: 'Insufficient balance' });
+    const user = await loadUser(userId, null, null, null, true);
+    if (!user) return res.status(400).json({ error: 'User not found' });
+    if (!user.first_deposit_amount || Number(user.first_deposit_amount) <= 0) {
+      return res.status(400).json({ error: 'You must make a first deposit before requesting a withdrawal.' });
+    }
+    if (user.balance < amt) return res.status(400).json({ error: 'Insufficient balance' });
 
     let adminId = user.admin_id;
     let adminName = user.admin_name;
