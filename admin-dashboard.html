@@ -4,507 +4,500 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0" />
 <meta name="color-scheme" content="dark" />
-<meta name="theme-color" content="#071526" />
-<title>Bot Control — WIN BINGO</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#07152b" />
+<title>Admin Dashboard — WIN BINGO</title>
 <style>
-:root{
-  --bg-deep:#071526;
-  --bg-base:#0B1F3A;
-  --bg-card:rgba(13,30,59,0.72);
-  --bg-solid:#122B4A;
-  --bg-elevated:#1A3A5C;
-  --bg-hover:#234B73;
-  --border:rgba(100,160,230,0.18);
-  --border-strong:rgba(100,160,230,0.35);
-  --primary:#3B82F6;
-  --primary-hover:#2563EB;
-  --primary-soft:rgba(59,130,246,0.15);
-  --accent:#60A5FA;
-  --gold:#FBBF24;
-  --success:#22C55E;
-  --danger:#EF4444;
-  --text:#F1F5F9;
-  --text-secondary:#94A3B8;
-  --text-muted:#64748B;
-  --radius-lg:16px;
-  --shadow:0 8px 28px rgba(0,0,0,0.35);
-  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+:root {
+  --bg-deep: #030914;
+  --bg-mid: #07162e;
+  --bg-glow: #113a73;
+  --panel-bg: rgba(13, 30, 59, 0.72);
+  --panel-solid: #0b1c36;
+  --panel-border: rgba(96, 165, 250, 0.18);
+  --panel-border-bright: rgba(96, 165, 250, 0.35);
+  --input-bg: rgba(6, 16, 33, 0.85);
+  --text-main: #eaf1ff;
+  --text-muted: #8aa3c7;
+  --blue: #3b82f6;
+  --blue-light: #60a5fa;
+  --blue-grad: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  --gold: #fbbf24;
+  --green: #10b981;
+  --red: #ef4444;
 }
+
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
 body{
   background:
-    radial-gradient(circle at 50% -10%, #123c74 0%, rgba(7,21,38,0.85) 45%, #030a14 100%);
-  background-attachment:fixed;
-  color:var(--text);
-  font:13px/1.5 var(--font);
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(29, 78, 216, 0.38) 0%, rgba(13, 42, 92, 0.22) 45%, transparent 75%),
+    radial-gradient(circle at 85% 15%, rgba(37, 99, 235, 0.16) 0%, transparent 40%),
+    linear-gradient(180deg, #07152b 0%, #040d1c 50%, #020710 100%);
+  background-attachment: fixed;
+  color:var(--text-main);
+  font:13px/1.5 Arial,Helvetica,sans-serif;
   min-height:100vh;
   min-height:100dvh;
   padding-bottom:40px;
-  -webkit-font-smoothing:antialiased;
   -webkit-text-size-adjust:100%;
   text-size-adjust:100%;
 }
-a{color:var(--accent);text-decoration:none}
-button{
-  font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  transition:all .15s;touch-action:manipulation;
-}
-input,select,textarea{font-family:var(--font);font-size:13px}
+a{color:var(--blue-light);text-decoration:none}
+button{font-family:inherit;font-size:12px;cursor:pointer;transition:all .18s ease;touch-action:manipulation}
+input,select,textarea{font-family:inherit;font-size:13px}
 .hidden{display:none!important}
-.mono{font-family:"Courier New",monospace;font-variant-numeric:tabular-nums}
+.mono{font-family:"Courier New",monospace}
 
-/* ============ SVG BASE ============ */
-.ico{
-  width:16px;height:16px;flex-shrink:0;
-  stroke:currentColor;fill:none;
-  stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
-  vertical-align:-3px;
-}
-.ico-sm{width:14px;height:14px;stroke-width:2.2}
-.ico-lg{width:20px;height:20px}
-.ico-badge{
-  width:40px;height:40px;border-radius:12px;
-  background:var(--primary-soft);color:var(--accent);
-  display:flex;align-items:center;justify-content:center;flex-shrink:0;
-  border:1px solid rgba(96,165,250,0.25);
-  box-shadow:0 0 20px rgba(59,130,246,0.22);
-}
-.ico-badge .ico{width:20px;height:20px}
-
-/* ============ AUTH GATE ============ */
-.gate{
-  position:fixed;top:0;left:0;right:0;bottom:0;
-  background:radial-gradient(circle at 50% 0%, #123c74 0%, var(--bg-deep) 60%);
-  display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px;
-}
-.gate-card{
-  background:rgba(13,30,59,0.86);
-  backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);
-  border:1px solid var(--border-strong);
-  border-radius:18px;padding:26px 20px;max-width:420px;width:100%;text-align:center;
-  box-shadow:0 16px 48px rgba(0,0,0,0.55);
-}
-.gate-card .ico-badge{margin:0 auto 14px auto;width:54px;height:54px;border-radius:16px}
-.gate-card .ico-badge .ico{width:26px;height:26px}
-.gate-card h2{font-size:1.22rem;color:var(--text);margin-bottom:8px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px}
-.gate-card p{font-size:12px;color:var(--text-secondary);margin-bottom:18px;line-height:1.6}
-.gate-card p b{color:var(--accent)}
-.gate-card input{
-  width:100%;padding:11px 13px;background:var(--bg-base);
-  border:1px solid var(--border);color:var(--text);border-radius:10px;
-  font-family:"Courier New",monospace;font-size:12px;margin-bottom:12px;
-  text-align:center;letter-spacing:.5px;min-height:44px;
-}
-.gate-card input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
-.gate-card .btn-primary{width:100%;padding:12px;font-size:13px;min-height:44px}
-.gate-error{
-  background:rgba(239,68,68,0.16);color:#fca5a5;border:1px solid rgba(239,68,68,0.4);
-  border-radius:8px;padding:9px;font-size:12px;margin-top:12px;
-}
-
-/* ============ STICKY TOP ============ */
+/* ---------- STICKY TOP WRAPPER ---------- */
 .sticky-top{
-  position:sticky;top:0;z-index:50;
+  position:sticky;
+  top:0;
+  z-index:50;
   box-shadow:0 8px 24px rgba(0,0,0,0.35);
 }
 
-/* ============ HEADER ============ */
+/* ---------- HEADER ---------- */
 .header{
-  background:rgba(11,31,58,0.9);
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
-  border-bottom:1px solid var(--border);
-  padding:10px 14px;
-  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  background:rgba(8, 20, 42, 0.82);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--panel-border);
+  padding:10px 16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
 }
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
-.brand-logo{
-  width:34px;height:34px;border-radius:10px;
-  background:linear-gradient(135deg,var(--primary),#1d4ed8);
-  color:#fff;display:flex;align-items:center;justify-content:center;
-  box-shadow:0 4px 12px rgba(59,130,246,0.35);flex-shrink:0;
+.brand-wrap{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-icon{
+  width:40px;height:40px;border-radius:12px;
+  background:linear-gradient(145deg, #3b82f6 0%, #1d4ed8 100%);
+  box-shadow:0 0 20px rgba(59, 130, 246, 0.45), inset 0 1px 1px rgba(255,255,255,0.3);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
 }
-.brand-logo .ico{width:19px;height:19px}
-.brand-text{
-  font-size:1rem;font-weight:800;color:var(--text);letter-spacing:.4px;line-height:1.1;
-  white-space:nowrap;
-}
-.brand-sub{display:block;font-size:9px;color:var(--accent);letter-spacing:2px;font-weight:700}
+.brand-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2}
+.brand{font-size:1.05rem;font-weight:900;color:#fff;letter-spacing:1.2px;line-height:1.15;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.brand svg.bingo-grid{width:16px;height:16px;stroke:#60a5fa;fill:none;stroke-width:2}
+.brand-sub{display:block;font-size:9px;color:var(--blue-light);letter-spacing:2.4px;font-weight:bold;margin-top:1px;white-space:nowrap}
 .header-right{display:flex;align-items:center;gap:8px;min-width:0}
 .auth-badge{
-  display:inline-flex;align-items:center;gap:5px;
-  font-size:11px;background:var(--bg-solid);border:1px solid var(--border-strong);
-  color:var(--gold);padding:4px 10px;border-radius:20px;font-weight:700;
-  max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  display:flex;align-items:center;gap:6px;
+  font-size:11px;
+  background:rgba(17, 36, 70, 0.85);
+  border:1px solid var(--panel-border-bright);
+  color:var(--blue-light);
+  padding:5px 11px;
+  border-radius:10px;
+  font-weight:bold;
+  max-width:170px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
 }
-.auth-badge .ico{width:12px;height:12px;flex-shrink:0}
+.auth-badge svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.auth-badge span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btn-logout{
-  background:rgba(239,68,68,0.15);color:#fca5a5;border:1px solid rgba(239,68,68,0.35);
-  padding:6px 11px;font-weight:700;border-radius:8px;font-size:11px;white-space:nowrap;
+  display:flex;align-items:center;gap:5px;
+  background:rgba(127, 29, 29, 0.35);
+  color:#fca5a5;
+  border:1px solid rgba(239, 68, 68, 0.35);
+  padding:5px 10px;
+  font-weight:bold;
+  border-radius:8px;
+  font-size:11px;
+  white-space:nowrap;
 }
-.btn-logout:hover{background:rgba(239,68,68,0.25)}
+.btn-logout:hover{background:rgba(185, 28, 28, 0.5)}
+.btn-logout svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 
-/* ============ TABS ============ */
+/* ---------- TABS ---------- */
 .tabs{
-  display:flex;gap:6px;padding:9px 12px;
-  background:rgba(11,31,58,0.82);
+  display:flex;gap:6px;padding:10px 14px;
+  background:rgba(8, 20, 42, 0.6);
   backdrop-filter:blur(10px);
   -webkit-backdrop-filter:blur(10px);
-  border-bottom:1px solid var(--border);
-  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  border-bottom:1px solid var(--panel-border);
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
 }
 .tabs::-webkit-scrollbar{display:none}
 .tab{
-  flex:0 0 auto;padding:8px 14px;background:var(--bg-solid);
-  border:1px solid var(--border);color:var(--text-secondary);
-  font-weight:600;border-radius:10px;white-space:nowrap;font-size:12px;
+  flex:0 0 auto;
+  display:flex;align-items:center;gap:6px;
+  padding:8px 14px;
+  background:rgba(6, 16, 33, 0.65);
+  border:1px solid var(--panel-border);
+  color:var(--text-muted);
+  font-weight:bold;
+  border-radius:10px;
+  white-space:nowrap;
+  font-size:12px;
 }
-.tab:hover{background:var(--bg-elevated);color:var(--text)}
+.tab svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.tab:hover{border-color:var(--panel-border-bright);color:#dbeafe}
 .tab.active{
-  background:var(--primary);color:#fff;border-color:var(--primary);
-  box-shadow:0 3px 12px rgba(59,130,246,0.35);
+  background:var(--blue-grad);
+  color:#fff;
+  border-color:transparent;
+  box-shadow:0 4px 16px rgba(59, 130, 246, 0.4);
 }
 
-/* ============ LAYOUT ============ */
+/* ---------- CONTAINER & PANELS ---------- */
 .container{
-  max-width:1100px;margin:0 auto;padding:16px 12px;
+  max-width:1100px;
+  margin:0 auto;
+  padding:16px 12px;
   padding-left:max(12px, env(safe-area-inset-left));
   padding-right:max(12px, env(safe-area-inset-right));
 }
 .panel{
-  background:var(--bg-card);
+  background:var(--panel-bg);
   backdrop-filter:blur(14px);
   -webkit-backdrop-filter:blur(14px);
-  border:1px solid var(--border);
-  border-radius:var(--radius-lg);
-  padding:16px;margin-bottom:14px;
-  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,0.04);
+  border:1px solid var(--panel-border);
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:14px;
+  box-shadow:0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.04);
 }
 .panel-title{
   display:flex;align-items:center;gap:7px;
-  font-size:12.5px;font-weight:700;color:var(--text);
-  margin-bottom:12px;letter-spacing:.4px;text-transform:uppercase;
+  font-size:12.5px;
+  font-weight:bold;
+  color:var(--blue-light);
+  margin-bottom:12px;
+  letter-spacing:.6px;
+  text-transform:uppercase;
   white-space:nowrap;
 }
-.panel-title .ico{color:var(--accent);width:16px;height:16px}
+.panel-title svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row-between{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:120px}
-.field label{
-  display:flex;align-items:center;gap:5px;
-  font-size:11px;color:var(--text-secondary);font-weight:600;
+.field label{font-size:11px;color:var(--text-muted);font-weight:bold}
+.field input,.field select,.field textarea{
+  background:var(--input-bg);
+  border:1px solid var(--panel-border);
+  color:var(--text-main);
+  padding:8px 10px;
+  border-radius:8px;
+  width:100%;
+  transition:border-color .2s, box-shadow .2s;
 }
-.field label .ico{width:13px;height:13px;color:var(--accent)}
-.field input,.field select{
-  background:var(--bg-base);border:1px solid var(--border);
-  color:var(--text);padding:9px 11px;border-radius:10px;width:100%;
-  transition:border-color .15s, box-shadow .15s;
-}
-.field input:focus,.field select:focus{
-  outline:none;border-color:var(--primary);
-  box-shadow:0 0 0 3px var(--primary-soft);
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(59, 130, 246, 0.18);
 }
 
-/* ============ BUTTONS ============ */
+/* ---------- SEARCH INPUT ---------- */
+.search-box{
+  position:relative;
+  display:flex;
+  align-items:center;
+  flex:1 1 180px;
+  min-width:150px;
+  max-width:340px;
+}
+.search-box > svg{
+  position:absolute;
+  left:10px;
+  width:14px;
+  height:14px;
+  stroke:var(--text-muted);
+  fill:none;
+  stroke-width:2;
+  pointer-events:none;
+}
+.search-box input{
+  width:100%;
+  background:var(--input-bg);
+  border:1px solid var(--panel-border);
+  color:var(--text-main);
+  padding:6px 30px 6px 30px;
+  border-radius:8px;
+  font-size:12px;
+  transition:border-color .2s, box-shadow .2s;
+  height:30px;
+}
+.search-box input:focus{
+  outline:none;
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+.search-box input::placeholder{color:var(--text-muted);opacity:.85}
+.search-clear{
+  position:absolute;
+  right:6px;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  border:none;
+  background:rgba(96, 165, 250, 0.18);
+  color:#dbeafe;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:13px;
+  line-height:1;
+  padding:0;
+}
+.search-clear:hover{background:rgba(96, 165, 250, 0.35)}
+
+/* ---------- BUTTONS ---------- */
 .btn{
-  background:var(--bg-elevated);border:1px solid var(--border-strong);color:var(--text);
-  padding:8px 13px;font-weight:600;border-radius:10px;font-size:12px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:rgba(17, 36, 70, 0.85);
+  border:1px solid var(--panel-border);
+  color:var(--text-main);
+  padding:7px 13px;
+  font-weight:bold;
+  border-radius:8px;
+  font-size:12px;
 }
-.btn:hover{background:var(--bg-hover)}
-.btn:active{transform:scale(0.97)}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
-.btn-primary:hover{background:var(--primary-hover)}
-.btn-gold{background:linear-gradient(135deg,#fbbf24,#f59e0b);border-color:transparent;color:#071526}
-.btn-danger{background:rgba(239,68,68,0.16);border-color:rgba(239,68,68,0.4);color:#fca5a5}
-.btn-danger:hover{background:rgba(239,68,68,0.26)}
-.btn-success{background:rgba(34,197,94,0.18);border-color:rgba(34,197,94,0.4);color:#86efac}
-.btn-success:hover{background:rgba(34,197,94,0.28)}
-.btn-sm{padding:6px 10px;font-size:11px;border-radius:8px}
+.btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.btn:hover{border-color:var(--panel-border-bright);background:rgba(24, 49, 92, 0.9)}
+.btn:active{transform:scale(0.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{
+  background:var(--blue-grad);
+  border-color:transparent;
+  color:#fff;
+  box-shadow:0 4px 14px rgba(37, 99, 235, 0.35);
+}
+.btn-primary:hover{filter:brightness(1.1);background:var(--blue-grad)}
+.btn-gold{
+  background:linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  border-color:transparent;
+  color:#0b1324;
+  box-shadow:0 4px 14px rgba(245, 158, 11, 0.3);
+}
+.btn-gold:hover{filter:brightness(1.06)}
+.btn-danger{
+  background:rgba(127, 29, 29, 0.4);
+  border-color:rgba(239, 68, 68, 0.4);
+  color:#fca5a5;
+}
+.btn-danger:hover{background:rgba(185, 28, 28, 0.55)}
+.btn-success{
+  background:rgba(6, 95, 70, 0.65);
+  border-color:rgba(16, 185, 129, 0.45);
+  color:#6ee7b7;
+}
+.btn-success:hover{background:rgba(6, 120, 88, 0.75)}
+.btn-sm{padding:5px 9px;font-size:11px;border-radius:7px}
 
-/* ============ GAME STATUS BAR ============ */
-.game-status-bar{
-  display:grid;
-  grid-template-columns:repeat(auto-fit, minmax(110px, 1fr));
-  gap:8px;
-  background:rgba(5,13,27,0.7);
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:10px 12px;
-}
-.gs-item{min-width:0}
-.gs-lbl{
-  display:flex;align-items:center;gap:4px;
-  font-size:10px;color:var(--text-secondary);font-weight:700;text-transform:uppercase;
-}
-.gs-lbl .ico{width:11px;height:11px;color:var(--accent)}
-.gs-val{
-  font-size:13.5px;font-weight:800;color:var(--gold);
-  font-family:"Courier New",monospace;margin-top:3px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.status-lobby{color:#60a5fa !important}
-.status-running{color:#4ade80 !important}
-.status-ended{color:#f87171 !important}
-
-/* ============ STAT GRID ============ */
-.stat-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));
-  gap:10px;
-}
+/* ---------- STATS ---------- */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .stat{
-  background:linear-gradient(160deg, rgba(26,58,92,0.72) 0%, rgba(11,31,58,0.72) 100%);
-  border:1px solid var(--border);
-  border-radius:12px;padding:11px;
-  display:flex;align-items:center;gap:10px;
-  min-width:0;
-}
-.stat-icon{
-  width:34px;height:34px;border-radius:9px;flex-shrink:0;
-  background:var(--primary-soft);color:var(--accent);
-  display:flex;align-items:center;justify-content:center;
-  border:1px solid rgba(96,165,250,0.22);
-}
-.stat-icon .ico{width:16px;height:16px}
-.stat-body{min-width:0}
-.stat .lbl{
-  font-size:9.5px;color:var(--text-secondary);font-weight:700;
-  letter-spacing:.4px;text-transform:uppercase;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;
-}
-.stat .val{
-  font-size:1.08rem;font-weight:800;color:var(--gold);
-  margin-top:2px;font-family:"Courier New",monospace;
-}
-.stat.green .stat-icon{background:rgba(34,197,94,0.16);color:#4ade80;border-color:rgba(34,197,94,0.28)}
-.stat.green .val{color:#4ade80}
-.stat.red .stat-icon{background:rgba(239,68,68,0.16);color:#f87171;border-color:rgba(239,68,68,0.28)}
-.stat.red .val{color:#f87171}
-.stat.blue .stat-icon{background:rgba(59,130,246,0.16);color:#60a5fa;border-color:rgba(59,130,246,0.28)}
-.stat.blue .val{color:#60a5fa}
-
-/* ============ BOT CARDS ============ */
-.bots-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));
-  gap:10px;
-}
-.bot-card{
-  background:rgba(6,16,33,0.78);
-  border:1px solid var(--border);
+  background:rgba(6, 16, 33, 0.7);
+  border:1px solid var(--panel-border);
   border-radius:12px;
   padding:12px;
-  transition:border-color .15s, transform .15s;
+  position:relative;
+  overflow:hidden;
+  transition:border-color .2s, transform .2s;
 }
-.bot-card:hover{border-color:var(--border-strong)}
-.bot-card.in-game{
-  border-color:rgba(34,197,94,0.55);
-  box-shadow:0 0 0 1px rgba(34,197,94,0.22), 0 6px 20px rgba(0,0,0,0.25);
+.stat:hover{border-color:var(--panel-border-bright);transform:translateY(-1px)}
+.stat-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.stat .lbl{font-size:10px;color:var(--text-muted);font-weight:bold;letter-spacing:.5px;text-transform:uppercase}
+.stat-icon{
+  width:26px;height:26px;border-radius:7px;
+  background:rgba(59, 130, 246, 0.14);
+  border:1px solid rgba(59, 130, 246, 0.25);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--blue-light);
+  flex-shrink:0;
 }
-.bot-card.low-bal{border-color:rgba(239,68,68,0.55)}
+.stat-icon svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.stat .val{font-size:1.15rem;font-weight:900;color:var(--blue-light);margin-top:6px;font-family:"Courier New",monospace}
+.stat.green .val{color:#34d399}
+.stat.green .stat-icon{background:rgba(16, 185, 129, 0.14);border-color:rgba(16, 185, 129, 0.28);color:#34d399}
+.stat.red .val{color:#f87171}
+.stat.red .stat-icon{background:rgba(239, 68, 68, 0.14);border-color:rgba(239, 68, 68, 0.28);color:#f87171}
+.stat.gold .val{color:var(--gold)}
+.stat.gold .stat-icon{background:rgba(251, 191, 36, 0.14);border-color:rgba(251, 191, 36, 0.28);color:var(--gold)}
 
-.bot-head{
-  display:flex;justify-content:space-between;align-items:flex-start;
-  gap:8px;margin-bottom:9px;
-}
-.bot-id-wrap{display:flex;align-items:center;gap:8px;min-width:0}
-.bot-avatar{
-  width:30px;height:30px;border-radius:9px;flex-shrink:0;
-  background:rgba(59,130,246,0.14);border:1px solid rgba(96,165,250,0.25);
-  color:var(--accent);display:flex;align-items:center;justify-content:center;
-}
-.bot-avatar .ico{width:15px;height:15px}
-.bot-id{
-  font-family:"Courier New",monospace;font-weight:800;
-  font-size:13px;color:var(--text);line-height:1.2;
-  word-break:break-all;
-}
-.bot-name{font-size:11px;color:var(--text-secondary);margin-top:1px}
-
-.bot-badges{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
-.bot-badge{
-  font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:20px;
-  white-space:nowrap;display:inline-flex;align-items:center;gap:3px;
-  letter-spacing:.3px;
-}
-.bot-badge .ico{width:10px;height:10px}
-.badge-ingame{background:rgba(6,95,70,0.8);color:#6ee7b7;border:1px solid rgba(16,185,129,0.4)}
-.badge-idle{background:rgba(31,41,55,0.85);color:#9ca3af;border:1px solid rgba(100,116,139,0.3)}
-.badge-low{background:rgba(127,29,29,0.8);color:#fca5a5;border:1px solid rgba(239,68,68,0.4)}
-
-.bot-balance{
-  display:flex;justify-content:space-between;align-items:center;
-  background:rgba(11,31,58,0.85);
-  border:1px solid var(--border);
-  border-radius:9px;padding:7px 10px;margin-bottom:8px;
-}
-.bot-balance .lbl{
-  display:flex;align-items:center;gap:5px;
-  font-size:10px;color:var(--text-secondary);font-weight:700;text-transform:uppercase;
-}
-.bot-balance .lbl .ico{width:12px;height:12px;color:var(--gold)}
-.bot-balance .val{
-  font-family:"Courier New",monospace;font-weight:800;
-  font-size:15px;color:var(--gold);
-}
-.bot-card.low-bal .bot-balance .val{color:#f87171}
-
-.bot-info{
-  font-size:11px;color:var(--text-secondary);margin-bottom:10px;line-height:1.45;
-  display:flex;align-items:center;gap:5px;flex-wrap:wrap;
-}
-.bot-info .ico{width:12px;height:12px;color:var(--accent)}
-.bot-info b{color:var(--text);font-family:"Courier New",monospace}
-
-.bot-actions{
-  display:flex;gap:6px;flex-wrap:wrap;align-items:center;
-}
-.bot-actions input{
-  width:88px;padding:6px 8px;background:var(--bg-base);
-  border:1px solid var(--border);color:var(--text);border-radius:8px;
-  font-family:"Courier New",monospace;font-size:12px;min-height:34px;
-}
-.bot-actions input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
-
-/* ============ TABLE (Win History) ============ */
+/* ---------- TABLES (DESKTOP) ---------- */
 .table-wrap{
-  overflow-x:auto;-webkit-overflow-scrolling:touch;
-  border:1px solid var(--border);border-radius:12px;
-  background:rgba(5,13,27,0.75);
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  border:1px solid var(--panel-border);
+  border-radius:12px;
+  background:rgba(5, 13, 27, 0.75);
 }
-table{width:100%;border-collapse:collapse;font-size:12px;min-width:520px}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:600px}
 th{
-  background:rgba(17,36,70,0.88);color:var(--text-secondary);font-weight:700;
-  padding:10px 12px;text-align:left;font-size:10.5px;text-transform:uppercase;
-  letter-spacing:.5px;border-bottom:1px solid var(--border);white-space:nowrap;
+  background:rgba(17, 36, 70, 0.85);
+  color:var(--blue-light);
+  font-weight:bold;
+  padding:9px 11px;
+  text-align:left;
+  font-size:10.5px;
+  text-transform:uppercase;
+  letter-spacing:.6px;
+  border-bottom:1px solid var(--panel-border);
+  white-space:nowrap;
 }
-td{padding:10px 12px;border-bottom:1px solid rgba(100,160,230,0.12);vertical-align:middle}
+td{padding:9px 11px;border-bottom:1px solid rgba(96, 165, 250, 0.1);vertical-align:middle}
 tr:last-child td{border-bottom:none}
-tr:hover td{background:rgba(59,130,246,0.06)}
-.amount{color:var(--gold);font-weight:700;font-family:"Courier New",monospace}
+tr:hover td{background:rgba(59, 130, 246, 0.06)}
+.amount{color:var(--gold);font-weight:bold;font-family:"Courier New",monospace}
+.status-pending{color:var(--gold);font-weight:bold}
+.status-approved{color:#34d399;font-weight:bold}
+.status-rejected{color:#f87171;font-weight:bold}
 
-/* ============ MISC ============ */
-.empty{
-  text-align:center;color:var(--text-secondary);padding:26px 14px;font-size:12px;
-  display:flex;flex-direction:column;align-items:center;gap:8px;
+.proof-link{
+  display:inline-flex;align-items:center;gap:4px;
+  color:var(--blue-light);
+  text-decoration:none;
+  font-size:11px;
+  font-weight:bold;
+  background:rgba(59, 130, 246, 0.14);
+  border:1px solid rgba(59, 130, 246, 0.3);
+  padding:3px 8px;
+  border-radius:6px;
 }
-.empty .ico{width:26px;height:26px;color:var(--text-muted)}
-.loading{text-align:center;color:var(--text-secondary);padding:22px;font-size:12px}
+.proof-link:hover{background:rgba(59, 130, 246, 0.25)}
+.proof-link svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* ---------- INVITE BOX ---------- */
+.invite-box{
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  background:rgba(5, 13, 27, 0.78);
+  border:1px solid var(--panel-border);
+  padding:12px 14px;
+  border-radius:12px;
+  margin-bottom:10px;
+}
+.invite-code{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:"Courier New",monospace;
+  color:var(--gold);
+  font-weight:900;
+  font-size:14px;
+  background:rgba(251, 191, 36, 0.1);
+  border:1px solid rgba(251, 191, 36, 0.25);
+  padding:4px 10px;
+  border-radius:8px;
+}
+.invite-code svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.invite-link{
+  font-family:"Courier New",monospace;
+  color:#93c5fd;
+  font-size:11px;
+  word-break:break-all;
+  flex:1;
+  min-width:160px;
+}
+
+/* ---------- UTILITIES ---------- */
+.empty{text-align:center;color:var(--text-muted);padding:28px;font-size:12px}
+.loading{text-align:center;color:var(--text-muted);padding:22px;font-size:12px}
 .toast{
-  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
-  padding:11px 18px;border-radius:10px;font-weight:600;font-size:12px;
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  padding:11px 20px;border-radius:10px;font-weight:bold;font-size:12px;
   z-index:9999;max-width:90%;text-align:center;display:none;
-  box-shadow:var(--shadow);backdrop-filter:blur(10px);
+  box-shadow:0 10px 30px rgba(0,0,0,0.5);
+  backdrop-filter:blur(10px);
 }
 .toast.show{display:block;animation:toastIn .25s ease}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
-.toast.success{background:rgba(6,95,70,0.94);color:#6ee7b7;border:1px solid rgba(16,185,129,0.5)}
-.toast.error{background:rgba(127,29,29,0.94);color:#fca5a5;border:1px solid rgba(239,68,68,0.5)}
-.toast.info{background:rgba(30,58,138,0.94);color:#93c5fd;border:1px solid rgba(59,130,246,0.5)}
+.toast.success{background:rgba(6, 95, 70, 0.92);color:#6ee7b7;border:1px solid rgba(16, 185, 129, 0.5)}
+.toast.error{background:rgba(127, 29, 29, 0.92);color:#fca5a5;border:1px solid rgba(239, 68, 68, 0.5)}
+.toast.info{background:rgba(30, 58, 138, 0.92);color:#93c5fd;border:1px solid rgba(59, 130, 246, 0.5)}
 
-.live-dot{
-  display:inline-block;width:8px;height:8px;border-radius:50%;
-  background:#22c55e;margin-right:5px;
-  box-shadow:0 0 0 3px rgba(34,197,94,0.2);
-  animation:pulse 1.5s infinite;
+/* ---------- MODAL ---------- */
+.modal{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(2, 7, 16, 0.82);
+  backdrop-filter:blur(6px);
+  display:none;z-index:2000;overflow-y:auto;padding:20px 10px;
+  -webkit-overflow-scrolling:touch;
 }
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}
+.modal.active{display:block}
+.modal-card{
+  background:rgba(11, 28, 54, 0.95);
+  border:1px solid var(--panel-border-bright);
+  border-radius:16px;
+  max-width:460px;
+  margin:20px auto;
+  padding:18px;
+  box-shadow:0 20px 50px rgba(0,0,0,0.6), 0 0 0 1px rgba(96, 165, 250, 0.1);
+}
+.modal-title{
+  display:flex;align-items:center;gap:8px;
+  font-size:14px;font-weight:bold;color:var(--blue-light);
+  margin-bottom:14px;padding-bottom:11px;
+  border-bottom:1px solid var(--panel-border);
+}
+.modal-title svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.modal-actions{display:flex;gap:8px;margin-top:16px}
+.modal-actions .btn{flex:1;padding:10px}
 
 /* =====================================================
    MOBILE RESPONSIVE
    ===================================================== */
 @media (max-width: 720px) {
-  body{
-    background:radial-gradient(circle at 50% -10%, #123c74 0%, #061324 58%, #020710 100%);
-    background-attachment:scroll;
-    padding-bottom:28px;
-  }
+  body{ font-size:13px; padding-bottom:28px; background-attachment:scroll; }
 
   .header{ padding:9px 12px; gap:8px; }
-  .brand-logo{ width:32px; height:32px; border-radius:9px; }
-  .brand-logo .ico{ width:17px; height:17px; }
-  .brand-text{ font-size:.95rem; }
-  .brand-sub{ font-size:8px; letter-spacing:1.7px; }
-  .auth-badge{ max-width:100px; font-size:10px; padding:4px 8px; }
+  .brand-icon{ width:36px; height:36px; border-radius:10px; }
+  .brand-icon svg{ width:20px; height:20px; }
+  .brand{ font-size:.98rem; letter-spacing:1px; }
+  .brand-sub{ font-size:8px; letter-spacing:1.8px; }
+  .auth-badge{ max-width:120px; font-size:10.5px; padding:4px 9px; }
   .btn-logout{ padding:6px 9px; font-size:10.5px; }
 
   .tabs{ padding:8px 10px; gap:5px; }
   .tab{ padding:8px 12px; font-size:11.5px; min-height:40px; border-radius:9px; }
+  .tab svg{ width:13px; height:13px; }
 
-  .container{
-    padding:12px 10px;
-    padding-left:max(10px, env(safe-area-inset-left));
-    padding-right:max(10px, env(safe-area-inset-right));
-  }
+  .container{ padding:12px 10px; padding-left:max(10px, env(safe-area-inset-left)); padding-right:max(10px, env(safe-area-inset-right)); }
   .panel{ padding:13px; border-radius:14px; margin-bottom:12px; }
   .panel-title{ font-size:11.5px; margin-bottom:10px; }
-  .panel-title .ico{ width:15px; height:15px; }
+  .panel-title svg{ width:14px; height:14px; }
 
-  /* Filters & bulk actions stack full width */
-  .row > .field{ flex:1 1 100%; min-width:0; }
-  .row > .field[style*="flex:0 0 auto"]{
-    flex:1 1 100% !important;
+  /* Search bar full width on mobile */
+  .search-box{
+    flex: 1 1 100%;
+    max-width: none;
+    order: 3;
+    margin-top: 2px;
   }
-  .row > .field[style*="flex:0 0 auto"] .btn{
-    width:100%;
-    min-height:42px;
+  .search-box input{
+    height: 38px;
+    font-size: 13px;
+    padding: 8px 32px 8px 34px;
   }
+  .search-box > svg{ left: 11px; width:15px; height:15px; }
+  .search-clear{ width:24px; height:24px; right:7px; }
 
+  /* Stat grid: 2 columns */
+  .stat-grid{ grid-template-columns:repeat(2, 1fr); gap:8px; }
+  .stat{ padding:10px; border-radius:10px; }
+  .stat .lbl{ font-size:9.5px; }
+  .stat .val{ font-size:1.02rem; margin-top:5px; }
+  .stat-icon{ width:24px; height:24px; border-radius:6px; }
+  .stat-icon svg{ width:13px; height:13px; }
+
+  /* Buttons: bigger tap targets */
   .btn{ min-height:38px; padding:8px 13px; }
-  .btn-sm{ min-height:36px; padding:7px 10px; font-size:11.5px; }
-  .field input,.field select{ padding:10px 12px; min-height:42px; }
+  .btn-sm{ min-height:36px; padding:7px 11px; font-size:11.5px; }
 
-  /* Game status bar: 2 columns */
-  .game-status-bar{
-    grid-template-columns:repeat(2, minmax(0,1fr));
-    padding:10px;gap:9px 10px;
-  }
-  .gs-val{ font-size:13px; }
+  /* Inputs: bigger tap targets */
+  .field input, .field select, .field textarea{ padding:10px 12px; min-height:42px; }
 
-  /* Stats: 2 columns */
-  .stat-grid{
-    grid-template-columns:repeat(2, minmax(0,1fr));
-    gap:8px;
-  }
-  .stat{ padding:10px; gap:8px; border-radius:10px; }
-  .stat-icon{ width:30px; height:30px; border-radius:8px; }
-  .stat-icon .ico{ width:14px; height:14px; }
-  .stat .lbl{ font-size:9px; }
-  .stat .val{ font-size:1rem; }
+  /* Invite box stacks */
+  .invite-box{ flex-direction:column; align-items:stretch; gap:8px; padding:11px; }
+  .invite-code{ justify-content:center; font-size:13px; }
+  .invite-link{ text-align:center; font-size:10.5px; min-width:0; }
+  #copyInviteBtn{ width:100%; }
 
-  /* Bot cards: 1 column + touch-friendly actions */
-  .bots-grid{ grid-template-columns:1fr; gap:10px; }
-  .bot-card{ padding:12px; }
-  .bot-actions{
-    display:grid;
-    grid-template-columns:1fr auto;
-    gap:6px;
-  }
-  .bot-actions input{
-    width:100%;
-    min-height:40px;
-    font-size:13px;
-  }
-  .bot-actions .btn{
-    min-height:40px;
-    padding:8px 10px;
-  }
-  .bot-actions .btn[data-bot-action="reset-1000"],
-  .bot-actions .btn[data-bot-action="force-win"]{
-    grid-column:span 1;
-  }
-  .bot-actions .btn[data-bot-action="force-win"]{
-    grid-column:1 / -1;
-  }
-
-  /* Win History table -> Cards */
+  /* Table -> Card layout */
   .table-wrap{
     border:none;
     background:transparent;
@@ -516,8 +509,8 @@ tr:hover td{background:rgba(59,130,246,0.06)}
   tbody{ display:block; }
   tbody tr{
     display:block;
-    background:rgba(6,16,33,0.78);
-    border:1px solid var(--border);
+    background:rgba(6, 16, 33, 0.7);
+    border:1px solid var(--panel-border);
     border-radius:12px;
     padding:10px 12px;
     margin-bottom:10px;
@@ -537,10 +530,10 @@ tr:hover td{background:rgba(59,130,246,0.06)}
     content:attr(data-label);
     flex:0 0 auto;
     font-size:10px;
-    font-weight:700;
+    font-weight:bold;
     letter-spacing:.5px;
     text-transform:uppercase;
-    color:var(--text-secondary);
+    color:var(--text-muted);
     padding-top:2px;
   }
   tbody td .cv{
@@ -548,309 +541,306 @@ tr:hover td{background:rgba(59,130,246,0.06)}
     word-break:break-word;
     min-width:0;
   }
+  tbody td.cell-actions{
+    display:block;
+    padding-top:10px;
+    margin-top:8px;
+    border-top:1px dashed rgba(96,165,250,0.18);
+  }
+  tbody td.cell-actions::before{ display:none; }
+  tbody td.cell-actions .cv{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    justify-content:flex-start;
+    text-align:left;
+  }
+  tbody td.cell-actions .cv .btn{
+    flex:1 1 auto;
+    min-width:0;
+  }
+  tbody td.empty-action{ display:none; }
 
+  /* Modal */
+  .modal{ padding:12px 8px; }
+  .modal-card{ margin:8px auto; padding:14px; border-radius:14px; }
+  .modal-actions .btn{ padding:11px; min-height:44px; }
+
+  /* Toast */
   .toast{ bottom:14px; font-size:12px; padding:10px 16px; max-width:94%; }
-  .gate-card{ padding:22px 16px; }
 }
 
 /* Very small phones */
 @media (max-width: 380px) {
   .brand-sub{ display:none; }
-  .brand-text{ font-size:.88rem; }
-  .auth-badge{ max-width:80px; font-size:9.5px; }
-  .btn-logout span{ display:none; }
-  .btn-logout{ padding:7px 8px; }
+  .brand{ font-size:.9rem; }
+  .brand-icon{ width:32px; height:32px; }
+  .auth-badge{ max-width:88px; font-size:10px; padding:4px 7px; }
+  .btn-logout{ font-size:0; gap:0; padding:7px 9px; }
+  .btn-logout svg{ width:15px; height:15px; }
   .stat-grid{ gap:7px; }
   .stat{ padding:9px; }
-  .stat .val{ font-size:.92rem; }
-  .game-status-bar{ grid-template-columns:repeat(2, minmax(0,1fr)); }
-  .gs-val{ font-size:12px; }
+  .stat .val{ font-size:.95rem; }
+  tbody td{ font-size:12px; }
 }
 </style>
 </head>
 <body>
 
-<!-- ============ AUTH GATE ============ -->
-<div id="authGate" class="gate hidden">
-  <div class="gate-card">
-    <div class="ico-badge">
-      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-    </div>
-    <h2>
-      <svg class="ico ico-lg" viewBox="0 0 24 24" style="color:#60a5fa"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16.01"/><line x1="16" y1="16" x2="16" y2="16.01"/></svg>
-      Bot Control Access
-    </h2>
-    <p>Enter the super admin <b>ADMIN_SECRET</b> to control bots. This is the same secret set in your Render environment.</p>
-    <input type="password" id="secretInput" placeholder="Paste ADMIN_SECRET here" autocomplete="off" />
-    <button class="btn-primary" id="secretSubmit">
-      <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-      <span>Unlock</span>
-    </button>
-    <div id="gateError" class="gate-error hidden"></div>
-  </div>
+<div id="loadingScreen" class="loading" style="padding-top:90px">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" style="vertical-align:middle;margin-right:8px">
+    <circle cx="12" cy="12" r="10" stroke-opacity="0.25"/>
+    <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round">
+      <animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="1s" repeatCount="indefinite"/>
+    </path>
+  </svg>
+  Checking session…
 </div>
 
-<!-- ============ MAIN APP ============ -->
 <div id="app" class="hidden">
 
+  <!-- STICKY TOP -->
   <div class="sticky-top">
     <div class="header">
-      <div class="brand">
-        <div class="brand-logo">
-          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16.01"/><line x1="16" y1="16" x2="16" y2="16.01"/></svg>
+      <div class="brand-wrap">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </div>
-        <div class="brand-text">
-          WIN BINGO
-          <span class="brand-sub">BOT CONTROL</span>
+        <div>
+          <div class="brand">
+            <svg class="bingo-grid" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            WIN BINGO
+          </div>
+          <span class="brand-sub">ADMIN DASHBOARD</span>
         </div>
       </div>
       <div class="header-right">
         <div class="auth-badge" id="authBadge">
-          <svg class="ico" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-          <span>Secret</span>
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>—</span>
         </div>
         <button class="btn-logout" id="logoutBtn">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span>Lock</span>
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
         </button>
       </div>
     </div>
 
     <div class="tabs">
-      <button class="tab active" data-tab="control">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-        <span>Bot Control</span>
+      <button class="tab active" data-tab="overview">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        Overview
       </button>
-      <button class="tab" data-tab="history">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        <span>Win History</span>
+      <button class="tab" data-tab="deposits">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>
+        Deposits
+      </button>
+      <button class="tab" data-tab="withdrawals">
+        <svg viewBox="0 0 24 24"><path d="M12 15V3"/><polyline points="7 8 12 3 17 8"/><path d="M5 21h14"/></svg>
+        Withdrawals
+      </button>
+      <button class="tab" data-tab="players">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Players
+      </button>
+      <button class="tab" data-tab="commissions">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
+        Commissions
       </button>
     </div>
   </div>
 
   <div class="container">
 
-    <!-- ============ BOT CONTROL ============ -->
-    <div id="tab-control" class="tab-panel">
-
-      <!-- Game status + refresh bar -->
-      <div class="panel">
-        <div class="row-between" style="margin-bottom:12px">
-          <div class="panel-title" style="margin:0">
-            <span class="live-dot" id="liveDot"></span>
-            <svg class="ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            Live Game Status (20 ETB)
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-secondary);font-weight:600;cursor:pointer">
-              <input type="checkbox" id="autoRefresh" checked style="width:auto;accent-color:#3b82f6" />
-              Auto-refresh
-            </label>
-            <button class="btn btn-primary btn-sm" id="refreshBtn">
-              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-              <span>Refresh</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="game-status-bar" id="gameStatusBar">
-          <div class="gs-item">
-            <div class="gs-lbl">
-              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 2"/></svg>
-              Status
-            </div>
-            <div class="gs-val" id="gsStatus">—</div>
-          </div>
-          <div class="gs-item">
-            <div class="gs-lbl">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M9 9h6v6H9z"/></svg>
-              Game #
-            </div>
-            <div class="gs-val" id="gsGame">—</div>
-          </div>
-          <div class="gs-item">
-            <div class="gs-lbl">
-              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 12h6"/><path d="M12 9v6"/></svg>
-              Called
-            </div>
-            <div class="gs-val" id="gsCalled">—</div>
-          </div>
-          <div class="gs-item">
-            <div class="gs-lbl">
-              <svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-              Last Call
-            </div>
-            <div class="gs-val" id="gsLast">—</div>
-          </div>
-          <div class="gs-item">
-            <div class="gs-lbl">
-              <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg>
-              Bots In Game
-            </div>
-            <div class="gs-val" id="gsInGame">—</div>
-          </div>
-          <div class="gs-item">
-            <div class="gs-lbl">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-              Pool Cap
-            </div>
-            <div class="gs-val" id="gsCap">—</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Quick stats -->
+    <!-- OVERVIEW -->
+    <div id="tab-overview" class="tab-panel">
       <div class="panel">
         <div class="panel-title">
-          <svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="8" rx="1"/><rect x="12" y="6" width="3" height="12" rx="1"/><rect x="17" y="13" width="3" height="5" rx="1"/></svg>
-          Bot Pool Overview
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          Your Invite Link
         </div>
-        <div id="overviewStats" class="stat-grid">
-          <div class="loading">Loading…</div>
-        </div>
-      </div>
-
-      <!-- Bulk actions + filter -->
-      <div class="panel">
-        <div class="panel-title">
-          <svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-          Bulk Actions
-        </div>
-
-        <div class="row" style="margin-bottom:12px">
-          <div class="field">
-            <label>
-              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M9 9.5c0-1.4 1.3-2.5 3-2.5s3 1.1 3 2.5-1.3 2.5-3 2.5-3 1.1-3 2.5 1.3 2.5 3 2.5 3-1.1 3-2.5"/></svg>
-              Reset balance to
-            </label>
-            <input type="number" id="bulkResetAmount" value="1000" min="0" step="1" inputmode="decimal" />
-          </div>
-          <div class="field" style="flex:0 0 auto; justify-content:flex-end; padding-bottom:1px">
-            <button class="btn btn-gold" id="bulkResetAllBtn">
-              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-              <span>Reset ALL bots</span>
-            </button>
-          </div>
-          <div class="field" style="flex:0 0 auto; justify-content:flex-end; padding-bottom:1px">
-            <button class="btn" id="bulkResetInGameBtn">
-              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
-              <span>Reset ONLY in-game bots</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="field">
-            <label>
-              <svg class="ico" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-              Filter bots
-            </label>
-            <select id="filterSelect">
-              <option value="all">All bots</option>
-              <option value="ingame">Only in-game</option>
-              <option value="idle">Only idle</option>
-              <option value="low">Only low balance (&lt; 20 ETB)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>
-              <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              Search (ID or name)
-            </label>
-            <input type="text" id="searchInput" placeholder="e.g. 10000 or Abebe" autocomplete="off" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Bot grid -->
-      <div class="panel">
-        <div class="row-between" style="margin-bottom:12px">
-          <div class="panel-title" style="margin:0">
-            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16.01"/><line x1="16" y1="16" x2="16" y2="16.01"/></svg>
-            Bots (<span id="botCount">0</span>)
-          </div>
-        </div>
-        <div id="botsGrid" class="bots-grid">
-          <div class="loading">Loading…</div>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- ============ WIN HISTORY ============ -->
-    <div id="tab-history" class="tab-panel hidden">
-      <div class="panel">
-        <div class="row-between" style="margin-bottom:12px">
-          <div class="panel-title" style="margin:0">
-            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
-            Bot Win History
-          </div>
-          <button class="btn btn-primary btn-sm" id="histRefresh">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-            <span>Refresh</span>
+        <div class="invite-box">
+          <span class="invite-code" id="inviteCode">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M9 9h6v6H9z"/></svg>
+            —
+          </span>
+          <span class="invite-link" id="inviteLink">—</span>
+          <button class="btn btn-sm btn-gold" id="copyInviteBtn">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy Link
           </button>
         </div>
+        <div style="font-size:11px;color:var(--text-muted)">Share this link so new players join under your account.</div>
+      </div>
 
-        <div class="row" style="margin-bottom:12px">
-          <div class="field">
-            <label>
-              <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              From
-            </label>
-            <input type="date" id="histFrom" />
+      <div class="panel">
+        <div class="row-between" style="margin-bottom:12px">
+          <div class="panel-title" style="margin:0">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            Statistics
           </div>
-          <div class="field">
-            <label>
-              <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              To
-            </label>
-            <input type="date" id="histTo" />
+          <button class="btn btn-primary btn-sm" id="statsRefresh">
+            <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Refresh
+          </button>
+        </div>
+        <div id="statsBox" class="stat-grid"><div class="loading">Loading…</div></div>
+      </div>
+    </div>
+
+    <!-- DEPOSITS -->
+    <div id="tab-deposits" class="tab-panel hidden">
+      <div class="panel">
+        <div class="row-between" style="margin-bottom:12px">
+          <div class="panel-title" style="margin:0">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>
+            Deposit Requests
+          </div>
+          <div style="display:flex;gap:6px">
+            <select id="depStatus" class="btn btn-sm" style="padding:5px 9px">
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="all">All</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="depRefresh">
+              <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Refresh
+            </button>
           </div>
         </div>
+        <div id="depList" class="table-wrap"><div class="loading">Loading…</div></div>
+      </div>
+    </div>
 
-        <div id="histList" class="table-wrap">
-          <div class="loading">Loading…</div>
+    <!-- WITHDRAWALS -->
+    <div id="tab-withdrawals" class="tab-panel hidden">
+      <div class="panel">
+        <div class="row-between" style="margin-bottom:12px">
+          <div class="panel-title" style="margin:0">
+            <svg viewBox="0 0 24 24"><path d="M12 15V3"/><polyline points="7 8 12 3 17 8"/><path d="M5 21h14"/></svg>
+            Withdrawal Requests
+          </div>
+          <div style="display:flex;gap:6px">
+            <select id="wrStatus" class="btn btn-sm" style="padding:5px 9px">
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="all">All</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="wrRefresh">
+              <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Refresh
+            </button>
+          </div>
         </div>
+        <div id="wrList" class="table-wrap"><div class="loading">Loading…</div></div>
+      </div>
+    </div>
+
+    <!-- PLAYERS -->
+    <div id="tab-players" class="tab-panel hidden">
+      <div class="panel">
+        <div class="row-between" style="margin-bottom:12px">
+          <div class="panel-title" style="margin:0">
+            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Your Players (<span id="plCount">0</span>)
+          </div>
+
+          <!-- SEARCH BAR -->
+          <div class="search-box">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="plSearch" placeholder="Search by ID or username…" autocomplete="off" aria-label="Search players" />
+            <button type="button" class="search-clear hidden" id="plSearchClear" aria-label="Clear search">×</button>
+          </div>
+
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm" id="importBtn">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Import Players
+            </button>
+            <button class="btn btn-primary btn-sm" id="plRefresh">
+              <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Refresh
+            </button>
+          </div>
+        </div>
+        <div id="plList" class="table-wrap"><div class="loading">Loading…</div></div>
+      </div>
+    </div>
+
+    <!-- COMMISSIONS -->
+    <div id="tab-commissions" class="tab-panel hidden">
+      <div class="panel">
+        <div class="row-between" style="margin-bottom:12px">
+          <div class="panel-title" style="margin:0">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
+            Earnings &amp; Commissions
+          </div>
+          <button class="btn btn-primary btn-sm" id="commRefresh">
+            <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Refresh
+          </button>
+        </div>
+        <div id="commStats" class="stat-grid" style="margin-bottom:14px"></div>
+        <div class="row" style="margin-bottom:14px">
+          <button class="btn btn-gold" id="requestWrBtn">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            Request Payout
+          </button>
+        </div>
+        <div id="commList" class="table-wrap"><div class="loading">Loading…</div></div>
       </div>
     </div>
 
   </div>
 </div>
 
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="modal-title" id="modalTitle">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>Title</span>
+    </div>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="modalConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
 <script>
-/* ============================================================
-   STATE / HELPERS
-   ============================================================ */
 const $ = id => document.getElementById(id);
-let SECRET = sessionStorage.getItem('bot_secret') || '';
-let BOTS = [];
-let GAME_INFO = null;
-let refreshTimer = null;
+let CURRENT_ADMIN = null;
+let ALL_PLAYERS = [];
 
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
-const today = () => new Date().toISOString().split('T')[0];
-const daysAgo = d => { const x = new Date(); x.setDate(x.getDate() - d); return x.toISOString().split('T')[0]; };
+const toNum = v => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+};
 
+/* SVG ICONS */
 const ICONS = {
-  bot: `<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16.01"/><line x1="16" y1="16" x2="16" y2="16.01"/></svg>`,
-  botSm: `<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16.01"/><line x1="16" y1="16" x2="16" y2="16.01"/></svg>`,
-  users: `<svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
-  play: `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>`,
-  pause: `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>`,
-  alert: `<svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
-  ban: `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>`,
-  wallet: `<svg class="ico" viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>`,
-  coin: `<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M9 9.5c0-1.4 1.3-2.5 3-2.5s3 1.1 3 2.5-1.3 2.5-3 2.5-3 1.1-3 2.5 1.3 2.5 3 2.5 3-1.1 3-2.5"/></svg>`,
-  save: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>`,
-  zap: `<svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
-  reset: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>`,
-  trophy: `<svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
-  card: `<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>`,
-  clock: `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
-  calendar: `<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`
+  users: '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  wallet: '<svg viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>',
+  trendUp: '<svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
+  shield: '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  down: '<svg viewBox="0 0 24 24"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>',
+  up: '<svg viewBox="0 0 24 24"><path d="M12 15V3"/><polyline points="7 8 12 3 17 8"/><path d="M5 21h14"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  image: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+  edit: '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>'
 };
 
 let toastTimer = null;
@@ -863,464 +853,465 @@ function toast(msg, type = 'info') {
   toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
 }
 
-function formatCall(n) {
-  if (!n) return '—';
-  const letter = n <= 15 ? 'B' : n <= 30 ? 'I' : n <= 45 ? 'N' : n <= 60 ? 'G' : 'O';
-  return `${letter}-${n}`;
-}
-
-/* ============================================================
-   API
-   ============================================================ */
-async function apiGet(path, params = {}) {
-  const q = new URLSearchParams();
-  for (const [k, v] of Object.entries(params)) {
-    if (v !== undefined && v !== null && v !== '') q.set(k, v);
-  }
-  q.set('secret', SECRET);
-  const r = await fetch(`${path}?${q.toString()}`, { credentials: 'same-origin' });
+async function apiGet(path) {
+  const r = await fetch(path, { credentials: 'same-origin' });
   const d = await r.json().catch(() => ({}));
-  if (r.status === 403) throw new Error('Invalid or missing ADMIN_SECRET');
+  if (r.status === 401) { location.href = '/admin-auth'; throw new Error('Session expired'); }
   if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
   return d;
 }
-
 async function apiPost(path, body = {}) {
   const r = await fetch(path, {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...body, secret: SECRET })
+    body: JSON.stringify(body)
   });
   const d = await r.json().catch(() => ({}));
-  if (r.status === 403) throw new Error('Invalid or missing ADMIN_SECRET');
+  if (r.status === 401) { location.href = '/admin-auth'; throw new Error('Session expired'); }
   if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
   return d;
 }
 
-/* ============================================================
-   AUTH
-   ============================================================ */
-function showGate(msg = '') {
-  $('app').classList.add('hidden');
-  $('authGate').classList.remove('hidden');
-  if (msg) {
-    const err = $('gateError');
-    err.textContent = msg;
-    err.classList.remove('hidden');
-  }
-}
-function showApp() {
-  $('authGate').classList.add('hidden');
-  $('app').classList.remove('hidden');
+/* ---------- TABS ---------- */
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + name));
+  if (name === 'overview') loadOverview();
+  else if (name === 'deposits') loadDeposits();
+  else if (name === 'withdrawals') loadWithdrawals();
+  else if (name === 'players') loadPlayers();
+  else if (name === 'commissions') loadCommissions();
 }
 
-async function unlockWithSecret(secret) {
+/* ---------- OVERVIEW ---------- */
+async function loadOverview() {
+  const box = $('statsBox');
+  box.innerHTML = '<div class="loading">Loading…</div>';
   try {
-    const r = await fetch(`/admin/bots-status?secret=${encodeURIComponent(secret)}`);
-    if (!r.ok) throw new Error('Invalid secret');
-    SECRET = secret;
-    sessionStorage.setItem('bot_secret', secret);
-    showApp();
-    startLive();
-    return true;
-  } catch (e) {
-    return false;
-  }
+    const { stats } = await apiGet('/admin/stats');
+    box.innerHTML = `
+      <div class="stat">
+        <div class="stat-head"><div class="lbl">Players</div><div class="stat-icon">${ICONS.users}</div></div>
+        <div class="val">${fmt(stats.playerCount)}</div>
+      </div>
+      <div class="stat gold">
+        <div class="stat-head"><div class="lbl">Available Earnings</div><div class="stat-icon">${ICONS.wallet}</div></div>
+        <div class="val">${fmt(stats.availableBalance)}</div>
+      </div>
+      <div class="stat green">
+        <div class="stat-head"><div class="lbl">Total Earned</div><div class="stat-icon">${ICONS.trendUp}</div></div>
+        <div class="val">${fmt(stats.totalEarned)}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-head"><div class="lbl">Holding Balance</div><div class="stat-icon">${ICONS.shield}</div></div>
+        <div class="val">${fmt(stats.depositBalance)}</div>
+      </div>
+      <div class="stat green">
+        <div class="stat-head"><div class="lbl">Total Deposits</div><div class="stat-icon">${ICONS.down}</div></div>
+        <div class="val">${fmt(stats.totalDeposits)}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-head"><div class="lbl">Today Deposits</div><div class="stat-icon">${ICONS.clock}</div></div>
+        <div class="val">${fmt(stats.todayDeposits)}</div>
+      </div>
+      <div class="stat red">
+        <div class="stat-head"><div class="lbl">Total Withdrawals</div><div class="stat-icon">${ICONS.up}</div></div>
+        <div class="val">${fmt(stats.totalWithdrawals)}</div>
+      </div>
+      <div class="stat red">
+        <div class="stat-head"><div class="lbl">Pending Deposits</div><div class="stat-icon">${ICONS.clock}</div></div>
+        <div class="val">${fmt(stats.pendingDeposits)}</div>
+      </div>
+      <div class="stat red">
+        <div class="stat-head"><div class="lbl">Pending Withdrawals</div><div class="stat-icon">${ICONS.clock}</div></div>
+        <div class="val">${fmt(stats.pendingWithdrawals)}</div>
+      </div>
+    `;
+  } catch (e) { box.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; }
 }
 
-/* ============================================================
-   LOAD STATUS
-   ============================================================ */
-async function loadStatus(silent = false) {
+/* ---------- DEPOSITS ---------- */
+async function loadDeposits() {
+  const box = $('depList');
+  box.innerHTML = '<div class="loading">Loading…</div>';
   try {
-    const d = await apiGet('/admin/bots-status');
-    BOTS = d.bots || [];
-    GAME_INFO = d;
-    renderGameStatus(d);
-    renderOverview(d);
+    const status = $('depStatus').value;
+    const d = await apiGet(`/admin/deposits?status=${encodeURIComponent(status)}`);
+    const reqs = d.requests || [];
+    if (!reqs.length) { box.innerHTML = '<div class="empty">No deposit requests.</div>'; return; }
+    box.innerHTML = `<table>
+      <thead><tr><th>Player</th><th>Amount</th><th>Method</th><th>Phone</th><th>Proof</th><th>Status</th><th>Date</th><th></th></tr></thead>
+      <tbody>${reqs.map(r => `
+        <tr>
+          <td data-label="Player"><span class="cv">${esc(r.username)}<br><span class="mono" style="font-size:10px;color:#8aa3c7">${esc(r.telegram_id)}</span></span></td>
+          <td data-label="Amount"><span class="cv amount">${fmt(r.amount)}</span></td>
+          <td data-label="Method"><span class="cv">${esc(r.payment_type || '—')}</span></td>
+          <td data-label="Phone"><span class="cv mono">${esc(r.phone || '—')}</span></td>
+          <td data-label="Proof"><span class="cv">${r.proof_photo_url ? `<a class="proof-link" href="${esc(r.proof_photo_url)}" target="_blank" rel="noopener">${ICONS.image} View</a>` : '—'}</span></td>
+          <td data-label="Status"><span class="cv status-${r.status}">${esc(r.status)}</span></td>
+          <td data-label="Date"><span class="cv">${new Date(r.created_at).toLocaleString()}</span></td>
+          <td class="cell-actions ${r.status === 'pending' ? '' : 'empty-action'}"><span class="cv">${r.status === 'pending' ? `<button class="btn btn-sm btn-success" data-dep="approve" data-id="${r.id}">Approve</button><button class="btn btn-sm btn-danger" data-dep="reject" data-id="${r.id}">Reject</button>` : ''}</span></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+    box.querySelectorAll('[data-dep]').forEach(btn => {
+      btn.addEventListener('click', () => processDeposit(btn.dataset.dep, parseInt(btn.dataset.id, 10)));
+    });
+  } catch (e) { box.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; }
+}
 
-    // Avoid wiping user input while editing a bot balance / search field
-    const active = document.activeElement;
-    const editingInput =
-      active &&
-      active.tagName === 'INPUT' &&
-      active.closest &&
-      (active.closest('#botsGrid') || active.id === 'searchInput');
+async function processDeposit(action, requestId) {
+  if (!confirm(`Are you sure you want to ${action} this deposit request?`)) return;
+  try {
+    await apiPost('/admin/process-deposit', { requestId, action });
+    toast(`Deposit ${action}d`, 'success');
+    loadDeposits();
+  } catch (e) { toast(e.message, 'error'); }
+}
 
-    if (!editingInput) {
-      renderBots();
-    }
+/* ---------- WITHDRAWALS ---------- */
+async function loadWithdrawals() {
+  const box = $('wrList');
+  box.innerHTML = '<div class="loading">Loading…</div>';
+  try {
+    const status = $('wrStatus').value;
+    const d = await apiGet(`/admin/withdrawals?status=${encodeURIComponent(status)}`);
+    const reqs = d.requests || [];
+    if (!reqs.length) { box.innerHTML = '<div class="empty">No withdrawal requests.</div>'; return; }
+    box.innerHTML = `<table>
+      <thead><tr><th>Player</th><th>Amount</th><th>Method</th><th>Phone</th><th>Receiver</th><th>Status</th><th>Date</th><th></th></tr></thead>
+      <tbody>${reqs.map(r => `
+        <tr>
+          <td data-label="Player"><span class="cv">${esc(r.username)}<br><span class="mono" style="font-size:10px;color:#8aa3c7">${esc(r.telegram_id)}</span></span></td>
+          <td data-label="Amount"><span class="cv amount">${fmt(r.amount)}</span></td>
+          <td data-label="Method"><span class="cv">${esc(r.withdrawal_type || '—')}</span></td>
+          <td data-label="Phone"><span class="cv mono">${esc(r.phone_number || '—')}</span></td>
+          <td data-label="Receiver"><span class="cv">${esc(r.receiver_name || '—')}</span></td>
+          <td data-label="Status"><span class="cv status-${r.status}">${esc(r.status)}</span></td>
+          <td data-label="Date"><span class="cv">${new Date(r.created_at).toLocaleString()}</span></td>
+          <td class="cell-actions ${r.status === 'pending' ? '' : 'empty-action'}"><span class="cv">${r.status === 'pending' ? `<button class="btn btn-sm btn-success" data-wr="approve" data-id="${r.id}">Approve</button><button class="btn btn-sm btn-danger" data-wr="reject" data-id="${r.id}">Reject</button>` : ''}</span></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+    box.querySelectorAll('[data-wr]').forEach(btn => {
+      btn.addEventListener('click', () => processWithdrawal(btn.dataset.wr, parseInt(btn.dataset.id, 10)));
+    });
+  } catch (e) { box.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; }
+}
+
+async function processWithdrawal(action, requestId) {
+  if (!confirm(`Are you sure you want to ${action} this withdrawal request?`)) return;
+  try {
+    await apiPost('/admin/process-withdrawal', { requestId, action });
+    toast(`Withdrawal ${action}d`, 'success');
+    loadWithdrawals();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+/* ---------- PLAYERS + SEARCH ---------- */
+async function loadPlayers() {
+  const box = $('plList');
+  box.innerHTML = '<div class="loading">Loading…</div>';
+  try {
+    const d = await apiGet('/admin/players');
+    ALL_PLAYERS = d.players || [];
+    renderPlayers();
   } catch (e) {
-    if (e.message.includes('ADMIN_SECRET')) {
-      stopLive();
-      showGate('Secret invalid or expired. Please re-enter.');
-    } else if (!silent) {
-      toast(e.message, 'error');
-    }
+    ALL_PLAYERS = [];
+    box.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`;
   }
 }
 
-function renderGameStatus(d) {
-  const status = d.status20 || 'lobby';
-  const called = d.calledNumbers || [];
-  const last = called.length ? called[called.length - 1] : null;
+function renderPlayers() {
+  const box = $('plList');
+  const query = ($('plSearch')?.value || '').trim().toLowerCase();
+  const clearBtn = $('plSearchClear');
+  if (clearBtn) clearBtn.classList.toggle('hidden', !query);
 
-  const statusEl = $('gsStatus');
-  statusEl.textContent = status.toUpperCase();
-  statusEl.className = 'gs-val status-' + status;
+  const filtered = query
+    ? ALL_PLAYERS.filter(p => {
+        const fields = [
+          p.telegram_id,
+          p.username,
+          p.telegram_handle,
+          p.telegram_handle ? '@' + p.telegram_handle : '',
+          p.invite_code
+        ];
+        return fields.some(f => String(f || '').toLowerCase().includes(query));
+      })
+    : ALL_PLAYERS;
 
-  $('gsGame').textContent = '#' + (d.currentGame || 0);
-  $('gsCalled').textContent = `${called.length}/75`;
-  $('gsLast').textContent = formatCall(last);
-  const inGameCount = BOTS.filter(b => b.inGame).length;
-  $('gsInGame').textContent = `${inGameCount} / ${BOTS.length}`;
-  $('gsCap').textContent = d.maxPerLobby || '—';
-}
+  $('plCount').textContent = query
+    ? `${filtered.length}/${ALL_PLAYERS.length}`
+    : filtered.length;
 
-function renderOverview(d) {
-  const total = BOTS.length;
-  const inGame = BOTS.filter(b => b.inGame).length;
-  const low = BOTS.filter(b => (b.balance || 0) < 20).length;
-  const zero = BOTS.filter(b => (b.balance || 0) <= 0).length;
-  const totalBal = BOTS.reduce((s, b) => s + (Number(b.balance) || 0), 0);
-
-  $('overviewStats').innerHTML = `
-    <div class="stat blue">
-      <div class="stat-icon">${ICONS.users}</div>
-      <div class="stat-body"><div class="lbl">Total Bots</div><div class="val">${fmt(total)}</div></div>
-    </div>
-    <div class="stat green">
-      <div class="stat-icon">${ICONS.play}</div>
-      <div class="stat-body"><div class="lbl">In Game</div><div class="val">${fmt(inGame)}</div></div>
-    </div>
-    <div class="stat">
-      <div class="stat-icon">${ICONS.pause}</div>
-      <div class="stat-body"><div class="lbl">Idle</div><div class="val">${fmt(total - inGame)}</div></div>
-    </div>
-    <div class="stat ${low ? 'red' : ''}">
-      <div class="stat-icon">${ICONS.alert}</div>
-      <div class="stat-body"><div class="lbl">Low Balance (&lt;20)</div><div class="val">${fmt(low)}</div></div>
-    </div>
-    <div class="stat ${zero ? 'red' : ''}">
-      <div class="stat-icon">${ICONS.ban}</div>
-      <div class="stat-body"><div class="lbl">Zero Balance</div><div class="val">${fmt(zero)}</div></div>
-    </div>
-    <div class="stat">
-      <div class="stat-icon">${ICONS.wallet}</div>
-      <div class="stat-body"><div class="lbl">Total Bot Balance</div><div class="val">${fmt(totalBal)}</div></div>
-    </div>
-  `;
-}
-
-function renderBots() {
-  const box = $('botsGrid');
-  const filter = $('filterSelect').value;
-  const search = $('searchInput').value.trim().toLowerCase();
-
-  let list = [...BOTS];
-
-  if (filter === 'ingame') list = list.filter(b => b.inGame);
-  else if (filter === 'idle') list = list.filter(b => !b.inGame);
-  else if (filter === 'low') list = list.filter(b => (b.balance || 0) < 20);
-
-  if (search) {
-    list = list.filter(b =>
-      String(b.id).toLowerCase().includes(search) ||
-      String(b.username || '').toLowerCase().includes(search)
-    );
+  if (!ALL_PLAYERS.length) {
+    box.innerHTML = '<div class="empty">No players yet.</div>';
+    return;
   }
-
-  $('botCount').textContent = list.length;
-
-  if (!list.length) {
-    box.innerHTML = `<div class="empty" style="grid-column:1/-1">${ICONS.bot}<span>No bots match your filter.</span></div>`;
+  if (!filtered.length) {
+    box.innerHTML = `<div class="empty">No player found matching “${esc(query)}”.</div>`;
     return;
   }
 
-  box.innerHTML = list.map(b => renderBotCard(b)).join('');
+  box.innerHTML = `<table>
+    <thead><tr><th>Telegram ID</th><th>Username</th><th>Balance</th><th>Invite Code</th><th></th></tr></thead>
+    <tbody>${filtered.map(p => `
+      <tr>
+        <td data-label="Telegram ID"><span class="cv mono">${esc(p.telegram_id)}</span></td>
+        <td data-label="Username"><span class="cv">${esc(p.username)}${p.telegram_handle ? ` <span style="color:#8aa3c7">@${esc(p.telegram_handle)}</span>` : ''}</span></td>
+        <td data-label="Balance"><span class="cv amount">${fmt(p.balance)}</span></td>
+        <td data-label="Invite Code"><span class="cv mono">${esc(p.invite_code || '—')}</span></td>
+        <td class="cell-actions"><span class="cv">
+          <button class="btn btn-sm btn-success" data-pl="add" data-id="${esc(p.telegram_id)}">+ Add</button>
+          <button class="btn btn-sm btn-danger" data-pl="sub" data-id="${esc(p.telegram_id)}">- Sub</button>
+          <button class="btn btn-sm" data-pl="set" data-id="${esc(p.telegram_id)}">${ICONS.edit} Set</button>
+        </span></td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
 
-  box.querySelectorAll('[data-bot-action]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      handleBotAction(btn.dataset.botAction, btn.dataset.id);
-    });
-  });
-
-  box.querySelectorAll('.bot-balance-input').forEach(inp => {
-    inp.addEventListener('keypress', e => {
-      if (e.key === 'Enter') {
-        const botId = inp.dataset.id;
-        setBotBalance(botId, parseFloat(inp.value));
-      }
-    });
+  box.querySelectorAll('[data-pl]').forEach(btn => {
+    btn.addEventListener('click', () => openPlayerBalanceModal(btn.dataset.pl, btn.dataset.id));
   });
 }
 
-function renderBotCard(b) {
-  const bal = Number(b.balance) || 0;
-  const low = bal < 20;
-  const status = GAME_INFO?.status20 || 'lobby';
-  const canForceWin = b.inGame && status === 'running';
-
-  return `
-    <div class="bot-card ${b.inGame ? 'in-game' : ''} ${low ? 'low-bal' : ''}">
-      <div class="bot-head">
-        <div class="bot-id-wrap">
-          <div class="bot-avatar">${ICONS.botSm}</div>
-          <div style="min-width:0">
-            <div class="bot-id">${esc(b.id)}</div>
-            <div class="bot-name">${esc(b.username || '—')}</div>
-          </div>
-        </div>
-        <div class="bot-badges">
-          ${b.inGame
-            ? `<span class="bot-badge badge-ingame"><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>IN GAME</span>`
-            : `<span class="bot-badge badge-idle"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>IDLE</span>`}
-          ${low ? `<span class="bot-badge badge-low"><svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>LOW</span>` : ''}
-        </div>
-      </div>
-
-      <div class="bot-balance">
-        <span class="lbl">${ICONS.coin}Balance</span>
-        <span class="val">${fmt(bal)} ETB</span>
-      </div>
-
-      <div class="bot-info">
-        ${b.inGame
-          ? `${ICONS.card}Card #<b>${esc(b.cardNumber || '—')}</b> · Last win game <b>#${b.lastWinGame || 0}</b>`
-          : `${ICONS.pause}Not currently in a game`}
-      </div>
-
-      <div class="bot-actions">
-        <input type="number" class="bot-balance-input" data-id="${esc(b.id)}"
-               placeholder="Set bal." value="${bal}" min="0" step="1" inputmode="decimal" />
-        <button class="btn btn-sm btn-primary" data-bot-action="set-balance" data-id="${esc(b.id)}">
-          ${ICONS.save}<span>Set</span>
-        </button>
-        <button class="btn btn-sm btn-gold" data-bot-action="reset-1000" data-id="${esc(b.id)}">
-          ${ICONS.reset}<span>Reset 1000</span>
-        </button>
-        <button class="btn btn-sm ${canForceWin ? 'btn-success' : ''}"
-                data-bot-action="force-win" data-id="${esc(b.id)}"
-                ${canForceWin ? '' : 'disabled title="Bot must be in game and game must be running"'}>
-          ${ICONS.zap}<span>Force Win</span>
-        </button>
-      </div>
+function openPlayerBalanceModal(mode, telegramId) {
+  $('modalTitle').innerHTML = `<svg viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg><span>${mode === 'set' ? 'Set Player Balance' : mode === 'add' ? 'Add Balance' : 'Subtract Balance'}</span>`;
+  $('modalBody').innerHTML = `
+    <div style="font-size:12px;color:#8aa3c7;margin-bottom:10px">Player Telegram ID: <b class="mono" style="color:#60a5fa">${esc(telegramId)}</b></div>
+    <div class="field">
+      <label>Amount (ETB)</label>
+      <input type="number" id="balAmount" min="0" step="0.01" placeholder="e.g. 50" inputmode="decimal" />
     </div>
   `;
-}
-
-/* ============================================================
-   BOT ACTIONS
-   ============================================================ */
-async function handleBotAction(action, botId) {
-  if (action === 'set-balance') {
-    const inp = document.querySelector(`.bot-balance-input[data-id="${CSS.escape(botId)}"]`);
-    const val = parseFloat(inp?.value);
-    if (isNaN(val) || val < 0) return toast('Invalid balance', 'error');
-    await setBotBalance(botId, val);
-  }
-  else if (action === 'reset-1000') {
-    await setBotBalance(botId, 1000);
-  }
-  else if (action === 'force-win') {
-    await forceBotWin(botId);
-  }
-}
-
-async function setBotBalance(botId, newBalance) {
-  try {
-    await apiPost('/admin/bot-reset-balance', { botId, newBalance });
-    toast(`Bot ${botId} balance set to ${fmt(newBalance)} ETB`, 'success');
-    await loadStatus();
-  } catch (e) {
-    toast(e.message, 'error');
-  }
-}
-
-async function forceBotWin(botId) {
-  if (!confirm(`Force bot ${botId} to win the current game?`)) return;
-  try {
-    const r = await apiPost('/admin/bot-force-win', { botId });
-    toast(r.message || `Bot ${botId} forced to win`, 'success');
-    await loadStatus();
-  } catch (e) {
-    toast(e.message, 'error');
-  }
-}
-
-/* ============================================================
-   BULK ACTIONS
-   ============================================================ */
-async function bulkReset(targetFn, label, btnEl) {
-  const amt = parseFloat($('bulkResetAmount').value);
-  if (isNaN(amt) || amt < 0) return toast('Invalid reset amount', 'error');
-
-  const targets = BOTS.filter(targetFn);
-  if (!targets.length) return toast('No matching bots', 'info');
-
-  if (!confirm(`Reset ${targets.length} bot(s) balance to ${fmt(amt)} ETB?`)) return;
-
-  let success = 0, failed = 0;
-  const original = btnEl ? btnEl.innerHTML : '';
-  if (btnEl) {
-    btnEl.disabled = true;
-    btnEl.innerHTML = `${ICONS.reset}<span>Working…</span>`;
-  }
-
-  for (const b of targets) {
+  $('modalConfirm').textContent = 'Apply';
+  $('modalConfirm').onclick = async () => {
+    const amt = parseFloat($('balAmount').value);
+    if (isNaN(amt) || amt < 0) return toast('Enter a valid amount', 'error');
     try {
-      await apiPost('/admin/bot-reset-balance', { botId: b.id, newBalance: amt });
-      success++;
-    } catch { failed++; }
-  }
-
-  if (btnEl) {
-    btnEl.disabled = false;
-    btnEl.innerHTML = original;
-  }
-
-  toast(`${label}: ${success} succeeded, ${failed} failed`, failed ? 'error' : 'success');
-  await loadStatus();
+      if (mode === 'set') {
+        await apiPost('/admin/set-balance', { userId: telegramId, newBalance: amt });
+      } else {
+        await apiPost('/admin/update-player-balance', {
+          telegramId,
+          amount: amt,
+          operation: mode
+        });
+      }
+      toast('Balance updated', 'success');
+      closeModal();
+      loadPlayers();
+    } catch (e) { toast(e.message, 'error'); }
+  };
+  openModal();
 }
 
-/* ============================================================
-   HISTORY
-   ============================================================ */
-async function loadHistory() {
-  const box = $('histList');
-  box.innerHTML = '<div class="loading">Loading…</div>';
-  try {
-    const d = await apiGet('/admin/bot-history', {
-      from: $('histFrom').value,
-      to: $('histTo').value
-    });
-    const hist = (d.history || []).slice().reverse();
+function openImportModal() {
+  $('modalTitle').innerHTML = `<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Import Players</span>`;
+  $('modalBody').innerHTML = `
+    <div class="field" style="margin-bottom:10px">
+      <label>Telegram IDs or usernames (one per line or comma-separated)</label>
+      <textarea id="importIds" rows="5" placeholder="123456789&#10;@username"></textarea>
+    </div>
+    <div style="font-size:11px;color:#8aa3c7">Existing players assigned to other admins are skipped unless you tick overwrite.</div>
+    <label style="display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12px">
+      <input type="checkbox" id="importOverwrite" style="width:auto" /> Overwrite existing admin assignment
+    </label>
+  `;
+  $('modalConfirm').textContent = 'Import';
+  $('modalConfirm').onclick = async () => {
+    const raw = $('importIds').value;
+    const telegramIds = raw.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean);
+    if (!telegramIds.length) return toast('Enter at least one ID or username', 'error');
+    const overwrite = $('importOverwrite').checked;
+    try {
+      const d = await apiPost('/admin/import-players', { telegramIds, overwrite });
+      toast(d.message || 'Imported', 'success');
+      closeModal();
+      loadPlayers();
+    } catch (e) { toast(e.message, 'error'); }
+  };
+  openModal();
+}
 
-    if (!hist.length) {
-      box.innerHTML = `<div class="empty">${ICONS.trophy}<span>No bot win history yet.</span></div>`;
-      return;
+/* ---------- COMMISSIONS ---------- */
+async function loadCommissions() {
+  const statsBox = $('commStats');
+  const listBox = $('commList');
+  statsBox.innerHTML = '<div class="loading">Loading…</div>';
+  listBox.innerHTML = '<div class="loading">Loading…</div>';
+  try {
+    const d = await apiGet('/admin/live-commission');
+    const s = d.stats || {};
+    const rounds = d.rounds || [];
+
+    const roundsPaid = rounds
+      .filter(r => String(r.status || '').toLowerCase() === 'paid')
+      .reduce((sum, r) => sum + toNum(r.commission_amount), 0);
+
+    const roundsPending = rounds
+      .filter(r => String(r.status || '').toLowerCase() !== 'paid')
+      .reduce((sum, r) => sum + toNum(r.commission_amount), 0);
+
+    const roundsTotal = roundsPaid + roundsPending;
+
+    let pending = toNum(s.pending);
+    const paid = toNum(s.paid);
+    let totalEarned = toNum(s.totalEarned);
+
+    // Fix: settled commission rounds are marked 'paid' by backend,
+    // causing Pending Earnings to stay 0. Include them in Pending Earnings
+    // so the admin can request payout, while keeping Paid intact (not removed).
+    if (pending === 0 && paid > 0 && roundsPaid > 0) {
+      pending = roundsPaid + roundsPending;
     }
 
-    box.innerHTML = `<table>
-      <thead><tr><th>Game #</th><th>Bot ID</th><th>Stake</th><th>Prize Won</th><th>Date</th></tr></thead>
-      <tbody>${hist.map(h => `
+    totalEarned = Math.max(totalEarned, pending, paid, roundsTotal);
+
+    statsBox.innerHTML = `
+      <div class="stat gold">
+        <div class="stat-head"><div class="lbl">Pending Earnings</div><div class="stat-icon">${ICONS.clock}</div></div>
+        <div class="val">${fmt(pending)}</div>
+      </div>
+      <div class="stat green">
+        <div class="stat-head"><div class="lbl">Paid</div><div class="stat-icon">${ICONS.wallet}</div></div>
+        <div class="val">${fmt(paid)}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-head"><div class="lbl">Total Earned</div><div class="stat-icon">${ICONS.trendUp}</div></div>
+        <div class="val">${fmt(totalEarned)}</div>
+      </div>
+    `;
+
+    if (!rounds.length) { listBox.innerHTML = '<div class="empty">No commission rounds yet.</div>'; return; }
+
+    listBox.innerHTML = `<table>
+      <thead><tr><th>Date</th><th>Entry Fees</th><th>Commission</th><th>Status</th></tr></thead>
+      <tbody>${rounds.map(r => `
         <tr>
-          <td data-label="Game #"><span class="cv mono">#${esc(h.gameNumber)}</span></td>
-          <td data-label="Bot ID"><span class="cv mono">${esc(h.botId)}</span></td>
-          <td data-label="Stake"><span class="cv amount">${fmt(h.stake)}</span></td>
-          <td data-label="Prize Won"><span class="cv amount">${fmt(h.prizeWon)}</span></td>
-          <td data-label="Date"><span class="cv">${new Date(h.date).toLocaleString()}</span></td>
+          <td data-label="Date"><span class="cv">${esc(r.date)}</span></td>
+          <td data-label="Entry Fees"><span class="cv amount">${fmt(r.total_entry_fees)}</span></td>
+          <td data-label="Commission"><span class="cv amount">${fmt(r.commission_amount)}</span></td>
+          <td data-label="Status"><span class="cv status-${r.status === 'paid' ? 'approved' : 'pending'}">${esc(r.status)}</span></td>
         </tr>`).join('')}
       </tbody>
     </table>`;
   } catch (e) {
-    box.innerHTML = `<div class="empty">${ICONS.alert}<span>${esc(e.message)}</span></div>`;
+    statsBox.innerHTML = '';
+    listBox.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`;
   }
 }
 
-/* ============================================================
-   TABS
-   ============================================================ */
-function switchTab(name) {
-  document.querySelectorAll('.tab').forEach(b =>
-    b.classList.toggle('active', b.dataset.tab === name)
-  );
-  document.querySelectorAll('.tab-panel').forEach(p =>
-    p.classList.toggle('hidden', p.id !== 'tab-' + name)
-  );
-  if (name === 'control') loadStatus();
-  else if (name === 'history') loadHistory();
+function openRequestWithdrawalModal() {
+  $('modalTitle').innerHTML = `<svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Request Payout</span>`;
+  $('modalBody').innerHTML = `
+    <div class="field" style="margin-bottom:10px">
+      <label>Amount (ETB)</label>
+      <input type="number" id="rwAmount" min="1" step="0.01" placeholder="e.g. 200" inputmode="decimal" />
+    </div>
+    <div class="field" style="margin-bottom:10px">
+      <label>Phone Number</label>
+      <input type="tel" id="rwPhone" placeholder="09xxxxxxxx" inputmode="tel" />
+    </div>
+    <div class="field" style="margin-bottom:10px">
+      <label>Method</label>
+      <select id="rwType">
+        <option value="telebirr">Telebirr</option>
+        <option value="cbebirr">CBE Birr</option>
+        <option value="mpesa">M-Pesa</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Receiver Name</label>
+      <input type="text" id="rwName" placeholder="Full name" />
+    </div>
+  `;
+  $('modalConfirm').textContent = 'Submit';
+  $('modalConfirm').onclick = async () => {
+    const amount = parseFloat($('rwAmount').value);
+    const phone = $('rwPhone').value.trim();
+    const withdrawal_type = $('rwType').value;
+    const receiver_name = $('rwName').value.trim();
+    if (isNaN(amount) || amount <= 0) return toast('Invalid amount', 'error');
+    if (!phone) return toast('Phone required', 'error');
+    if (!receiver_name) return toast('Receiver name required', 'error');
+    try {
+      await apiPost('/admin/request-withdrawal', { amount, phone, withdrawal_type, receiver_name });
+      toast('Payout request submitted', 'success');
+      closeModal();
+      loadCommissions();
+    } catch (e) { toast(e.message, 'error'); }
+  };
+  openModal();
 }
 
-/* ============================================================
-   AUTO-REFRESH
-   ============================================================ */
-function startLive() {
-  stopLive();
-  loadStatus();
-  refreshTimer = setInterval(() => {
-    if ($('autoRefresh')?.checked && !document.hidden) {
-      loadStatus(true);
-    }
-  }, 3000);
-}
-function stopLive() {
-  if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
-}
+/* ---------- MODAL ---------- */
+function openModal() { $('modal').classList.add('active'); $('modalCancel').onclick = closeModal; }
+function closeModal() { $('modal').classList.remove('active'); }
 
-/* ============================================================
-   EVENT BINDINGS
-   ============================================================ */
-document.querySelectorAll('.tab').forEach(btn => {
-  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+/* ---------- EVENT BINDINGS ---------- */
+document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+$('statsRefresh').addEventListener('click', loadOverview);
+$('depRefresh').addEventListener('click', loadDeposits);
+$('depStatus').addEventListener('change', loadDeposits);
+$('wrRefresh').addEventListener('click', loadWithdrawals);
+$('wrStatus').addEventListener('change', loadWithdrawals);
+$('plRefresh').addEventListener('click', loadPlayers);
+$('importBtn').addEventListener('click', openImportModal);
+$('commRefresh').addEventListener('click', loadCommissions);
+$('requestWrBtn').addEventListener('click', openRequestWithdrawalModal);
+
+/* PLAYER SEARCH EVENTS */
+$('plSearch').addEventListener('input', renderPlayers);
+$('plSearchClear').addEventListener('click', () => {
+  $('plSearch').value = '';
+  $('plSearch').focus();
+  renderPlayers();
 });
 
-$('refreshBtn').addEventListener('click', () => loadStatus());
-$('filterSelect').addEventListener('change', renderBots);
-$('searchInput').addEventListener('input', renderBots);
-$('histRefresh').addEventListener('click', loadHistory);
-
-$('bulkResetAllBtn').addEventListener('click', e => {
-  bulkReset(() => true, 'Reset ALL', e.currentTarget);
-});
-$('bulkResetInGameBtn').addEventListener('click', e => {
-  bulkReset(b => b.inGame, 'Reset IN-GAME', e.currentTarget);
-});
-
-$('secretSubmit').addEventListener('click', async () => {
-  const val = $('secretInput').value.trim();
-  if (!val) {
-    const err = $('gateError');
-    err.textContent = 'Please enter the secret';
-    err.classList.remove('hidden');
-    return;
+$('copyInviteBtn').addEventListener('click', () => {
+  const link = $('inviteLink').textContent.trim();
+  if (link && link !== '—') {
+    navigator.clipboard.writeText(link).then(() => toast('Invite link copied!', 'success')).catch(() => toast('Copy failed', 'error'));
   }
-  const ok = await unlockWithSecret(val);
-  if (!ok) {
-    const err = $('gateError');
-    err.textContent = 'Invalid secret. Please check your ADMIN_SECRET env var.';
-    err.classList.remove('hidden');
-  } else {
-    switchTab('control');
-  }
 });
 
-$('secretInput').addEventListener('keypress', e => {
-  if (e.key === 'Enter') $('secretSubmit').click();
+$('logoutBtn').addEventListener('click', async () => {
+  try { await fetch('/admin/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
+  location.href = '/admin-auth';
 });
 
-$('logoutBtn').addEventListener('click', () => {
-  stopLive();
-  sessionStorage.removeItem('bot_secret');
-  SECRET = '';
-  BOTS = [];
-  location.reload();
-});
-
-/* ============================================================
-   INIT
-   ============================================================ */
+/* ---------- INIT ---------- */
 (async function init() {
-  $('histFrom').value = daysAgo(7);
-  $('histTo').value = today();
+  try {
+    const r = await fetch('/admin/session', { credentials: 'same-origin' });
+    if (!r.ok) { location.href = '/admin-auth'; return; }
+    const d = await r.json();
+    if (!d.success) { location.href = '/admin-auth'; return; }
+    CURRENT_ADMIN = d.admin;
+    $('authBadge').innerHTML = `
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>${esc(CURRENT_ADMIN.name)}</span>
+    `;
 
-  // Support ?secret=... in URL
-  const urlSecret = new URLSearchParams(location.search).get('secret');
-  if (urlSecret) {
-    const ok = await unlockWithSecret(urlSecret);
-    if (ok) { switchTab('control'); return; }
+    // Invite info
+    try {
+      const inv = await apiGet('/admin/invite-info');
+      $('inviteCode').innerHTML = `
+        <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M9 9h6v6H9z"/></svg>
+        ${esc(inv.admin.invite_code || '—')}
+      `;
+      $('inviteLink').textContent = inv.admin.invite_link || '—';
+    } catch {}
+
+    $('loadingScreen').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    switchTab('overview');
+  } catch {
+    location.href = '/admin-auth';
   }
-
-  // Try stored secret
-  if (SECRET) {
-    const ok = await unlockWithSecret(SECRET);
-    if (ok) { switchTab('control'); return; }
-    SECRET = '';
-    sessionStorage.removeItem('bot_secret');
-  }
-
-  showGate();
 })();
 </script>
 </body>
