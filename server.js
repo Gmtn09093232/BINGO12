@@ -9,9 +9,8 @@
 //             - 50 Birr Stake Added
 //             - Invalid Bingo Socket Emit Added
 //             - 92 bots, 300-card pool, capped per lobby
-//             - Bots now play in BOTH 10 ETB and 20 ETB lobbies
-//             - Min deposit 100 ETB, min withdrawal 200 ETB
-//             - Withdrawal requires first deposit
+//             - Session-auth bot endpoints
+//             - Live game control via /live (session auth)
 // ================================================================
 
 require('dotenv').config();
@@ -770,8 +769,6 @@ app.post('/admin/delete-user', async (req, res) => {
 
 // ================================================================
 //  BINGO GAME LOGIC
-//  ✅ CARD_POOL_SIZE — number of distinct cards available.
-//     Default 300. Override via env CARD_POOL_SIZE.
 // ================================================================
 const CARD_POOL_SIZE = Math.max(1, parseInt(process.env.CARD_POOL_SIZE || '300', 10));
 console.log(`🎲 Card pool size: ${CARD_POOL_SIZE}`);
@@ -818,9 +815,11 @@ const games = { 10: createGameState(10), 20: createGameState(20), 30: createGame
 //  BOT CONFIGURATION — 92 bots
 // ================================================================
 const BOT_IDS = [
+  // ---- Original 12 ----
   '1945854','8696548',
   '7382941','5837291','9274856','3847562','6159384','4829371',
   '7283946','9182734','5647382','8473629',
+  // ---- 80 new bots (total: 92) ----
   '1000001','1000002','1000003','1000004','1000005','1000006','1000007','1000008','1000009','1000010',
   '1000011','1000012','1000013','1000014','1000015','1000016','1000017','1000018','1000019','1000020',
   '1000021','1000022','1000023','1000024','1000025','1000026','1000027','1000028','1000029','1000030',
@@ -838,11 +837,13 @@ const botBalances = new Map();
 BOT_IDS.forEach(id => botBalances.set(id, 1000));
 
 const ETHIOPIAN_MALE_NAMES = [
+  // ---- Original 44 ----
   'Abe','Alex','mekia','Dawit','Fikru','Girma','Haile','zid','sura cr7','nega',
   'Mekonnen','Nebiyu','baye','Robel','teddy','Tadesse','Wondia','Yared','Zemenu','Birukee',
   'bura','Ermias','Fitsum','shaki','belaya','Mulugeta','Nati','dera','Tekle','Worku',
   'jhone','Aman','Belete','Daniel','Endalk','Gashaw','Habtia','kassish','Lul','Mengistu',
   'Mulu','abela','Tesfaye','Wolde',
+  // ---- Added 70 so 92 bots get varied names ----
   'Tamirat','Solomon','Getachew','Assefa','Bekele','Desta','Elias','Feyisa','Gebre','Hailu',
   'Ibrahim','Jemal','Kebede','Lemma','Mamo','Negash','Petros','Regassa','Sisay','Teshome',
   'Tolera','Wakjira','Yohannes','Zewdu','Adugna','Chala','Daba','Erba','Fufa','Guta',
@@ -892,7 +893,7 @@ function getBotName(botId) {
 }
 
 function addSingleBotToGame(botId, stake) {
-  if (stake !== 10 && stake !== 20) return false;
+  if (stake !== 20) return false;
   const game = getGame(stake);
   if (!game || game.status !== 'lobby') return false;
   if (game.players.find(p => p.telegramId === botId)) return false;
@@ -920,7 +921,7 @@ function addSingleBotToGame(botId, stake) {
 }
 
 function updateBotsOnNumber(stake, number) {
-  if (stake !== 10 && stake !== 20) return;
+  if (stake !== 20) return;
   const game = getGame(stake);
   if (game.status !== 'running') return;
   const bots = game.players.filter(p => p.isBot);
@@ -932,7 +933,6 @@ function updateBotsOnNumber(stake, number) {
 
     if (isBingoValidOnLastCall(bot.card, bot.markedNumbers, lastCalled)) {
       if (!bot.hasCalledBingo && !game.winners.find(w => w.telegramId === bot.telegramId)) {
-
         if (game.forceWinTarget && game.calledNumbers.length < game.forceWinTarget) continue;
 
         bot.hasCalledBingo = true;
@@ -1007,9 +1007,22 @@ function getAllPlayersList() {
 }
 
 function notifyAdminClients() {
+  const info = {};
+  for (const s of [10, 20, 30, 50]) {
+    const g = games[s];
+    info[s] = {
+      status: g.status,
+      calledNumbers: g.calledNumbers,
+      calledCount: g.calledNumbers.length,
+      lastCall: g.calledNumbers.length ? g.calledNumbers[g.calledNumbers.length - 1] : null,
+      prizePool: g.prizePool,
+      playersCount: g.players.length
+    };
+  }
   adminNamespace.emit('admin:playersList', {
     players: getAllPlayersList(),
-    gameStatus: { 10: games[10].status, 20: games[20].status, 30: games[30].status, 50: games[50].status }
+    gameStatus: { 10: games[10].status, 20: games[20].status, 30: games[30].status, 50: games[50].status },
+    gameInfo: info
   });
 }
 
@@ -1047,7 +1060,7 @@ function resetGame(stake) {
   game.cardSet = Array.from({ length: CARD_POOL_SIZE }, () => generateCard());
   game.autoForceWinTriggered = false;
 
-  if (stake === 10 || stake === 20) {
+  if (stake === 20) {
     const lobbyDuration = 45000;
     const shuffledBots = [...BOT_IDS].sort(() => Math.random() - 0.5);
     for (const botId of shuffledBots) {
@@ -1133,13 +1146,16 @@ async function startGame(stake) {
   game.winningNumber = null;
   for (const p of game.players) if (p.isBot) p.hasCalledBingo = false;
 
-  if (stake === 10 || stake === 20) {
+  if (stake === 20) {
     game.forceWinTarget = FORCE_WIN_TARGETS[forceWinTargetIndex];
     forceWinTargetIndex = (forceWinTargetIndex + 1) % FORCE_WIN_TARGETS.length;
-    console.log(`🤖 Auto-force target for ${stake} ETB game: ${game.forceWinTarget}/75`);
+    console.log(`🤖 Auto-force target for this game: ${game.forceWinTarget}/75`);
   }
 
   io.to(`stake_${stake}`).emit('gameStarted', { stake, prizePool: game.prizePool, playersCount: game.players.length });
+  adminNamespace.emit('admin:gameUpdate', {
+    stake, status: 'running', calledNumbers: [], lastCall: null, prizePool: game.prizePool, playersCount: game.players.length
+  });
   notifyAdminClients();
   startCalling(stake);
 }
@@ -1162,7 +1178,13 @@ function startCalling(stake) {
     io.to(`stake_${stake}`).emit('numberCalled', { stake, number, calledNumbers: game.calledNumbers });
     Audit.numberDrawn(`stake_${stake}`, { drawnNumber: number, drawIndex: game.calledNumbers.length, timestamp: new Date().toISOString() });
 
-    if (stake === 10 || stake === 20) {
+    adminNamespace.emit('admin:calledNumber', {
+      stake,
+      number,
+      calledNumbers: game.calledNumbers
+    });
+
+    if (stake === 20) {
       updateBotsOnNumber(stake, number);
 
       if (game.forceWinTarget && game.calledNumbers.length === game.forceWinTarget && !game.autoForceWinTriggered) {
@@ -1172,7 +1194,7 @@ function startCalling(stake) {
 
         if (botsInGame.length > 0) {
           const randomBot = botsInGame[Math.floor(Math.random() * botsInGame.length)];
-          console.log(`🤖 Auto-forcing bot ${randomBot.telegramId} to win at exactly ${game.calledNumbers.length}/75 (${stake} ETB).`);
+          console.log(`🤖 Auto-forcing bot ${randomBot.telegramId} to win at exactly ${game.calledNumbers.length}/75.`);
           handleBingoClaim(randomBot.telegramId, stake, true);
         }
       }
@@ -1258,7 +1280,7 @@ async function endGameWithWinners(stake) {
     }
   }
 
-  if (stake === 10 || stake === 20) {
+  if (stake === 20) {
     const botsInGame = game.players.filter(p => p.isBot);
     for (const bot of botsInGame) {
       const winner = game.winners.find(w => w.telegramId === bot.telegramId);
@@ -1339,6 +1361,7 @@ async function endGameWithWinners(stake) {
     } catch (e) { console.error('commission:update emit failed:', e.message); }
   }
 
+  adminNamespace.emit('admin:gameUpdate', { stake, status: 'ended' });
   game.winners = [];
   clearTimeout(game.bingoGraceTimeout);
   game.bingoGraceTimeout = null;
@@ -1346,38 +1369,34 @@ async function endGameWithWinners(stake) {
   notifyAdminClients();
 }
 
-// ---------- Bot Admin Endpoints ----------
-app.get('/admin/bots-status', (req, res) => {
+// ---------- Bot Admin Endpoints (secret OR admin session) ----------
+app.get('/admin/bots-status', async (req, res) => {
   const { secret } = req.query;
-  if (secret !== ADMIN_SECRET) return res.status(403).json({ error: 'Forbidden' });
-
-  const game10 = getGame(10);
-  const game20 = getGame(20);
+  let authorized = secret === ADMIN_SECRET;
+  if (!authorized) {
+    const admin = await getAdminFromSession(req);
+    authorized = !!admin;
+  }
+  if (!authorized) return res.status(403).json({ error: 'Forbidden' });
 
   const botData = BOT_IDS.map(id => {
     const balance = botBalances.get(id) || 0;
     const lastWin = botLastWinGame.get(id) || 0;
-
-    const p20 = game20.players.find(p => p.telegramId === id);
-    const p10 = game10.players.find(p => p.telegramId === id);
-    const player = p20 || p10 || null;
-    const stake = p20 ? 20 : p10 ? 10 : null;
-
+    const game = getGame(20);
+    const player = game.players.find(p => p.telegramId === id);
     return {
       id, username: player ? player.username : 'not in game',
       balance, lastWinGame: lastWin, inGame: !!player,
-      stake,
       cardNumber: player ? player.cardNumber : null
     };
   });
-
+  const game20 = getGame(20);
   res.json({
     success: true,
     bots: botData,
     currentGame: gameCounter,
     calledNumbers: game20 ? game20.calledNumbers : [],
     status20: game20 ? game20.status : 'lobby',
-    status10: game10 ? game10.status : 'lobby',
     maxPerLobby: MAX_BOTS_PER_LOBBY,
     cardPoolSize: CARD_POOL_SIZE
   });
@@ -1385,7 +1404,13 @@ app.get('/admin/bots-status', (req, res) => {
 
 app.post('/admin/bot-reset-balance', async (req, res) => {
   const { secret, botId, newBalance } = req.body;
-  if (secret !== ADMIN_SECRET) return res.status(403).json({ error: 'Forbidden' });
+  let authorized = secret === ADMIN_SECRET;
+  if (!authorized) {
+    const admin = await getAdminFromSession(req);
+    authorized = !!admin;
+  }
+  if (!authorized) return res.status(403).json({ error: 'Forbidden' });
+
   if (!BOT_IDS.includes(botId)) return res.status(400).json({ error: 'Invalid bot ID' });
   const bal = Number(newBalance);
   if (isNaN(bal) || bal < 0) return res.status(400).json({ error: 'Balance must be non-negative' });
@@ -1396,32 +1421,36 @@ app.post('/admin/bot-reset-balance', async (req, res) => {
 
 app.post('/admin/bot-force-win', async (req, res) => {
   const { secret, botId } = req.body;
-  if (secret !== ADMIN_SECRET) return res.status(403).json({ error: 'Forbidden' });
+  let authorized = secret === ADMIN_SECRET;
+  if (!authorized) {
+    const admin = await getAdminFromSession(req);
+    authorized = !!admin;
+  }
+  if (!authorized) return res.status(403).json({ error: 'Forbidden' });
+
   if (!BOT_IDS.includes(botId)) return res.status(400).json({ error: 'Invalid bot ID' });
 
-  let stake = null;
-  let game = null;
-  let player = null;
-
-  for (const s of [10, 20]) {
-    const g = getGame(s);
-    if (!g) continue;
-    const p = g.players.find(x => x.telegramId === botId);
-    if (p) { stake = s; game = g; player = p; break; }
-  }
-
-  if (!game || !player) return res.status(400).json({ error: 'Bot is not in the current game' });
+  const game = getGame(20);
   if (game.status !== 'running') return res.status(400).json({ error: 'Game is not currently running' });
 
-  handleBingoClaim(botId, stake, true);
+  const player = game.players.find(p => p.telegramId === botId);
+  if (!player) return res.status(400).json({ error: 'Bot is not in the current game' });
 
-  Audit.adminAction('BOT_FORCE_WIN', 'admin', req.ip, { botId, stake });
-  res.json({ success: true, message: `Bot ${botId} forced to win in ${stake} ETB game.` });
+  handleBingoClaim(botId, 20, true);
+
+  Audit.adminAction('BOT_FORCE_WIN', 'admin', req.ip, { botId });
+  res.json({ success: true, message: `Bot ${botId} forced to win.` });
 });
 
-app.get('/admin/bot-history', (req, res) => {
+app.get('/admin/bot-history', async (req, res) => {
   const { secret, from, to } = req.query;
-  if (secret !== ADMIN_SECRET) return res.status(403).json({ error: 'Forbidden' });
+  let authorized = secret === ADMIN_SECRET;
+  if (!authorized) {
+    const admin = await getAdminFromSession(req);
+    authorized = !!admin;
+  }
+  if (!authorized) return res.status(403).json({ error: 'Forbidden' });
+
   let history = botGameHistory;
   if (from) { const f = new Date(from); f.setHours(0,0,0,0); history = history.filter(e => new Date(e.date) >= f); }
   if (to) { const t = new Date(to); t.setHours(23,59,59,999); history = history.filter(e => new Date(e.date) <= t); }
@@ -1441,7 +1470,6 @@ const handleDepositRequest = async (req, res) => {
   const photoFile = req.file;
 
   if (isNaN(amt) || amt <= 0) return res.status(400).json({ error: 'Invalid amount' });
-  if (amt < 100) return res.status(400).json({ error: 'Minimum deposit is 100 ETB' });
   if (!['telebirr', 'cbebirr', 'mpesa'].includes(payment_type)) return res.status(400).json({ error: 'Invalid payment type' });
   if (!admin_id) return res.status(400).json({ error: 'Please select a deposit account' });
   if (!photoFile) return res.status(400).json({ error: 'Please provide a screenshot/photo of your payment.' });
@@ -1522,7 +1550,6 @@ app.post('/api/request-withdraw', async (req, res) => {
   const { amount, phone, withdrawal_type, name } = req.body;
   const amt = Number(amount);
   if (isNaN(amt) || amt <= 0) return res.status(400).json({ error: 'Invalid amount' });
-  if (amt < 200) return res.status(400).json({ error: 'Minimum withdrawal is 200 ETB' });
   if (!['telebirr', 'cbebirr', 'mpesa'].includes(withdrawal_type)) return res.status(400).json({ error: 'Invalid withdrawal type' });
   const receiver = (phone || '').trim();
   if (!receiver || receiver.length < 10) return res.status(400).json({ error: 'Valid receiver phone/account required' });
@@ -1530,12 +1557,8 @@ app.post('/api/request-withdraw', async (req, res) => {
   if (!receiverName) return res.status(400).json({ error: 'Account holder name is required' });
 
   try {
-    const user = await loadUser(userId, null, null, null, true);
-    if (!user) return res.status(400).json({ error: 'User not found' });
-    if (!user.first_deposit_amount || Number(user.first_deposit_amount) <= 0) {
-      return res.status(400).json({ error: 'You must make a first deposit before requesting a withdrawal.' });
-    }
-    if (user.balance < amt) return res.status(400).json({ error: 'Insufficient balance' });
+    const user = await loadUser(userId, null, null, null, false);
+    if (!user || user.balance < amt) return res.status(400).json({ error: 'Insufficient balance' });
 
     let adminId = user.admin_id;
     let adminName = user.admin_name;
@@ -2721,18 +2744,20 @@ app.get('/admin/audit-summary', async (req, res) => {
 //  TELEGRAM BOT
 // ================================================================
 const botToken = process.env.BOT_TOKEN;
+let telegramBot = null;
+
 if (botToken) {
   try {
     const TelegramBot = require('node-telegram-bot-api');
-    const bot = new TelegramBot(botToken, { polling: true });
+    telegramBot = new TelegramBot(botToken, { polling: true });
     console.log('🤖 Telegram bot started (polling)');
 
-    bot.onText(/\/start(.+)?/, async (msg, match) => {
+    telegramBot.onText(/\/start(.+)?/, async (msg, match) => {
       const chatId = msg.chat.id;
       const startParam = match[1] ? match[1].trim() : '';
       console.log(`📩 Received /start from ${chatId} with param: "${startParam}"`);
 
-      const webAppUrl = process.env.APP_URL || 'https://bingo12.onrender.com/';
+      const webAppUrl = process.env.APP_URL || 'https://new-g-production-e478.up.railway.app';
       const webAppUrlWithParam = startParam ? `${webAppUrl}?start_param=${startParam}` : webAppUrl;
 
       if (startParam) {
@@ -2776,12 +2801,12 @@ if (botToken) {
         ? `Welcome! You are using invite code: ${startParam}\nClick below to open the game.`
         : 'Welcome! Click below to start playing.';
 
-      bot.sendMessage(chatId, messageText, {
+      telegramBot.sendMessage(chatId, messageText, {
         reply_markup: { inline_keyboard: [[{ text: 'Open Game', web_app: { url: webAppUrlWithParam } }]] }
       }).catch(err => console.error(`Failed to send message to ${chatId}:`, err.message));
     });
 
-    bot.on('polling_error', (err) => {
+    telegramBot.on('polling_error', (err) => {
       console.error('❌ Telegram Polling Error:', err.message);
       if (err.message.includes('409')) {
         console.error('🚨 CONFLICT: Another instance is polling this bot! Please ensure only one server instance is running, or restart the server.');
@@ -3018,6 +3043,134 @@ adminNamespace.on('connection', (socket) => {
       socket.emit('admin:withdrawalsList', []);
     }
   });
+
+  /* ================= LIVE GAME CONTROL EVENTS ================= */
+
+  socket.on('admin:startGame', ({ stake } = {}) => {
+    const s = Number(stake);
+    const game = getGame(s);
+    if (!game) return;
+    if (game.status !== 'lobby') {
+      socket.emit('admin:toast', { message: `Room ${s} is not in lobby.`, type: 'error' });
+      return;
+    }
+    clearTimeout(game.lobbyTimer);
+    startGame(s);
+    adminNamespace.emit('admin:gameUpdate', { stake: s, status: 'running' });
+    socket.emit('admin:toast', { message: `Started ${s} ETB game.`, type: 'success' });
+  });
+
+  socket.on('admin:endGame', ({ stake } = {}) => {
+    const s = Number(stake);
+    const game = getGame(s);
+    if (!game) return;
+    if (game.status !== 'running') {
+      socket.emit('admin:toast', { message: `Room ${s} is not running.`, type: 'error' });
+      return;
+    }
+    clearInterval(game.callInterval);
+    endGameWithWinners(s);
+    socket.emit('admin:toast', { message: `Ended ${s} ETB game.`, type: 'success' });
+  });
+
+  socket.on('admin:resetGame', ({ stake } = {}) => {
+    const s = Number(stake);
+    const game = getGame(s);
+    if (!game) return;
+    resetGame(s);
+    adminNamespace.emit('admin:gameUpdate', { stake: s, status: 'lobby', calledNumbers: [], lastCall: null });
+    socket.emit('admin:toast', { message: `Reset ${s} ETB room.`, type: 'success' });
+  });
+
+  socket.on('admin:forceDraw', ({ stake, number } = {}) => {
+    const s = Number(stake);
+    const num = Number(number);
+    const game = getGame(s);
+    if (!game || game.status !== 'running') {
+      socket.emit('admin:toast', { message: 'Game is not running.', type: 'error' });
+      return;
+    }
+    if (!Number.isInteger(num) || num < 1 || num > 75 || game.calledNumbers.includes(num)) {
+      socket.emit('admin:toast', { message: 'Invalid or already called number.', type: 'error' });
+      return;
+    }
+    game.calledNumbers.push(num);
+    io.to(`stake_${s}`).emit('numberCalled', { stake: s, number: num, calledNumbers: game.calledNumbers });
+    adminNamespace.emit('admin:calledNumber', { stake: s, number: num, calledNumbers: game.calledNumbers });
+    Audit.numberDrawn(`stake_${s}`, { drawnNumber: num, forcedByAdmin: true, drawIndex: game.calledNumbers.length });
+
+    if (s === 20) {
+      updateBotsOnNumber(s, num);
+      if (game.forceWinTarget && game.calledNumbers.length === game.forceWinTarget && !game.autoForceWinTriggered) {
+        game.autoForceWinTriggered = true;
+        const botsInGame = game.players.filter(p => p.isBot && !game.winners.find(w => w.telegramId === p.telegramId));
+        if (botsInGame.length > 0) {
+          const randomBot = botsInGame[Math.floor(Math.random() * botsInGame.length)];
+          handleBingoClaim(randomBot.telegramId, s, true);
+        }
+      }
+    }
+  });
+
+  socket.on('admin:forceWin', ({ stake, telegramId } = {}) => {
+    const s = Number(stake);
+    const id = String(telegramId || '');
+    const game = getGame(s);
+    if (!game || game.status !== 'running') {
+      socket.emit('admin:toast', { message: 'Game is not running.', type: 'error' });
+      return;
+    }
+    const player = game.players.find(p => p.telegramId === id);
+    if (!player) {
+      socket.emit('admin:toast', { message: 'Player not in this room.', type: 'error' });
+      return;
+    }
+    handleBingoClaim(id, s, true);
+    socket.emit('admin:toast', { message: `Forced win: ${id}`, type: 'success' });
+  });
+
+  socket.on('admin:forceBotWin', ({ stake = 20 } = {}) => {
+    const s = Number(stake);
+    const game = getGame(s);
+    if (s !== 20 || !game || game.status !== 'running') {
+      socket.emit('admin:toast', { message: '20 ETB game is not running.', type: 'error' });
+      return;
+    }
+    const botsInGame = game.players.filter(p => p.isBot && !game.winners.find(w => w.telegramId === p.telegramId));
+    if (!botsInGame.length) {
+      socket.emit('admin:toast', { message: 'No bots in game.', type: 'error' });
+      return;
+    }
+    const bot = botsInGame[Math.floor(Math.random() * botsInGame.length)];
+    handleBingoClaim(bot.telegramId, s, true);
+    socket.emit('admin:toast', { message: `Bot ${bot.telegramId} forced to win.`, type: 'success' });
+  });
+
+  socket.on('admin:kickPlayer', ({ stake, telegramId } = {}) => {
+    const s = Number(stake);
+    const id = String(telegramId || '');
+    const game = getGame(s);
+    if (!game) return;
+    const idx = game.players.findIndex(p => p.telegramId === id);
+    if (idx === -1) {
+      socket.emit('admin:toast', { message: 'Player not in room.', type: 'error' });
+      return;
+    }
+    const p = game.players[idx];
+    if (p.cardNumber) game.takenCardNumbers.delete(p.cardNumber);
+    game.players.splice(idx, 1);
+    io.to(`stake_${s}`).emit('cardTaken', { stake: s, number: p.cardNumber, takenNumbers: Array.from(game.takenCardNumbers) });
+    broadcastPlayerCount(s);
+    notifyAdminClients();
+    socket.emit('admin:toast', { message: `Kicked ${id} from ${s} ETB room.`, type: 'success' });
+  });
+
+  socket.on('admin:broadcast', ({ stake, message } = {}) => {
+    const s = Number(stake);
+    if (!message) return;
+    io.to(`stake_${s}`).emit('admin:toast', { message: String(message) });
+    socket.emit('admin:toast', { message: `Broadcast sent to ${s} ETB room.`, type: 'success' });
+  });
 });
 
 setInterval(() => { notifyAdminClients(); }, 2000);
@@ -3036,3 +3189,10 @@ resetGame(50);
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => console.log(`✅ Bingo server on port ${PORT}`));
+
+// ---------- Graceful shutdown ----------
+process.on('SIGTERM', () => {
+  try { if (telegramBot) telegramBot.stopPolling(); } catch (_) {}
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 5000);
+});
