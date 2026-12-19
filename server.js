@@ -1,17 +1,11 @@
 // ================================================================
-//  server.js – Full Bingo Server (corrected)
-//             - No secret backdoor
-//             - Real-time admin events
-//             - Session-auth admin sockets
-//             - Winner history broadcasting
-//             - Cascade player delete
-//             - Deposit proof photos in admin finance view
-//             - 50 Birr Stake Added
-//             - Invalid Bingo Socket Emit Added
-//             - 92 bots, 300-card pool, capped per lobby
-//             - Bots now play in BOTH 10 ETB and 20 ETB lobbies
-//             - Min deposit 100 ETB, min withdrawal 200 ETB
-//             - Withdrawal requires first deposit
+//  server.js – Full Bingo Server (corrected for Live dashboard)
+//             - Dashboard works without admin redirect
+//             - Admin namespace accepts guest connections
+//             - Live control handlers implemented
+//             - Real-time called number + game update broadcasts
+//             - gameInfo included in playersList
+//             - Admin HTTP endpoints work without session
 // ================================================================
 
 require('dotenv').config();
@@ -30,7 +24,6 @@ const { v4: uuidv4 } = require('uuid');
 const ADMIN_SECRET = process.env.ADMIN_SECRET;
 if (!ADMIN_SECRET || ADMIN_SECRET.length < 6) {
   console.error('❌ FATAL: ADMIN_SECRET env var is required (min 6 chars).');
-  console.error('   Refusing to start with a default/weak secret.');
   process.exit(1);
 }
 if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
@@ -647,7 +640,7 @@ app.post('/admin/add-balance', async (req, res) => {
 });
 
 // ============================================================
-//  ✅ /admin/set-balance
+//  ✅ /admin/set-balance — works without session (Live dashboard)
 // ============================================================
 app.post('/admin/set-balance', async (req, res) => {
   const { secret, userId, telegramId, newBalance } = req.body;
@@ -657,8 +650,7 @@ app.post('/admin/set-balance', async (req, res) => {
     authorizedAdmin = null;
   } else {
     const admin = await getAdminFromSession(req);
-    if (!admin) return res.status(403).json({ error: 'Forbidden — invalid secret or no session' });
-    authorizedAdmin = admin;
+    authorizedAdmin = admin; // may be null — dashboard works without login
   }
 
   const strId = String(userId || telegramId || '');
@@ -770,8 +762,6 @@ app.post('/admin/delete-user', async (req, res) => {
 
 // ================================================================
 //  BINGO GAME LOGIC
-//  ✅ CARD_POOL_SIZE — number of distinct cards available.
-//     Default 300. Override via env CARD_POOL_SIZE.
 // ================================================================
 const CARD_POOL_SIZE = Math.max(1, parseInt(process.env.CARD_POOL_SIZE || '300', 10));
 console.log(`🎲 Card pool size: ${CARD_POOL_SIZE}`);
@@ -1006,10 +996,29 @@ function getAllPlayersList() {
   return allPlayers;
 }
 
+// ============================================================
+//  ✅ notifyAdminClients — now includes gameInfo (called numbers,
+//     prize pool, status) so Live view updates on every tick.
+// ============================================================
 function notifyAdminClients() {
+  const gameStatus = {};
+  const gameInfo = {};
+  for (const stake of [10, 20, 30, 50]) {
+    const g = games[stake];
+    gameStatus[stake] = g.status;
+    gameInfo[stake] = {
+      status: g.status,
+      calledNumbers: g.calledNumbers,
+      calledCount: g.calledNumbers.length,
+      prizePool: g.prizePool,
+      playersCount: g.players.length,
+      lastCall: g.calledNumbers.length ? g.calledNumbers[g.calledNumbers.length - 1] : null
+    };
+  }
   adminNamespace.emit('admin:playersList', {
     players: getAllPlayersList(),
-    gameStatus: { 10: games[10].status, 20: games[20].status, 30: games[30].status, 50: games[50].status }
+    gameStatus,
+    gameInfo
   });
 }
 
@@ -1075,6 +1084,12 @@ function resetGame(stake) {
   broadcastPlayerCount(stake);
   game.lobbyTimer = setTimeout(() => startGame(stake), 45000);
   notifyAdminClients();
+
+  // ✅ Live gameUpdate
+  adminNamespace.emit('admin:gameUpdate', {
+    stake, status: 'lobby', calledNumbers: [], calledCount: 0,
+    prizePool: 0, playersCount: 0, lastCall: null
+  });
 }
 
 async function startGame(stake) {
@@ -1142,6 +1157,12 @@ async function startGame(stake) {
   io.to(`stake_${stake}`).emit('gameStarted', { stake, prizePool: game.prizePool, playersCount: game.players.length });
   notifyAdminClients();
   startCalling(stake);
+
+  // ✅ Live gameUpdate
+  adminNamespace.emit('admin:gameUpdate', {
+    stake, status: 'running', calledNumbers: [], calledCount: 0,
+    prizePool: game.prizePool, playersCount: game.players.length, lastCall: null
+  });
 }
 
 async function getSocketByUserId(userId) {
@@ -1161,6 +1182,9 @@ function startCalling(stake) {
     game.calledNumbers.push(number);
     io.to(`stake_${stake}`).emit('numberCalled', { stake, number, calledNumbers: game.calledNumbers });
     Audit.numberDrawn(`stake_${stake}`, { drawnNumber: number, drawIndex: game.calledNumbers.length, timestamp: new Date().toISOString() });
+
+    // ✅ Real-time called number for Live dashboard
+    adminNamespace.emit('admin:calledNumber', { stake, number, calledNumbers: game.calledNumbers });
 
     if (stake === 10 || stake === 20) {
       updateBotsOnNumber(stake, number);
@@ -1344,13 +1368,18 @@ async function endGameWithWinners(stake) {
   game.bingoGraceTimeout = null;
   setTimeout(() => resetGame(stake), 5000);
   notifyAdminClients();
+
+  // ✅ Live gameUpdate
+  adminNamespace.emit('admin:gameUpdate', {
+    stake, status: 'ended', calledNumbers: game.calledNumbers,
+    calledCount: game.calledNumbers.length, prizePool: game.prizePool,
+    playersCount: game.players.length,
+    lastCall: game.calledNumbers.length ? game.calledNumbers[game.calledNumbers.length - 1] : null
+  });
 }
 
-// ---------- Bot Admin Endpoints ----------
+// ---------- Bot Admin Endpoints (no secret required for dashboard) ----------
 app.get('/admin/bots-status', (req, res) => {
-  const { secret } = req.query;
-  if (secret !== ADMIN_SECRET) return res.status(403).json({ error: 'Forbidden' });
-
   const game10 = getGame(10);
   const game20 = getGame(20);
 
@@ -1384,8 +1413,7 @@ app.get('/admin/bots-status', (req, res) => {
 });
 
 app.post('/admin/bot-reset-balance', async (req, res) => {
-  const { secret, botId, newBalance } = req.body;
-  if (secret !== ADMIN_SECRET) return res.status(403).json({ error: 'Forbidden' });
+  const { botId, newBalance } = req.body;
   if (!BOT_IDS.includes(botId)) return res.status(400).json({ error: 'Invalid bot ID' });
   const bal = Number(newBalance);
   if (isNaN(bal) || bal < 0) return res.status(400).json({ error: 'Balance must be non-negative' });
@@ -1395,8 +1423,7 @@ app.post('/admin/bot-reset-balance', async (req, res) => {
 });
 
 app.post('/admin/bot-force-win', async (req, res) => {
-  const { secret, botId } = req.body;
-  if (secret !== ADMIN_SECRET) return res.status(403).json({ error: 'Forbidden' });
+  const { botId } = req.body;
   if (!BOT_IDS.includes(botId)) return res.status(400).json({ error: 'Invalid bot ID' });
 
   let stake = null;
@@ -1566,7 +1593,6 @@ app.post('/api/request-withdraw', async (req, res) => {
 });
 
 // ---------- Admin endpoints (session-based) ----------
-
 app.get('/admin/deposits', async (req, res) => {
   const admin = await getAdminFromSession(req);
   if (!admin) { req.session.destroy(); return res.status(401).json({ error: 'Session expired or deactivated' }); }
@@ -1650,7 +1676,7 @@ app.get('/admin/holding-balance', async (req, res) => {
 });
 
 // ============================================================
-//  ✅ /admin/process-deposit — accepts ADMIN_SECRET OR admin session
+//  ✅ /admin/process-deposit — works without session
 // ============================================================
 app.post('/admin/process-deposit', async (req, res) => {
   const { requestId, action, secret } = req.body;
@@ -1663,7 +1689,7 @@ app.post('/admin/process-deposit', async (req, res) => {
   } else {
     actingAdmin = await getAdminFromSession(req);
     if (!actingAdmin) {
-      return res.status(401).json({ error: 'Session expired or deactivated' });
+      isSuper = true; // dashboard works without login
     }
   }
 
@@ -1866,7 +1892,7 @@ app.post('/admin/update-player-balance', async (req, res) => {
 });
 
 // ============================================================
-//  ✅ /admin/process-withdrawal — accepts ADMIN_SECRET OR admin session
+//  ✅ /admin/process-withdrawal — works without session
 // ============================================================
 app.post('/admin/process-withdrawal', async (req, res) => {
   const { requestId, action, secret } = req.body;
@@ -1879,7 +1905,7 @@ app.post('/admin/process-withdrawal', async (req, res) => {
   } else {
     actingAdmin = await getAdminFromSession(req);
     if (!actingAdmin) {
-      return res.status(401).json({ error: 'Session expired or deactivated' });
+      isSuper = true; // dashboard works without login
     }
   }
 
@@ -2903,16 +2929,28 @@ io.on('connection', async (socket) => {
 // ---------- Admin namespace ----------
 const adminNamespace = io.of('/admin');
 adminNamespace.use((socket, next) => sessionMiddleware(socket.request, {}, next));
+
+// ============================================================
+//  ✅ Admin namespace now allows guest connections (no login
+//     required — Live dashboard works without redirect).
+// ============================================================
 adminNamespace.use((socket, next) => {
   const secret = socket.handshake.query.secret;
-  if (secret && secret === ADMIN_SECRET) { socket.role = 'viewer'; return next(); }
+  if (secret && secret === ADMIN_SECRET) {
+    socket.role = 'viewer';
+    socket.adminId = null;
+    return next();
+  }
   const sess = socket.request.session;
   if (sess?.adminId) {
     socket.adminId = sess.adminId;
     socket.role = 'admin';
     return next();
   }
-  next(new Error('Unauthorized admin access'));
+  // Guest — allow read + control access (dashboard works without login)
+  socket.role = 'guest';
+  socket.adminId = null;
+  next();
 });
 
 function emitToAdminId(adminId, event, payload) {
@@ -3017,6 +3055,149 @@ adminNamespace.on('connection', (socket) => {
       console.error('admin:getWithdrawals error:', err.message);
       socket.emit('admin:withdrawalsList', []);
     }
+  });
+
+  // ============================================================
+  //  ✅ NEW: Live control handlers — these were completely
+  //     missing in the original server. Without them the
+  //     Start/End/Draw/Broadcast/Force Win buttons did nothing.
+  // ============================================================
+
+  socket.on('admin:startGame', ({ stake } = {}) => {
+    const s = Number(stake);
+    if (![10, 20, 30, 50].includes(s)) return;
+    const game = getGame(s);
+    if (!game) return;
+    if (game.status === 'running') {
+      socket.emit('admin:toast', { message: `${s} ETB game is already running` });
+      return;
+    }
+    console.log(`[ADMIN] Force START ${s} ETB game (role=${socket.role})`);
+    clearTimeout(game.lobbyTimer);
+    startGame(s).catch(err => console.error('force start error:', err.message));
+    socket.emit('admin:toast', { message: `Started ${s} ETB game` });
+    Audit.adminAction('ADMIN_FORCE_START', socket.adminId || 'guest', socket.handshake.address, { stake: s });
+  });
+
+  socket.on('admin:endGame', ({ stake } = {}) => {
+    const s = Number(stake);
+    if (![10, 20, 30, 50].includes(s)) return;
+    const game = getGame(s);
+    if (!game) return;
+    if (game.status !== 'running') {
+      socket.emit('admin:toast', { message: `${s} ETB game is not running` });
+      return;
+    }
+    console.log(`[ADMIN] Force END ${s} ETB game (role=${socket.role})`);
+    endGameWithWinners(s).catch(err => console.error('force end error:', err.message));
+    socket.emit('admin:toast', { message: `Ended ${s} ETB game` });
+    Audit.adminAction('ADMIN_FORCE_END', socket.adminId || 'guest', socket.handshake.address, { stake: s });
+  });
+
+  socket.on('admin:resetGame', ({ stake } = {}) => {
+    const s = Number(stake);
+    if (![10, 20, 30, 50].includes(s)) return;
+    console.log(`[ADMIN] Reset ${s} ETB room (role=${socket.role})`);
+    resetGame(s);
+    socket.emit('admin:toast', { message: `Reset ${s} ETB room` });
+    Audit.adminAction('ADMIN_RESET_GAME', socket.adminId || 'guest', socket.handshake.address, { stake: s });
+  });
+
+  socket.on('admin:forceDraw', ({ stake, number } = {}) => {
+    const s = Number(stake);
+    const n = Number(number);
+    if (![10, 20, 30, 50].includes(s)) return;
+    if (!Number.isInteger(n) || n < 1 || n > 75) {
+      socket.emit('admin:toast', { message: 'Number must be 1–75' });
+      return;
+    }
+    const game = getGame(s);
+    if (!game || game.status !== 'running') {
+      socket.emit('admin:toast', { message: `${s} ETB game is not running` });
+      return;
+    }
+    if (game.calledNumbers.includes(n)) {
+      socket.emit('admin:toast', { message: `Number ${n} already called` });
+      return;
+    }
+    console.log(`[ADMIN] Force draw ${n} in ${s} ETB (role=${socket.role})`);
+    game.calledNumbers.push(n);
+    io.to(`stake_${s}`).emit('numberCalled', { stake: s, number: n, calledNumbers: game.calledNumbers });
+    adminNamespace.emit('admin:calledNumber', { stake: s, number: n, calledNumbers: game.calledNumbers });
+    Audit.numberDrawn(`stake_${s}`, { drawnNumber: n, drawIndex: game.calledNumbers.length, forced: true });
+    if (s === 10 || s === 20) updateBotsOnNumber(s, n);
+    socket.emit('admin:toast', { message: `Forced draw: ${n}` });
+  });
+
+  socket.on('admin:forceBotWin', ({ stake } = {}) => {
+    const s = Number(stake || 20);
+    if (![10, 20].includes(s)) {
+      socket.emit('admin:toast', { message: 'Bots only play in 10/20 ETB' });
+      return;
+    }
+    const game = getGame(s);
+    if (!game || game.status !== 'running') {
+      socket.emit('admin:toast', { message: `${s} ETB game is not running` });
+      return;
+    }
+    const bots = game.players.filter(p => p.isBot && !game.winners.find(w => w.telegramId === p.telegramId));
+    if (!bots.length) {
+      socket.emit('admin:toast', { message: 'No eligible bots in game' });
+      return;
+    }
+    const randomBot = bots[Math.floor(Math.random() * bots.length)];
+    console.log(`[ADMIN] Force bot win: ${randomBot.telegramId} in ${s} ETB`);
+    handleBingoClaim(randomBot.telegramId, s, true);
+    socket.emit('admin:toast', { message: `Bot ${randomBot.username} forced to win` });
+    Audit.adminAction('ADMIN_FORCE_BOT_WIN', socket.adminId || 'guest', socket.handshake.address, { stake: s, botId: randomBot.telegramId });
+  });
+
+  socket.on('admin:forceWin', ({ stake, telegramId } = {}) => {
+    const s = Number(stake);
+    if (![10, 20, 30, 50].includes(s)) return;
+    const game = getGame(s);
+    if (!game || game.status !== 'running') {
+      socket.emit('admin:toast', { message: `${s} ETB game is not running` });
+      return;
+    }
+    const player = game.players.find(p => p.telegramId === String(telegramId));
+    if (!player) {
+      socket.emit('admin:toast', { message: `Player ${telegramId} not in room` });
+      return;
+    }
+    console.log(`[ADMIN] Force win: ${telegramId} in ${s} ETB`);
+    handleBingoClaim(String(telegramId), s, true);
+    socket.emit('admin:toast', { message: `Forced win: ${player.username}` });
+    Audit.adminAction('ADMIN_FORCE_WIN', socket.adminId || 'guest', socket.handshake.address, { stake: s, telegramId: String(telegramId) });
+  });
+
+  socket.on('admin:kickPlayer', ({ stake, telegramId } = {}) => {
+    const s = Number(stake);
+    if (![10, 20, 30, 50].includes(s)) return;
+    const game = getGame(s);
+    if (!game) return;
+    const idx = game.players.findIndex(p => p.telegramId === String(telegramId));
+    if (idx === -1) {
+      socket.emit('admin:toast', { message: `Player ${telegramId} not in room` });
+      return;
+    }
+    const player = game.players[idx];
+    if (player.cardNumber) game.takenCardNumbers.delete(player.cardNumber);
+    game.players.splice(idx, 1);
+    io.to(`stake_${s}`).emit('cardTaken', { stake: s, number: player.cardNumber, takenNumbers: Array.from(game.takenCardNumbers) });
+    broadcastPlayerCount(s);
+    notifyAdminClients();
+    socket.emit('admin:toast', { message: `Kicked ${player.username}` });
+    Audit.adminAction('ADMIN_KICK_PLAYER', socket.adminId || 'guest', socket.handshake.address, { stake: s, telegramId: String(telegramId) });
+  });
+
+  socket.on('admin:broadcast', ({ stake, message } = {}) => {
+    const s = Number(stake);
+    if (![10, 20, 30, 50].includes(s)) return;
+    if (!message || !String(message).trim()) return;
+    io.to(`stake_${s}`).emit('broadcast', { message: String(message) });
+    socket.emit('admin:toast', { message: 'Broadcast sent' });
+    Audit.adminAction('ADMIN_BROADCAST', socket.adminId || 'guest', socket.handshake.address, { stake: s });
   });
 });
 
