@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0" />
 <meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#07152b" />
 <title>Admin Dashboard — WIN BINGO</title>
 <style>
 :root {
@@ -26,6 +27,7 @@
 }
 
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
 body{
   background:
     radial-gradient(ellipse 80% 50% at 50% -10%, rgba(29, 78, 216, 0.38) 0%, rgba(13, 42, 92, 0.22) 45%, transparent 75%),
@@ -35,17 +37,27 @@ body{
   color:var(--text-main);
   font:13px/1.5 Arial,Helvetica,sans-serif;
   min-height:100vh;
+  min-height:100dvh;
   padding-bottom:40px;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
 }
 a{color:var(--blue-light);text-decoration:none}
-button{font-family:inherit;font-size:12px;cursor:pointer;transition:all .18s ease}
+button{font-family:inherit;font-size:12px;cursor:pointer;transition:all .18s ease;touch-action:manipulation}
 input,select,textarea{font-family:inherit;font-size:13px}
 .hidden{display:none!important}
 .mono{font-family:"Courier New",monospace}
 
+/* ---------- STICKY TOP WRAPPER ---------- */
+.sticky-top{
+  position:sticky;
+  top:0;
+  z-index:50;
+  box-shadow:0 8px 24px rgba(0,0,0,0.35);
+}
+
 /* ---------- HEADER ---------- */
 .header{
-  position:sticky;top:0;z-index:50;
   background:rgba(8, 20, 42, 0.82);
   backdrop-filter:blur(14px);
   -webkit-backdrop-filter:blur(14px);
@@ -56,7 +68,7 @@ input,select,textarea{font-family:inherit;font-size:13px}
   align-items:center;
   gap:10px;
 }
-.brand-wrap{display:flex;align-items:center;gap:11px}
+.brand-wrap{display:flex;align-items:center;gap:11px;min-width:0}
 .brand-icon{
   width:40px;height:40px;border-radius:12px;
   background:linear-gradient(145deg, #3b82f6 0%, #1d4ed8 100%);
@@ -65,10 +77,10 @@ input,select,textarea{font-family:inherit;font-size:13px}
   flex-shrink:0;
 }
 .brand-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2}
-.brand{font-size:1.05rem;font-weight:900;color:#fff;letter-spacing:1.2px;line-height:1.15;display:flex;align-items:center;gap:6px}
+.brand{font-size:1.05rem;font-weight:900;color:#fff;letter-spacing:1.2px;line-height:1.15;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .brand svg.bingo-grid{width:16px;height:16px;stroke:#60a5fa;fill:none;stroke-width:2}
-.brand-sub{display:block;font-size:9px;color:var(--blue-light);letter-spacing:2.4px;font-weight:bold;margin-top:1px}
-.header-right{display:flex;align-items:center;gap:8px}
+.brand-sub{display:block;font-size:9px;color:var(--blue-light);letter-spacing:2.4px;font-weight:bold;margin-top:1px;white-space:nowrap}
+.header-right{display:flex;align-items:center;gap:8px;min-width:0}
 .auth-badge{
   display:flex;align-items:center;gap:6px;
   font-size:11px;
@@ -84,6 +96,7 @@ input,select,textarea{font-family:inherit;font-size:13px}
   white-space:nowrap;
 }
 .auth-badge svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.auth-badge span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btn-logout{
   display:flex;align-items:center;gap:5px;
   background:rgba(127, 29, 29, 0.35);
@@ -93,9 +106,10 @@ input,select,textarea{font-family:inherit;font-size:13px}
   font-weight:bold;
   border-radius:8px;
   font-size:11px;
+  white-space:nowrap;
 }
 .btn-logout:hover{background:rgba(185, 28, 28, 0.5)}
-.btn-logout svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.btn-logout svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 
 /* ---------- TABS ---------- */
 .tabs{
@@ -105,7 +119,8 @@ input,select,textarea{font-family:inherit;font-size:13px}
   -webkit-backdrop-filter:blur(10px);
   border-bottom:1px solid var(--panel-border);
   overflow-x:auto;
-  position:sticky;top:61px;z-index:49;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
 }
 .tabs::-webkit-scrollbar{display:none}
 .tab{
@@ -120,7 +135,7 @@ input,select,textarea{font-family:inherit;font-size:13px}
   white-space:nowrap;
   font-size:12px;
 }
-.tab svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.tab svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 .tab:hover{border-color:var(--panel-border-bright);color:#dbeafe}
 .tab.active{
   background:var(--blue-grad);
@@ -130,7 +145,13 @@ input,select,textarea{font-family:inherit;font-size:13px}
 }
 
 /* ---------- CONTAINER & PANELS ---------- */
-.container{max-width:1100px;margin:0 auto;padding:16px 12px}
+.container{
+  max-width:1100px;
+  margin:0 auto;
+  padding:16px 12px;
+  padding-left:max(12px, env(safe-area-inset-left));
+  padding-right:max(12px, env(safe-area-inset-right));
+}
 .panel{
   background:var(--panel-bg);
   backdrop-filter:blur(14px);
@@ -149,8 +170,9 @@ input,select,textarea{font-family:inherit;font-size:13px}
   margin-bottom:12px;
   letter-spacing:.6px;
   text-transform:uppercase;
+  white-space:nowrap;
 }
-.panel-title svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+.panel-title svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row-between{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -171,6 +193,60 @@ input,select,textarea{font-family:inherit;font-size:13px}
   box-shadow:0 0 0 3px rgba(59, 130, 246, 0.18);
 }
 
+/* ---------- SEARCH INPUT ---------- */
+.search-box{
+  position:relative;
+  display:flex;
+  align-items:center;
+  flex:1 1 180px;
+  min-width:150px;
+  max-width:340px;
+}
+.search-box > svg{
+  position:absolute;
+  left:10px;
+  width:14px;
+  height:14px;
+  stroke:var(--text-muted);
+  fill:none;
+  stroke-width:2;
+  pointer-events:none;
+}
+.search-box input{
+  width:100%;
+  background:var(--input-bg);
+  border:1px solid var(--panel-border);
+  color:var(--text-main);
+  padding:6px 30px 6px 30px;
+  border-radius:8px;
+  font-size:12px;
+  transition:border-color .2s, box-shadow .2s;
+  height:30px;
+}
+.search-box input:focus{
+  outline:none;
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+.search-box input::placeholder{color:var(--text-muted);opacity:.85}
+.search-clear{
+  position:absolute;
+  right:6px;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  border:none;
+  background:rgba(96, 165, 250, 0.18);
+  color:#dbeafe;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:13px;
+  line-height:1;
+  padding:0;
+}
+.search-clear:hover{background:rgba(96, 165, 250, 0.35)}
+
 /* ---------- BUTTONS ---------- */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
@@ -182,7 +258,7 @@ input,select,textarea{font-family:inherit;font-size:13px}
   border-radius:8px;
   font-size:12px;
 }
-.btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 .btn:hover{border-color:var(--panel-border-bright);background:rgba(24, 49, 92, 0.9)}
 .btn:active{transform:scale(0.98)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
@@ -245,9 +321,10 @@ input,select,textarea{font-family:inherit;font-size:13px}
 .stat.gold .val{color:var(--gold)}
 .stat.gold .stat-icon{background:rgba(251, 191, 36, 0.14);border-color:rgba(251, 191, 36, 0.28);color:var(--gold)}
 
-/* ---------- TABLES ---------- */
+/* ---------- TABLES (DESKTOP) ---------- */
 .table-wrap{
   overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
   border:1px solid var(--panel-border);
   border-radius:12px;
   background:rgba(5, 13, 27, 0.75);
@@ -339,6 +416,7 @@ tr:hover td{background:rgba(59, 130, 246, 0.06)}
   background:rgba(2, 7, 16, 0.82);
   backdrop-filter:blur(6px);
   display:none;z-index:2000;overflow-y:auto;padding:20px 10px;
+  -webkit-overflow-scrolling:touch;
 }
 .modal.active{display:block}
 .modal-card{
@@ -356,9 +434,155 @@ tr:hover td{background:rgba(59, 130, 246, 0.06)}
   margin-bottom:14px;padding-bottom:11px;
   border-bottom:1px solid var(--panel-border);
 }
-.modal-title svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.modal-title svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 .modal-actions{display:flex;gap:8px;margin-top:16px}
 .modal-actions .btn{flex:1;padding:10px}
+
+/* =====================================================
+   MOBILE RESPONSIVE
+   ===================================================== */
+@media (max-width: 720px) {
+  body{ font-size:13px; padding-bottom:28px; background-attachment:scroll; }
+
+  .header{ padding:9px 12px; gap:8px; }
+  .brand-icon{ width:36px; height:36px; border-radius:10px; }
+  .brand-icon svg{ width:20px; height:20px; }
+  .brand{ font-size:.98rem; letter-spacing:1px; }
+  .brand-sub{ font-size:8px; letter-spacing:1.8px; }
+  .auth-badge{ max-width:120px; font-size:10.5px; padding:4px 9px; }
+  .btn-logout{ padding:6px 9px; font-size:10.5px; }
+
+  .tabs{ padding:8px 10px; gap:5px; }
+  .tab{ padding:8px 12px; font-size:11.5px; min-height:40px; border-radius:9px; }
+  .tab svg{ width:13px; height:13px; }
+
+  .container{ padding:12px 10px; padding-left:max(10px, env(safe-area-inset-left)); padding-right:max(10px, env(safe-area-inset-right)); }
+  .panel{ padding:13px; border-radius:14px; margin-bottom:12px; }
+  .panel-title{ font-size:11.5px; margin-bottom:10px; }
+  .panel-title svg{ width:14px; height:14px; }
+
+  /* Search bar full width on mobile */
+  .search-box{
+    flex: 1 1 100%;
+    max-width: none;
+    order: 3;
+    margin-top: 2px;
+  }
+  .search-box input{
+    height: 38px;
+    font-size: 13px;
+    padding: 8px 32px 8px 34px;
+  }
+  .search-box > svg{ left: 11px; width:15px; height:15px; }
+  .search-clear{ width:24px; height:24px; right:7px; }
+
+  /* Stat grid: 2 columns */
+  .stat-grid{ grid-template-columns:repeat(2, 1fr); gap:8px; }
+  .stat{ padding:10px; border-radius:10px; }
+  .stat .lbl{ font-size:9.5px; }
+  .stat .val{ font-size:1.02rem; margin-top:5px; }
+  .stat-icon{ width:24px; height:24px; border-radius:6px; }
+  .stat-icon svg{ width:13px; height:13px; }
+
+  /* Buttons: bigger tap targets */
+  .btn{ min-height:38px; padding:8px 13px; }
+  .btn-sm{ min-height:36px; padding:7px 11px; font-size:11.5px; }
+
+  /* Inputs: bigger tap targets */
+  .field input, .field select, .field textarea{ padding:10px 12px; min-height:42px; }
+
+  /* Invite box stacks */
+  .invite-box{ flex-direction:column; align-items:stretch; gap:8px; padding:11px; }
+  .invite-code{ justify-content:center; font-size:13px; }
+  .invite-link{ text-align:center; font-size:10.5px; min-width:0; }
+  #copyInviteBtn{ width:100%; }
+
+  /* Table -> Card layout */
+  .table-wrap{
+    border:none;
+    background:transparent;
+    border-radius:0;
+    overflow:visible;
+  }
+  table{ min-width:0; width:100%; border-collapse:separate; border-spacing:0; }
+  thead{ display:none; }
+  tbody{ display:block; }
+  tbody tr{
+    display:block;
+    background:rgba(6, 16, 33, 0.7);
+    border:1px solid var(--panel-border);
+    border-radius:12px;
+    padding:10px 12px;
+    margin-bottom:10px;
+  }
+  tbody tr:last-child{ margin-bottom:0; }
+  tbody td{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    padding:4px 0;
+    border:none;
+    font-size:12.5px;
+    width:100%;
+  }
+  tbody td::before{
+    content:attr(data-label);
+    flex:0 0 auto;
+    font-size:10px;
+    font-weight:bold;
+    letter-spacing:.5px;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    padding-top:2px;
+  }
+  tbody td .cv{
+    text-align:right;
+    word-break:break-word;
+    min-width:0;
+  }
+  tbody td.cell-actions{
+    display:block;
+    padding-top:10px;
+    margin-top:8px;
+    border-top:1px dashed rgba(96,165,250,0.18);
+  }
+  tbody td.cell-actions::before{ display:none; }
+  tbody td.cell-actions .cv{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    justify-content:flex-start;
+    text-align:left;
+  }
+  tbody td.cell-actions .cv .btn{
+    flex:1 1 auto;
+    min-width:0;
+  }
+  tbody td.empty-action{ display:none; }
+
+  /* Modal */
+  .modal{ padding:12px 8px; }
+  .modal-card{ margin:8px auto; padding:14px; border-radius:14px; }
+  .modal-actions .btn{ padding:11px; min-height:44px; }
+
+  /* Toast */
+  .toast{ bottom:14px; font-size:12px; padding:10px 16px; max-width:94%; }
+}
+
+/* Very small phones */
+@media (max-width: 380px) {
+  .brand-sub{ display:none; }
+  .brand{ font-size:.9rem; }
+  .brand-icon{ width:32px; height:32px; }
+  .auth-badge{ max-width:88px; font-size:10px; padding:4px 7px; }
+  .btn-logout{ font-size:0; gap:0; padding:7px 9px; }
+  .btn-logout svg{ width:15px; height:15px; }
+  .stat-grid{ gap:7px; }
+  .stat{ padding:9px; }
+  .stat .val{ font-size:.95rem; }
+  tbody td{ font-size:12px; }
+}
 </style>
 </head>
 <body>
@@ -374,61 +598,63 @@ tr:hover td{background:rgba(59, 130, 246, 0.06)}
 </div>
 
 <div id="app" class="hidden">
-  <!-- HEADER -->
-  <div class="header">
-    <div class="brand-wrap">
-      <div class="brand-icon">
-        <svg viewBox="0 0 24 24">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <div>
-        <div class="brand">
-          <svg class="bingo-grid" viewBox="0 0 24 24">
-            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+
+  <!-- STICKY TOP -->
+  <div class="sticky-top">
+    <div class="header">
+      <div class="brand-wrap">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          WIN BINGO
         </div>
-        <span class="brand-sub">ADMIN DASHBOARD</span>
+        <div>
+          <div class="brand">
+            <svg class="bingo-grid" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            WIN BINGO
+          </div>
+          <span class="brand-sub">ADMIN DASHBOARD</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="auth-badge" id="authBadge">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>—</span>
+        </div>
+        <button class="btn-logout" id="logoutBtn">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
+        </button>
       </div>
     </div>
-    <div class="header-right">
-      <div class="auth-badge" id="authBadge">
-        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span>—</span>
-      </div>
-      <button class="btn-logout" id="logoutBtn">
-        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        Logout
+
+    <div class="tabs">
+      <button class="tab active" data-tab="overview">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        Overview
+      </button>
+      <button class="tab" data-tab="deposits">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>
+        Deposits
+      </button>
+      <button class="tab" data-tab="withdrawals">
+        <svg viewBox="0 0 24 24"><path d="M12 15V3"/><polyline points="7 8 12 3 17 8"/><path d="M5 21h14"/></svg>
+        Withdrawals
+      </button>
+      <button class="tab" data-tab="players">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Players
+      </button>
+      <button class="tab" data-tab="commissions">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
+        Commissions
       </button>
     </div>
-  </div>
-
-  <!-- TABS -->
-  <div class="tabs">
-    <button class="tab active" data-tab="overview">
-      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-      Overview
-    </button>
-    <button class="tab" data-tab="deposits">
-      <svg viewBox="0 0 24 24"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>
-      Deposits
-    </button>
-    <button class="tab" data-tab="withdrawals">
-      <svg viewBox="0 0 24 24"><path d="M12 15V3"/><polyline points="7 8 12 3 17 8"/><path d="M5 21h14"/></svg>
-      Withdrawals
-    </button>
-    <button class="tab" data-tab="players">
-      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      Players
-    </button>
-    <button class="tab" data-tab="commissions">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
-      Commissions
-    </button>
   </div>
 
   <div class="container">
@@ -527,6 +753,14 @@ tr:hover td{background:rgba(59, 130, 246, 0.06)}
             <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             Your Players (<span id="plCount">0</span>)
           </div>
+
+          <!-- SEARCH BAR -->
+          <div class="search-box">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="plSearch" placeholder="Search by ID or username…" autocomplete="off" aria-label="Search players" />
+            <button type="button" class="search-clear hidden" id="plSearchClear" aria-label="Clear search">×</button>
+          </div>
+
           <div style="display:flex;gap:6px">
             <button class="btn btn-sm" id="importBtn">
               <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -587,6 +821,7 @@ tr:hover td{background:rgba(59, 130, 246, 0.06)}
 <script>
 const $ = id => document.getElementById(id);
 let CURRENT_ADMIN = null;
+let ALL_PLAYERS = [];
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -705,19 +940,14 @@ async function loadDeposits() {
       <thead><tr><th>Player</th><th>Amount</th><th>Method</th><th>Phone</th><th>Proof</th><th>Status</th><th>Date</th><th></th></tr></thead>
       <tbody>${reqs.map(r => `
         <tr>
-          <td>${esc(r.username)}<br><span class="mono" style="font-size:10px;color:#8aa3c7">${esc(r.telegram_id)}</span></td>
-          <td class="amount">${fmt(r.amount)}</td>
-          <td>${esc(r.payment_type || '—')}</td>
-          <td class="mono">${esc(r.phone || '—')}</td>
-          <td>${r.proof_photo_url ? `<a class="proof-link" href="${esc(r.proof_photo_url)}" target="_blank">${ICONS.image} View</a>` : '—'}</td>
-          <td class="status-${r.status}">${esc(r.status)}</td>
-          <td>${new Date(r.created_at).toLocaleString()}</td>
-          <td style="white-space:nowrap">
-            ${r.status === 'pending' ? `
-              <button class="btn btn-sm btn-success" data-dep="approve" data-id="${r.id}">Approve</button>
-              <button class="btn btn-sm btn-danger" data-dep="reject" data-id="${r.id}">Reject</button>
-            ` : ''}
-          </td>
+          <td data-label="Player"><span class="cv">${esc(r.username)}<br><span class="mono" style="font-size:10px;color:#8aa3c7">${esc(r.telegram_id)}</span></span></td>
+          <td data-label="Amount"><span class="cv amount">${fmt(r.amount)}</span></td>
+          <td data-label="Method"><span class="cv">${esc(r.payment_type || '—')}</span></td>
+          <td data-label="Phone"><span class="cv mono">${esc(r.phone || '—')}</span></td>
+          <td data-label="Proof"><span class="cv">${r.proof_photo_url ? `<a class="proof-link" href="${esc(r.proof_photo_url)}" target="_blank" rel="noopener">${ICONS.image} View</a>` : '—'}</span></td>
+          <td data-label="Status"><span class="cv status-${r.status}">${esc(r.status)}</span></td>
+          <td data-label="Date"><span class="cv">${new Date(r.created_at).toLocaleString()}</span></td>
+          <td class="cell-actions ${r.status === 'pending' ? '' : 'empty-action'}"><span class="cv">${r.status === 'pending' ? `<button class="btn btn-sm btn-success" data-dep="approve" data-id="${r.id}">Approve</button><button class="btn btn-sm btn-danger" data-dep="reject" data-id="${r.id}">Reject</button>` : ''}</span></td>
         </tr>`).join('')}
       </tbody>
     </table>`;
@@ -749,19 +979,14 @@ async function loadWithdrawals() {
       <thead><tr><th>Player</th><th>Amount</th><th>Method</th><th>Phone</th><th>Receiver</th><th>Status</th><th>Date</th><th></th></tr></thead>
       <tbody>${reqs.map(r => `
         <tr>
-          <td>${esc(r.username)}<br><span class="mono" style="font-size:10px;color:#8aa3c7">${esc(r.telegram_id)}</span></td>
-          <td class="amount">${fmt(r.amount)}</td>
-          <td>${esc(r.withdrawal_type || '—')}</td>
-          <td class="mono">${esc(r.phone_number || '—')}</td>
-          <td>${esc(r.receiver_name || '—')}</td>
-          <td class="status-${r.status}">${esc(r.status)}</td>
-          <td>${new Date(r.created_at).toLocaleString()}</td>
-          <td style="white-space:nowrap">
-            ${r.status === 'pending' ? `
-              <button class="btn btn-sm btn-success" data-wr="approve" data-id="${r.id}">Approve</button>
-              <button class="btn btn-sm btn-danger" data-wr="reject" data-id="${r.id}">Reject</button>
-            ` : ''}
-          </td>
+          <td data-label="Player"><span class="cv">${esc(r.username)}<br><span class="mono" style="font-size:10px;color:#8aa3c7">${esc(r.telegram_id)}</span></span></td>
+          <td data-label="Amount"><span class="cv amount">${fmt(r.amount)}</span></td>
+          <td data-label="Method"><span class="cv">${esc(r.withdrawal_type || '—')}</span></td>
+          <td data-label="Phone"><span class="cv mono">${esc(r.phone_number || '—')}</span></td>
+          <td data-label="Receiver"><span class="cv">${esc(r.receiver_name || '—')}</span></td>
+          <td data-label="Status"><span class="cv status-${r.status}">${esc(r.status)}</span></td>
+          <td data-label="Date"><span class="cv">${new Date(r.created_at).toLocaleString()}</span></td>
+          <td class="cell-actions ${r.status === 'pending' ? '' : 'empty-action'}"><span class="cv">${r.status === 'pending' ? `<button class="btn btn-sm btn-success" data-wr="approve" data-id="${r.id}">Approve</button><button class="btn btn-sm btn-danger" data-wr="reject" data-id="${r.id}">Reject</button>` : ''}</span></td>
         </tr>`).join('')}
       </tbody>
     </table>`;
@@ -780,35 +1005,72 @@ async function processWithdrawal(action, requestId) {
   } catch (e) { toast(e.message, 'error'); }
 }
 
-/* ---------- PLAYERS ---------- */
+/* ---------- PLAYERS + SEARCH ---------- */
 async function loadPlayers() {
   const box = $('plList');
   box.innerHTML = '<div class="loading">Loading…</div>';
   try {
     const d = await apiGet('/admin/players');
-    const players = d.players || [];
-    $('plCount').textContent = players.length;
-    if (!players.length) { box.innerHTML = '<div class="empty">No players yet.</div>'; return; }
-    box.innerHTML = `<table>
-      <thead><tr><th>Telegram ID</th><th>Username</th><th>Balance</th><th>Invite Code</th><th></th></tr></thead>
-      <tbody>${players.map(p => `
-        <tr>
-          <td class="mono">${esc(p.telegram_id)}</td>
-          <td>${esc(p.username)}${p.telegram_handle ? ` <span style="color:#8aa3c7">@${esc(p.telegram_handle)}</span>` : ''}</td>
-          <td class="amount">${fmt(p.balance)}</td>
-          <td class="mono">${esc(p.invite_code || '—')}</td>
-          <td style="white-space:nowrap">
-            <button class="btn btn-sm btn-success" data-pl="add" data-id="${esc(p.telegram_id)}">+ Add</button>
-            <button class="btn btn-sm btn-danger" data-pl="sub" data-id="${esc(p.telegram_id)}">- Sub</button>
-            <button class="btn btn-sm" data-pl="set" data-id="${esc(p.telegram_id)}">${ICONS.edit} Set</button>
-          </td>
-        </tr>`).join('')}
-      </tbody>
-    </table>`;
-    box.querySelectorAll('[data-pl]').forEach(btn => {
-      btn.addEventListener('click', () => openPlayerBalanceModal(btn.dataset.pl, btn.dataset.id));
-    });
-  } catch (e) { box.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; }
+    ALL_PLAYERS = d.players || [];
+    renderPlayers();
+  } catch (e) {
+    ALL_PLAYERS = [];
+    box.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`;
+  }
+}
+
+function renderPlayers() {
+  const box = $('plList');
+  const query = ($('plSearch')?.value || '').trim().toLowerCase();
+  const clearBtn = $('plSearchClear');
+  if (clearBtn) clearBtn.classList.toggle('hidden', !query);
+
+  const filtered = query
+    ? ALL_PLAYERS.filter(p => {
+        const fields = [
+          p.telegram_id,
+          p.username,
+          p.telegram_handle,
+          p.telegram_handle ? '@' + p.telegram_handle : '',
+          p.invite_code
+        ];
+        return fields.some(f => String(f || '').toLowerCase().includes(query));
+      })
+    : ALL_PLAYERS;
+
+  $('plCount').textContent = query
+    ? `${filtered.length}/${ALL_PLAYERS.length}`
+    : filtered.length;
+
+  if (!ALL_PLAYERS.length) {
+    box.innerHTML = '<div class="empty">No players yet.</div>';
+    return;
+  }
+  if (!filtered.length) {
+    box.innerHTML = `<div class="empty">No player found matching “${esc(query)}”.</div>`;
+    return;
+  }
+
+  box.innerHTML = `<table>
+    <thead><tr><th>Telegram ID</th><th>Username</th><th>Balance</th><th>Invite Code</th><th></th></tr></thead>
+    <tbody>${filtered.map(p => `
+      <tr>
+        <td data-label="Telegram ID"><span class="cv mono">${esc(p.telegram_id)}</span></td>
+        <td data-label="Username"><span class="cv">${esc(p.username)}${p.telegram_handle ? ` <span style="color:#8aa3c7">@${esc(p.telegram_handle)}</span>` : ''}</span></td>
+        <td data-label="Balance"><span class="cv amount">${fmt(p.balance)}</span></td>
+        <td data-label="Invite Code"><span class="cv mono">${esc(p.invite_code || '—')}</span></td>
+        <td class="cell-actions"><span class="cv">
+          <button class="btn btn-sm btn-success" data-pl="add" data-id="${esc(p.telegram_id)}">+ Add</button>
+          <button class="btn btn-sm btn-danger" data-pl="sub" data-id="${esc(p.telegram_id)}">- Sub</button>
+          <button class="btn btn-sm" data-pl="set" data-id="${esc(p.telegram_id)}">${ICONS.edit} Set</button>
+        </span></td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+
+  box.querySelectorAll('[data-pl]').forEach(btn => {
+    btn.addEventListener('click', () => openPlayerBalanceModal(btn.dataset.pl, btn.dataset.id));
+  });
 }
 
 function openPlayerBalanceModal(mode, telegramId) {
@@ -817,7 +1079,7 @@ function openPlayerBalanceModal(mode, telegramId) {
     <div style="font-size:12px;color:#8aa3c7;margin-bottom:10px">Player Telegram ID: <b class="mono" style="color:#60a5fa">${esc(telegramId)}</b></div>
     <div class="field">
       <label>Amount (ETB)</label>
-      <input type="number" id="balAmount" min="0" step="0.01" placeholder="e.g. 50" />
+      <input type="number" id="balAmount" min="0" step="0.01" placeholder="e.g. 50" inputmode="decimal" />
     </div>
   `;
   $('modalConfirm').textContent = 'Apply';
@@ -899,10 +1161,10 @@ async function loadCommissions() {
       <thead><tr><th>Date</th><th>Entry Fees</th><th>Commission</th><th>Status</th></tr></thead>
       <tbody>${rounds.map(r => `
         <tr>
-          <td>${esc(r.date)}</td>
-          <td class="amount">${fmt(r.total_entry_fees)}</td>
-          <td class="amount">${fmt(r.commission_amount)}</td>
-          <td class="status-${r.status === 'paid' ? 'approved' : 'pending'}">${esc(r.status)}</td>
+          <td data-label="Date"><span class="cv">${esc(r.date)}</span></td>
+          <td data-label="Entry Fees"><span class="cv amount">${fmt(r.total_entry_fees)}</span></td>
+          <td data-label="Commission"><span class="cv amount">${fmt(r.commission_amount)}</span></td>
+          <td data-label="Status"><span class="cv status-${r.status === 'paid' ? 'approved' : 'pending'}">${esc(r.status)}</span></td>
         </tr>`).join('')}
       </tbody>
     </table>`;
@@ -917,11 +1179,11 @@ function openRequestWithdrawalModal() {
   $('modalBody').innerHTML = `
     <div class="field" style="margin-bottom:10px">
       <label>Amount (ETB)</label>
-      <input type="number" id="rwAmount" min="1" step="0.01" placeholder="e.g. 200" />
+      <input type="number" id="rwAmount" min="1" step="0.01" placeholder="e.g. 200" inputmode="decimal" />
     </div>
     <div class="field" style="margin-bottom:10px">
       <label>Phone Number</label>
-      <input type="tel" id="rwPhone" placeholder="09xxxxxxxx" />
+      <input type="tel" id="rwPhone" placeholder="09xxxxxxxx" inputmode="tel" />
     </div>
     <div class="field" style="margin-bottom:10px">
       <label>Method</label>
@@ -970,6 +1232,14 @@ $('plRefresh').addEventListener('click', loadPlayers);
 $('importBtn').addEventListener('click', openImportModal);
 $('commRefresh').addEventListener('click', loadCommissions);
 $('requestWrBtn').addEventListener('click', openRequestWithdrawalModal);
+
+/* PLAYER SEARCH EVENTS */
+$('plSearch').addEventListener('input', renderPlayers);
+$('plSearchClear').addEventListener('click', () => {
+  $('plSearch').value = '';
+  $('plSearch').focus();
+  renderPlayers();
+});
 
 $('copyInviteBtn').addEventListener('click', () => {
   const link = $('inviteLink').textContent.trim();
